@@ -12,6 +12,7 @@ sign obtains prepared functions from the strict-origin approximation of the regu
 
 open MeasureTheory Real
 open Informal
+open scoped FourierTransform
 
 namespace Research.SignUncertainty
 
@@ -28,7 +29,7 @@ structure Prepared (s R : ℝ) (f : ℝ → ℝ) : Prop where
   /-- $`|f(x)| \le C/(1+x^2)` for some $`C`. -/
   decay : ∃ C, Decay f C
   /-- $`\hat f = s f`. -/
-  eigen : ∀ ξ, fourierC f ξ = s * f ξ
+  eigen : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = s * f ξ
   /-- The strict origin sign $`s f(0) < 0`. -/
   origin : s * f 0 < 0
   /-- $`f(x) > 0` for $`|x| \ge R`. -/

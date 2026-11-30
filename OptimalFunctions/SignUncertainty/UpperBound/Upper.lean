@@ -30,18 +30,19 @@ $`A_+(1) = \inf\{r(h) : h \in \tilde{\mathcal{A}}_+^{\mathcal{S}}(1)\}` of the s
 used in the proof of Proposition 2.2 of the manuscript. -/
 def StrictOriginApproximation : Prop :=
   ∀ R : ℝ, signConst 1 < R → ∃ h : 𝓢(ℝ, ℝ), Admissible 1 h ∧
-    fourierC h = (fun x => (h x : ℂ)) ∧ h 0 < 0 ∧ signRadius h < R
+    𝓕 (fun x => (h x : ℂ)) = (fun x => (h x : ℂ)) ∧ h 0 < 0 ∧ signRadius h < R
 
 /-- Linearity of the Fourier transform of real integrable functions. -/
 lemma fourierC_add_mul {g₁ g₂ : ℝ → ℝ} (h₁ : Integrable g₁) (h₂ : Integrable g₂) (c ξ : ℝ) :
-    fourierC (fun x => g₁ x + c * g₂ x) ξ = fourierC g₁ ξ + c * fourierC g₂ ξ := by
-  simp only [fourierC, Complex.ofReal_add, Complex.ofReal_mul]
+    𝓕 (fun x => ((g₁ x + c * g₂ x : ℝ) : ℂ)) ξ =
+      𝓕 (fun x => (g₁ x : ℂ)) ξ + c * 𝓕 (fun x => (g₂ x : ℂ)) ξ := by
+  simp only [Complex.ofReal_add, Complex.ofReal_mul]
   rw [Real.fourier_fun_add h₁.ofReal (h₂.ofReal.const_mul _), Real.fourier_const_mul]
 
 /-- The Gaussian `e^{-πx²}` is self-Fourier. -/
 lemma fourierC_gaussian (ξ : ℝ) :
-    fourierC (fun x => Real.exp (-π * x ^ 2)) ξ = Real.exp (-π * ξ ^ 2) := by
-  simpa [fourierC] using congrFun (fourier_gaussian_pi (b := 1) (by simp)) ξ
+    𝓕 (fun x => ((Real.exp (-π * x ^ 2) : ℝ) : ℂ)) ξ = Real.exp (-π * ξ ^ 2) := by
+  simpa using congrFun (fourier_gaussian_pi (b := 1) (by simp)) ξ
 
 lemma exp_neg_pi_sq_le (x : ℝ) : Real.exp (-π * x ^ 2) ≤ 1 / (1 + x ^ 2) := by
   rw [neg_mul, Real.exp_neg, inv_eq_one_div]

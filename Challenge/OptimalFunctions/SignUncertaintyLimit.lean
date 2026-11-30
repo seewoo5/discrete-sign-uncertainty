@@ -45,15 +45,11 @@ noncomputable def signRadius (g : ℝ → ℝ) : ℝ :=
 def EventuallyNonneg (g : ℝ → ℝ) : Prop :=
   ∃ r, ∀ x, r ≤ |x| → 0 ≤ g x
 
-/-- The Fourier transform `ξ ↦ ∫ f(x) e^{-2πixξ} dx` of a real function, as a complex
-function (normalization (1.1) of the paper). -/
-noncomputable def fourierC (f : ℝ → ℝ) : ℝ → ℂ :=
-  𝓕 (fun x => (f x : ℂ))
-
-/-- The real part of the Fourier transform. For an even real integrable `f` this is the whole
-Fourier transform. -/
+/-- The real part of the Fourier transform `f̂(ξ) = ∫ f(x) e^{-2πixξ} dx` of a real function,
+where `𝓕` is Mathlib's Fourier transform, with the normalization (1.1) of the paper. For an even
+real integrable `f` it is the whole transform. -/
 noncomputable def fourierRe (f : ℝ → ℝ) (ξ : ℝ) : ℝ :=
-  (fourierC f ξ).re
+  (𝓕 (fun x => (f x : ℂ)) ξ).re
 
 /-- The class `𝒜_s(1)` of the paper, (1.2)–(1.3): nonzero real even functions `f` with
 `f, f̂ ∈ L¹`, `f` and `s f̂` eventually nonnegative, `f̂(0) ≤ 0` and `s f(0) ≤ 0`.
@@ -69,7 +65,7 @@ structure Admissible (s : ℝ) (f : ℝ → ℝ) : Prop where
   /-- `f ∈ L¹`. -/
   integrable : Integrable f
   /-- `f̂ ∈ L¹`. -/
-  integrable_fourier : Integrable (fourierC f)
+  integrable_fourier : Integrable (𝓕 (fun x => (f x : ℂ)))
   /-- `f` is eventually nonnegative. -/
   eventuallyNonneg : EventuallyNonneg f
   /-- `s f̂` is eventually nonnegative. -/

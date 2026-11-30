@@ -61,7 +61,7 @@ private lemma cosTransform_gaussian {b : ℝ} (hb : 0 < b) (ξ : ℝ) :
   have hi : Integrable fun x : ℝ => Real.exp (-π * b * x ^ 2) := by
     simpa [neg_mul] using integrable_exp_neg_mul_sq (show 0 < π * b by positivity)
   apply Complex.ofReal_injective
-  push_cast [← fourierC_eq_cosTransform (fun x => by rw [neg_sq]) hi, fourierC, Real.sqrt_eq_rpow,
+  push_cast [← fourierC_eq_cosTransform (fun x => by rw [neg_sq]) hi, Real.sqrt_eq_rpow,
     Complex.ofReal_cpow hb.le]
   rw [fourier_gaussian_pi (by simpa using hb)]
 

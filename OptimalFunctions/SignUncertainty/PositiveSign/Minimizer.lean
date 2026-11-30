@@ -29,15 +29,15 @@ structure MinimizerReg (f : ℝ → ℝ) : Prop where
   cont : Continuous f
   even : ∀ x, f (-x) = f x
   int : Integrable f
-  intF : Integrable (fourierC f)
+  intF : Integrable (𝓕 (fun x => (f x : ℂ)))
 
 lemma minimizer_fourierRe_eq {f : ℝ → ℝ} (he : ∀ x, f (-x) = f x) (hi : Integrable f) (ξ : ℝ) :
     fourierRe f ξ = cosTransform f ξ :=
   congrArg Complex.re (fourierC_eq_cosTransform he hi ξ)
 
 lemma minimizer_fourierC_eq {f : ℝ → ℝ} (he : ∀ x, f (-x) = f x) (hi : Integrable f) (ξ : ℝ) :
-    fourierC f ξ = (fourierRe f ξ : ℂ) := by
-  rw [fourierRe, fourierC, Real.fourier_real_ofReal_eq_integral_mul_cos he hi, Complex.ofReal_re]
+    𝓕 (fun x => (f x : ℂ)) ξ = (fourierRe f ξ : ℂ) := by
+  rw [fourierRe, Real.fourier_real_ofReal_eq_integral_mul_cos he hi, Complex.ofReal_re]
 
 /-- The cosine transform of an integrable function is continuous. -/
 lemma minimizer_continuous_cosTransform {g : ℝ → ℝ} (hi : Integrable g) :
@@ -53,8 +53,8 @@ lemma minimizer_cosTransform_neg (g : ℝ → ℝ) (ξ : ℝ) :
 
 /-- **Fourier inversion** for even functions: the transform of `f̂` is `f`. -/
 lemma MinimizerReg.fourierC_fourierRe {f : ℝ → ℝ} (hf : MinimizerReg f) (ξ : ℝ) :
-    fourierC (fourierRe f) ξ = f ξ := by
-  rw [fourierC, ← funext (minimizer_fourierC_eq hf.even hf.int)]
+    𝓕 (fun x => ((fourierRe f) x : ℂ)) ξ = f ξ := by
+  rw [← funext (minimizer_fourierC_eq hf.even hf.int)]
   exact hf.int.ofReal.fourier_fourier_eq_of_even hf.intF (fun x => congrArg _ (hf.even x))
     (Complex.continuous_ofReal.comp hf.cont).continuousAt
 
@@ -66,7 +66,7 @@ lemma MinimizerReg.fourierRe_reg {f : ℝ → ℝ} (hf : MinimizerReg f) :
 
 /-- The Fourier transform of a dilation. -/
 lemma minimizer_fourierC_dilate (f : ℝ → ℝ) {c : ℝ} (hc : 0 < c) (ξ : ℝ) :
-    fourierC (fun x => f (c * x)) ξ = ((c⁻¹ : ℝ) : ℂ) * fourierC f (ξ / c) := by
+    𝓕 (fun x => ((f (c * x) : ℝ) : ℂ)) ξ = ((c⁻¹ : ℝ) : ℂ) * 𝓕 (fun x => (f x : ℂ)) (ξ / c) := by
   have h := Real.fourier_comp_mul_left (fun x => (f x : ℂ)) hc.ne' ξ
   rwa [abs_of_pos (inv_pos.2 hc), Complex.real_smul] at h
 
@@ -82,27 +82,24 @@ lemma MinimizerReg.dilate {f : ℝ → ℝ} (hf : MinimizerReg f) {c : ℝ} (hc 
 
 /-- Additivity of the Fourier transform of real integrable functions. -/
 lemma minimizer_fourierC_add {g₁ g₂ : ℝ → ℝ} (h₁ : Integrable g₁) (h₂ : Integrable g₂)
-    (ξ : ℝ) : fourierC (fun x => g₁ x + g₂ x) ξ = fourierC g₁ ξ + fourierC g₂ ξ := by
-  simp only [fourierC, Complex.ofReal_add]
+    (ξ : ℝ) : 𝓕 (fun x => ((g₁ x + g₂ x : ℝ) : ℂ)) ξ =
+      𝓕 (fun x => (g₁ x : ℂ)) ξ + 𝓕 (fun x => (g₂ x : ℂ)) ξ := by
+  simp only [Complex.ofReal_add]
   exact Real.fourier_fun_add h₁.ofReal h₂.ofReal ξ
 
 /-- `f + f̂` is self-dual. -/
 lemma MinimizerReg.fourierC_add {f : ℝ → ℝ} (hf : MinimizerReg f) (ξ : ℝ) :
-    fourierC (fun x => f x + fourierRe f x) ξ = ((f ξ + fourierRe f ξ : ℝ) : ℂ) := by
+    𝓕 (fun x => ((f x + fourierRe f x : ℝ) : ℂ)) ξ = ((f ξ + fourierRe f ξ : ℝ) : ℂ) := by
   rw [minimizer_fourierC_add hf.int hf.fourierRe_reg.int, minimizer_fourierC_eq hf.even hf.int,
     hf.fourierC_fourierRe, Complex.ofReal_add, add_comm]
 
-lemma minimizer_fourierC_const_mul (g : ℝ → ℝ) (c ξ : ℝ) :
-    fourierC (fun x => c * g x) ξ = c * fourierC g ξ := by
-  simp only [fourierC, Complex.ofReal_mul]
-  exact Real.fourier_const_mul _ _ ξ
-
 lemma minimizer_cosTransform_of_selfDual {g : ℝ → ℝ} (he : ∀ x, g (-x) = g x)
-    (hi : Integrable g) (hs : ∀ ξ, fourierC g ξ = g ξ) (ξ : ℝ) : cosTransform g ξ = g ξ :=
+    (hi : Integrable g) (hs : ∀ ξ, 𝓕 (fun x => (g x : ℂ)) ξ = g ξ) (ξ : ℝ) :
+    cosTransform g ξ = g ξ :=
   Complex.ofReal_injective <| (fourierC_eq_cosTransform he hi ξ).symm.trans (hs ξ)
 
 lemma minimizer_integral_of_selfDual {g : ℝ → ℝ} (he : ∀ x, g (-x) = g x) (hi : Integrable g)
-    (hs : ∀ ξ, fourierC g ξ = g ξ) : ∫ x, g x = g 0 := by
+    (hs : ∀ ξ, 𝓕 (fun x => (g x : ℂ)) ξ = g ξ) : ∫ x, g x = g 0 := by
   simpa [cosTransform] using minimizer_cosTransform_of_selfDual he hi hs 0
 
 /-! ### Normalized self-dual functions -/
@@ -112,7 +109,7 @@ structure MinimizerCand (R : ℝ) (g : ℝ → ℝ) : Prop where
   cont : Continuous g
   even : ∀ x, g (-x) = g x
   int : Integrable g
-  self_dual : ∀ ξ, fourierC g ξ = g ξ
+  self_dual : ∀ ξ, 𝓕 (fun x => (g x : ℂ)) ξ = g ξ
   integral_nonpos : ∫ x, g x ≤ 0
   integral_abs : ∫ x, |g x| = 1
   tail : ∀ x, R ≤ |x| → 0 ≤ g x
@@ -159,14 +156,14 @@ end MinimizerCand
 
 /-- Normalizing a nonzero continuous self-dual function by its `L¹` norm. -/
 lemma minimizer_normalize {g : ℝ → ℝ} {R : ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
-    (hi : Integrable g) (hs : ∀ ξ, fourierC g ξ = g ξ) (h0 : ∫ x, g x ≤ 0)
+    (hi : Integrable g) (hs : ∀ ξ, 𝓕 (fun x => (g x : ℂ)) ξ = g ξ) (h0 : ∫ x, g x ≤ 0)
     (ht : ∀ x, R ≤ |x| → 0 ≤ g x) (hne : ∃ x, g x ≠ 0) :
     MinimizerCand R (fun x => (∫ y, |g y|)⁻¹ * g x) :=
   have hc0 : 0 < ∫ y, |g y| :=
     (integral_pos_iff_support_of_nonneg (fun y => abs_nonneg _) hi.abs).2
       (hc.abs.isOpen_support.measure_pos volume (hne.imp fun x => abs_ne_zero.2))
   ⟨continuous_const.mul hc, fun x => by rw [he], hi.const_mul _,
-    fun ξ => by simp [minimizer_fourierC_const_mul, hs], (integral_const_mul _ _).trans_le
+    fun ξ => by simp [Real.fourier_const_mul, hs], (integral_const_mul _ _).trans_le
       (mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 hc0.le) h0),
     by simp_rw [abs_mul, abs_inv, abs_of_pos hc0, integral_const_mul, inv_mul_cancel₀ hc0.ne'],
     fun x hx => mul_nonneg (inv_nonneg.2 hc0.le) (ht x hx)⟩
@@ -465,7 +462,7 @@ set_option doc.verso true in
 self-dual $`F \in \mathcal{A}_+(1)` that is nonnegative on $`|x| \ge A_+(1)`. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2021.minimizer" (autoDeps := true)]
 theorem exists_minimizer (hne : ∃ f : ℝ → ℝ, Admissible 1 f) :
-    ∃ F : ℝ → ℝ, Admissible 1 F ∧ (∀ ξ, fourierC F ξ = F ξ) ∧
+    ∃ F : ℝ → ℝ, Admissible 1 F ∧ (∀ ξ, 𝓕 (fun x => (F x : ℂ)) ξ = F ξ) ∧
       (∀ x : ℝ, signConst 1 ≤ |x| → 0 ≤ F x) ∧ ∫ x, |F x| = 1 := by
   set A := signConst 1
   choose g hg using fun n : ℕ => minimizer_exists_cand hne (ε := 1 / ((n : ℝ) + 1)) (by positivity)
@@ -490,7 +487,7 @@ theorem exists_minimizer (hne : ∃ f : ℝ → ℝ, Admissible 1 f) :
     exists_minimizer_aux hFi fun ψ => hu.integral_mul_cosTransform_of_weakTo hw
   have hFeven : ∀ x, F (-x) = F x := minimizer_cosTransform_neg F0
   have hFint : Integrable F := hFi.congr hae.symm
-  have hFF : ∀ ξ, fourierC F ξ = F ξ := fun ξ => by
+  have hFF : ∀ ξ, 𝓕 (fun x => (F x : ℂ)) ξ = F ξ := fun ξ => by
     rw [fourierC_eq_cosTransform hFeven hFint]
     exact congrArg _ (integral_congr_ae (hae.mono fun x hx => by simp only [hx]))
   have hcF := minimizer_normalize hFcont hFeven hFint hFF

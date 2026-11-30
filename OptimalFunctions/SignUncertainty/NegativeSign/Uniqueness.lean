@@ -21,7 +21,7 @@ set_option doc.verso true in
 /-- A continuous $`f` with $`f = 0` on $`|x| \ge X` and $`\hat f = 0` on $`|\xi| \ge X` is zero. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2023.minus-lower.uniqueness" (autoDeps := true)]
 theorem eq_zero_of_compact_support_fourier {f : ℝ → ℝ} (hc : Continuous f) {X : ℝ}
-    (hf : ∀ x, X ≤ |x| → f x = 0) (hF : ∀ ξ, X ≤ |ξ| → fourierC f ξ = 0) (x : ℝ) :
+    (hf : ∀ x, X ≤ |x| → f x = 0) (hF : ∀ ξ, X ≤ |ξ| → 𝓕 (fun x => (f x : ℂ)) ξ = 0) (x : ℝ) :
     f x = 0 := by
   have hX : ∀ g : ℝ → ℂ, (∀ x, X ≤ |x| → g x = 0) → HasCompactSupport g := fun g hg =>
     .intro (isCompact_closedBall 0 X) fun y hy => hg y (le_of_lt (by simpa using hy))

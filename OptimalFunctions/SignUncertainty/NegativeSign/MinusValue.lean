@@ -73,7 +73,7 @@ lemma cosTransform_minusExtremal (ξ : ℝ) : cosTransform minusExtremal ξ = -m
     integral_sub (integrable_mul_cos integrable_sincSq ξ) (integrable_mul_cos integrable_tri ξ)
 
 lemma fourierC_minusExtremal (ξ : ℝ) :
-    fourierC minusExtremal ξ = ((-1 : ℝ) : ℂ) * minusExtremal ξ := by
+    𝓕 (fun x => (minusExtremal x : ℂ)) ξ = ((-1 : ℝ) : ℂ) * minusExtremal ξ := by
   simp [fourierC_eq_cosTransform minusExtremal_neg integrable_minusExtremal,
     cosTransform_minusExtremal]
 

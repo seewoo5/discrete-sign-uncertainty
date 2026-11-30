@@ -38,7 +38,7 @@ structure GoodKernel (K κ : ℝ → ℝ) : Prop where
   /-- `∫ K = 1`. -/
   integral : ∫ x, K x = 1
   /-- `K̂ = κ`. -/
-  fourier : ∀ ξ, fourierC K ξ = κ ξ
+  fourier : ∀ ξ, 𝓕 (fun x => (K x : ℂ)) ξ = κ ξ
   /-- `κ ≥ 0`. -/
   fourier_nonneg : ∀ ξ, 0 ≤ κ ξ
   /-- `κ` is continuous. -/
@@ -132,7 +132,7 @@ lemma GoodKernel.poisson (hK : GoodKernel K κ) {a : ℝ} (ha : 0 < a) (x : ℝ)
     isBigO_rpow_of_le (a := 0) ha.ne' fun t => by simpa [hGdef, mul_comm a t] using hC (t * a)
   have hFG : ∀ w : ℝ, 𝓕 G w = ((a⁻¹ * κ (w / a) : ℝ) : ℂ) := fun w => by
     rw [hGdef, Real.fourier_comp_mul_right (fun t => (K t : ℂ)) ha.ne', abs_of_pos (inv_pos.2 ha),
-      Complex.real_smul, Complex.ofReal_mul, ← hK.fourier, fourierC]
+      Complex.real_smul, Complex.ofReal_mul, ← hK.fourier]
   have hFs : Summable fun n : ℤ => 𝓕 G n := by
     simp_rw [hFG, div_eq_inv_mul]
     exact Complex.summable_ofReal.2 ((hK.summable_kappa (inv_ne_zero ha.ne')).mul_left a⁻¹)
@@ -361,7 +361,7 @@ $`f` and $`\hat f` vanish near infinity. -/
 theorem compact_support_of_mul_lt_one {K κ : ℝ → ℝ} (hK : GoodKernel K κ) {f : ℝ → ℝ}
     (hf : Admissible (-1) f)
     (hlt : signRadius f * signRadius (fun ξ => -1 * fourierRe f ξ) < 1) :
-    ∃ X : ℝ, (∀ x, X ≤ |x| → f x = 0) ∧ (∀ ξ, X ≤ |ξ| → fourierC f ξ = 0) := by
+    ∃ X : ℝ, (∀ x, X ≤ |x| → f x = 0) ∧ (∀ ξ, X ≤ |ξ| → 𝓕 (fun x => (f x : ℂ)) ξ = 0) := by
   obtain ⟨ρ₁, ρ₂, hρ₁0, hρ₂0, hρρ, hρ₁, hρ₂⟩ := exists_radii hf hlt
   have hgap : 0 < 1 - ρ₁ * ρ₂ := by linarith
   have hfabs : ∀ x, f |x| = f x := fun x => by rcases abs_choice x with h | h <;> simp [h, hf.even]

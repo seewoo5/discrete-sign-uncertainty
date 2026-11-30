@@ -21,6 +21,7 @@ and has mass exactly `r - 1/4` on `[0, r]`. Lemma 2 gives `f₊ ≤ (1 - f₋) B
 
 open MeasureTheory Real Set
 open Informal
+open scoped FourierTransform
 
 namespace Research.SignUncertainty
 
@@ -39,7 +40,7 @@ private lemma origin_integral_even_split {g : ℝ → ℝ} (hg : ∀ x, g (-x) =
 
 /-- `f̂ = f` in cosine form: `f(x) = ∫ f(y) cos(2πxy) dy`. -/
 private lemma origin_eq_integral_cos {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (x : ℝ) :
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (x : ℝ) :
     f x = ∫ y, f y * Real.cos (2 * π * x * y) := by
   simpa [cosTransform, mul_right_comm _ x] using
     (hff x).symm.trans (fourierC_eq_cosTransform hf.even hf.integrable x)
@@ -51,12 +52,12 @@ private lemma origin_integrable_mul_cos {f : ℝ → ℝ} (hf : Integrable f) (x
 
 /-- `∫ f = f(0) = 0`. -/
 private lemma origin_integral_eq_zero {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) : ∫ y, f y = 0 := by
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) : ∫ y, f y = 0 := by
   simpa [h0] using (origin_eq_integral_cos hf hff 0).symm
 
 /-- `|f(x)| ≤ ‖f‖₁ = 1`. -/
 private lemma origin_abs_le_one {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (hnorm : ∫ x, |f x| = 1) (x : ℝ) : |f x| ≤ 1 := by
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (hnorm : ∫ x, |f x| = 1) (x : ℝ) : |f x| ≤ 1 := by
   rw [origin_eq_integral_cos hf hff x, ← hnorm, ← Real.norm_eq_abs]
   refine norm_integral_le_of_norm_le hf.integrable.abs (ae_of_all _ fun y => ?_)
   simp [mul_le_of_le_one_right, Real.abs_cos_le_one]
@@ -66,7 +67,7 @@ private lemma origin_abs_le_one {f : ℝ → ℝ} (hf : Admissible 1 f)
 /-- `∫_0^r f₋ = 1/4`: the negative part has total mass `1/2`, is even, and vanishes on
 `|x| ≥ r`. -/
 private lemma origin_neg_part_mass {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) (hnorm : ∫ x, |f x| = 1) {r : ℝ}
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) (hnorm : ∫ x, |f x| = 1) {r : ℝ}
     (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) :
     ∫ x in (0 : ℝ)..r, max (-f x) 0 = 1 / 4 := by
   have htot : ∫ x, max (-f x) 0 = 1 / 2 := by
@@ -101,7 +102,7 @@ private lemma origin_monotoneOn_sq {s : Set ℝ} (hs : ∀ x ∈ s, 0 ≤ x) :
 /-- The second-moment inequality after the three bathtub estimates, for `σ = ∫_0^r f₊`:
 `σ³ - (r³ - (r - 1/4)³) + ((r + (1/4 - σ))³ - r³) ≤ 0`. -/
 private lemma origin_moment_ineq {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) {r : ℝ} (hr0 : 0 ≤ r)
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) {r : ℝ} (hr0 : 0 ≤ r)
     (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) (h1 : ∀ x, |f x| ≤ 1)
     (hm : ∫ x in (0 : ℝ)..r, max (-f x) 0 = 1 / 4) {σ : ℝ}
     (hσ : ∫ x in (0 : ℝ)..r, max (f x) 0 = σ)
@@ -173,8 +174,8 @@ private lemma origin_window_monotoneOn {r : ℝ} (hr1 : 1 / 4 ≤ r) (hr : r ≤
 /-- **Lemma 2** of the regularity paper: for `0 ≤ x ≤ r`,
 `f(x) = -∫ f(y)(1 - cos 2πxy) dy ≤ 2 ∫_0^r f₋(y)(1 - cos 2πxy) dy ≤ B(x)`. -/
 private lemma origin_le_window {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ 119 / 200)
-    (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) (h1 : ∀ x, |f x| ≤ 1)
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) {r : ℝ} (hr0 : 0 ≤ r)
+    (hr : r ≤ 119 / 200) (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) (h1 : ∀ x, |f x| ≤ 1)
     (hm : ∫ x in (0 : ℝ)..r, max (-f x) 0 = 1 / 4) {x : ℝ} (hx0 : 0 ≤ x) (hxr : x ≤ r) :
     f x ≤ 2 * ∫ y in (r - 1 / 4)..r, (1 - Real.cos (2 * π * x * y)) := by
   have hKc : Continuous fun y : ℝ => 1 - Real.cos (2 * π * x * y) := by fun_prop
@@ -208,8 +209,8 @@ private lemma origin_le_window {f : ℝ → ℝ} (hf : Admissible 1 f)
 where `f ≥ 0`), and `1 - f₋ ∈ [0, 1]` has mass `r - 1/4` there, so the bathtub estimate
 moves it to `[1/4, r]`. -/
 private lemma origin_pos_part_le {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) {r : ℝ} (hr1 : 1 / 4 ≤ r) (hr : r ≤ 119 / 200)
-    (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) (h1 : ∀ x, |f x| ≤ 1)
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) {r : ℝ} (hr1 : 1 / 4 ≤ r)
+    (hr : r ≤ 119 / 200) (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) (h1 : ∀ x, |f x| ≤ 1)
     (hm : ∫ x in (0 : ℝ)..r, max (-f x) 0 = 1 / 4) :
     ∫ x in (0 : ℝ)..r, max (f x) 0 ≤ 121 / 1000 := by
   have hr0 : 0 ≤ r := by linarith
@@ -253,7 +254,7 @@ set_option doc.verso true in
 $`\varepsilon > 0`. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2021.origin-negativity" (autoDeps := true)]
 theorem exists_neg_near_origin {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) (hnorm : ∫ x, |f x| = 1) {r : ℝ}
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) (hnorm : ∫ x, |f x| = 1) {r : ℝ}
     (hr : r ≤ 119 / 200) (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) {ε : ℝ} (hε : 0 < ε) :
     ∃ x : ℝ, 0 < x ∧ x < ε ∧ f x < 0 := by
   by_contra! hpos

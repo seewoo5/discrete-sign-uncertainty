@@ -299,7 +299,7 @@ some $`F \in \mathscr A_s(1)` satisfies $`\hat F = sF` and $`F \ge 0` on $`|x| \
 continuous representative $`s\hat F_0` of a weak limit $`F_0` of a subsequence. -/
 @[blueprint "prop:lim-lowerbound.limit" (autoDeps := true)]
 theorem LimitData.exists_admissible (hs : s = 1 ∨ s = -1) (hD : LimitData s R qs fs) :
-    ∃ F : ℝ → ℝ, Admissible s F ∧ (∀ ξ, fourierC F ξ = s * F ξ) ∧
+    ∃ F : ℝ → ℝ, Admissible s F ∧ (∀ ξ, 𝓕 (fun x => (F x : ℂ)) ξ = s * F ξ) ∧
       ∀ x, R ≤ |x| → 0 ≤ F x := by
   have hss : s * s = 1 := by rcases hs with rfl | rfl <;> norm_num
   set U : ℕ → Lp ℝ 2 (volume : Measure ℝ) := fun l =>
@@ -343,7 +343,7 @@ theorem LimitData.exists_admissible (hs : s = 1 ∨ s = -1) (hD : LimitData s R 
   have hFint : Integrable F := hFi.congr hae.symm
   have hF0F : ∀ ξ, cosTransform F0 ξ = s * F ξ := fun ξ => by
     simp only [hFdef, ← mul_assoc, hss, one_mul]
-  have hFF : ∀ ξ, fourierC F ξ = s * F ξ := fun ξ => by
+  have hFF : ∀ ξ, 𝓕 (fun x => (F x : ℂ)) ξ = s * F ξ := fun ξ => by
     rw [fourierC_eq_cosTransform hFeven hFint, ← Complex.ofReal_mul, ← hF0F]
     exact congrArg _ (integral_congr_ae (hae.mono fun x hx => by simp only [hx]))
   have hFre : ∀ ξ, fourierRe F ξ = s * F ξ := fun ξ => by simp [fourierRe, hFF]
@@ -378,7 +378,7 @@ set_option doc.verso true in
 $`F \ge 0` on $`|x| \ge R`, then $`\mathrm A_s(1) \le \sqrt{r(F)\,r(s\hat F)} = r(F) \le R`. -/
 @[blueprint "prop:lim-lowerbound.eigenfunction-radius" (autoDeps := true)]
 theorem signConst_le_of_eigenfunction {s R : ℝ} (hs : s = 1 ∨ s = -1) {F : ℝ → ℝ}
-    (hF : Admissible s F) (hFF : ∀ ξ, fourierC F ξ = s * F ξ)
+    (hF : Admissible s F) (hFF : ∀ ξ, 𝓕 (fun x => (F x : ℂ)) ξ = s * F ξ)
     (htail : ∀ x, R ≤ |x| → 0 ≤ F x) : signConst s ≤ R := by
   have hss : s * s = 1 := by rcases hs with rfl | rfl <;> norm_num
   have hfun : (fun ξ => s * fourierRe F ξ) = F := funext fun ξ => by

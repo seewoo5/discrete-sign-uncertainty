@@ -98,13 +98,13 @@ set_option doc.verso true in
 /-- $`\widehat{\mathrm{tri}} = \operatorname{sinc}^2`:
 $`\int (1 - |x|)_+ e^{-2\pi i x\xi}\,dx = (\sin \pi\xi/\pi\xi)^2`. -/
 @[blueprint "prop:strict-sup.triangle-fourier" (autoDeps := true)]
-theorem fourierC_tri (ξ : ℝ) : fourierC tri ξ = sincSq ξ :=
+theorem fourierC_tri (ξ : ℝ) : 𝓕 (fun x => (tri x : ℂ)) ξ = sincSq ξ :=
   Real.fourier_triangle ξ
 
 set_option doc.verso true in
 /-- $`\widehat{\operatorname{sinc}^2} = \mathrm{tri}`, by Fourier inversion. -/
 @[blueprint "prop:strict-sup.sinc-fourier" (autoDeps := true)]
-theorem fourierC_sincSq (ξ : ℝ) : fourierC sincSq ξ = tri ξ := by
+theorem fourierC_sincSq (ξ : ℝ) : 𝓕 (fun x => (sincSq x : ℂ)) ξ = tri ξ := by
   have h : 𝓕 (fun x : ℝ => (tri x : ℂ)) = fun ξ => (sincSq ξ : ℂ) := funext fourierC_tri
   have hff := (Complex.continuous_ofReal.comp' continuous_tri).fourier_fourier_eq_of_even
     integrable_tri.ofReal (h ▸ integrable_sincSq.ofReal) fun x => by simp [tri_neg]

@@ -39,8 +39,9 @@ private lemma strictOrigin_ofReal_conv (f₁ f₂ : ℝ → ℝ) (x : ℝ) :
 /-- The convolution theorem for real integrable functions. -/
 private lemma strictOrigin_fourierC_conv {f₁ f₂ : ℝ → ℝ} (h₁ : Integrable f₁)
     (h₂ : Integrable f₂) (ξ : ℝ) :
-    fourierC (f₁ ⋆[ContinuousLinearMap.mul ℝ ℝ] f₂) ξ = fourierC f₁ ξ * fourierC f₂ ξ := by
-  rw [fourierC, funext (strictOrigin_ofReal_conv f₁ f₂)]
+    𝓕 (fun x => ((f₁ ⋆[ContinuousLinearMap.mul ℝ ℝ] f₂) x : ℂ)) ξ =
+      𝓕 (fun x => (f₁ x : ℂ)) ξ * 𝓕 (fun x => (f₂ x : ℂ)) ξ := by
+  rw [funext (strictOrigin_ofReal_conv f₁ f₂)]
   exact Real.fourier_mul_convolution_eq h₁.ofReal h₂.ofReal ξ
 
 /-! ### Proposition 3: translate averaging -/
@@ -55,10 +56,10 @@ private lemma strictOrigin_integrable_mul_cos {h : ℝ → ℝ} (hh : Integrable
 `H = F(· - a) + F(· + a) + 4F + 2 cos(2πa·) F` is self-dual with `H(0) = 2F(a) + 6F(0) < 0`
 and `H ≥ 0` on `|x| ≥ r + a`. -/
 private lemma strictOrigin_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
-    (hgi : Integrable g) (hgF : ∀ ξ, fourierC g ξ = g ξ) (h0 : g 0 ≤ 0) {r : ℝ}
+    (hgi : Integrable g) (hgF : ∀ ξ, 𝓕 (fun x => (g x : ℂ)) ξ = g ξ) (h0 : g 0 ≤ 0) {r : ℝ}
     (htail : ∀ x, r ≤ |x| → 0 ≤ g x) {a : ℝ} (ha0 : 0 < a) (ha : g a < 0) :
     ∃ H : ℝ → ℝ, Continuous H ∧ (∀ x, H (-x) = H x) ∧ Integrable H ∧
-      (∀ ξ, fourierC H ξ = H ξ) ∧ H 0 < 0 ∧ ∀ x, r + a ≤ |x| → 0 ≤ H x := by
+      (∀ ξ, 𝓕 (fun x => (H x : ℂ)) ξ = H ξ) ∧ H 0 < 0 ∧ ∀ x, r + a ≤ |x| → 0 ≤ H x := by
   have hF : ∀ ξ, ∫ x, g x * Real.cos (2 * π * x * ξ) = g ξ := fun ξ => Complex.ofReal_injective <|
     (Real.fourier_real_ofReal_eq_integral_mul_cos he hgi ξ).symm.trans (hgF ξ)
   obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ, ∀ x, f x =
@@ -71,9 +72,9 @@ private lemma strictOrigin_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : 
     rw [funext hf]
     exact (((hgi.comp_sub_right a).add (hgi.comp_add_right a)).add (hgi.const_mul 4)).add
       (hgi.bdd_mul (c := 2) (by fun_prop) (.of_forall fun _ => by simp [Real.abs_cos_le_one]))
-  have hfF : ∀ ξ, fourierC f ξ = f ξ := by
+  have hfF : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ := by
     intro ξ
-    rw [fourierC, Real.fourier_real_ofReal_eq_integral_mul_cos hfe hfi, Complex.ofReal_inj]
+    rw [Real.fourier_real_ofReal_eq_integral_mul_cos hfe hfi, Complex.ofReal_inj]
     have hI : ∀ η, Integrable fun x => g x * Real.cos (2 * π * x * η) := fun η =>
       strictOrigin_integrable_mul_cos hgi (by fun_prop)
     have i1 : Integrable fun x => g (x - a) * Real.cos (2 * π * x * ξ) :=
@@ -122,7 +123,7 @@ nonnegative, supported in `(-ε, ε)`, positive at `0`, with Fourier transform `
 private lemma strictOrigin_kernel {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ (∀ x, φ (-x) = φ x) ∧
       (∀ x, 0 ≤ φ x) ∧ (∀ x, φ x ≠ 0 → |x| < ε) ∧ 0 < φ 0 ∧
-      ∃ Φ : ℝ → ℝ, (∀ ξ, fourierC φ ξ = Φ ξ) ∧ (∀ ξ, 0 ≤ Φ ξ) ∧ 0 < Φ 0 ∧
+      ∃ Φ : ℝ → ℝ, (∀ ξ, 𝓕 (fun x => (φ x : ℂ)) ξ = Φ ξ) ∧ (∀ ξ, 0 ≤ Φ ξ) ∧ 0 < Φ 0 ∧
         (∀ ξ, Φ (-ξ) = Φ ξ) := by
   set b : ContDiffBump (0 : ℝ) := ⟨ε / 4, ε / 2, by positivity, by linarith⟩
   have hψc : HasCompactSupport b := b.hasCompactSupport
@@ -154,7 +155,7 @@ private lemma strictOrigin_kernel {ε : ℝ} (hε : 0 < ε) :
     fun x => convolution_neg_of_neg_eq _ (.of_forall b.neg) (.of_forall b.neg), hφn, hφsupp, hφ0,
     fun ξ => c ξ ^ 2, fun ξ => ?_, fun ξ => sq_nonneg _, pow_pos hc0 2,
     fun ξ => by simp only [hc, mul_neg, Real.cos_neg]⟩
-  rw [hφ, strictOrigin_fourierC_conv hψi hψi, fourierC,
+  rw [hφ, strictOrigin_fourierC_conv hψi hψi,
     Real.fourier_real_ofReal_eq_integral_mul_cos b.neg hψi]
   push_cast
   ring
@@ -163,9 +164,9 @@ private lemma strictOrigin_kernel {ε : ℝ} (hε : 0 < ε) :
 `H < 0` on `[-ε, ε]` and `H ≥ 0` on `|x| ≥ ρ` gives a real even self-dual Schwartz function
 `h = u + û`, `u = (H * φ) φ̂`, with `h(0) < 0` and `h ≥ 0` on `|x| ≥ ρ + ε`. -/
 private lemma strictOrigin_regularize {H : ℝ → ℝ} (hc : Continuous H) (he : ∀ x, H (-x) = H x)
-    (hi : Integrable H) (hF : ∀ ξ, fourierC H ξ = H ξ) {ρ : ℝ}
+    (hi : Integrable H) (hF : ∀ ξ, 𝓕 (fun x => (H x : ℂ)) ξ = H ξ) {ρ : ℝ}
     (ht : ∀ x, ρ ≤ |x| → 0 ≤ H x) {ε : ℝ} (hε : 0 < ε) (hneg : ∀ x, |x| ≤ ε → H x < 0) :
-    ∃ h : 𝓢(ℝ, ℝ), (∀ x, h (-x) = h x) ∧ fourierC h = (fun x => (h x : ℂ)) ∧ h 0 < 0 ∧
+    ∃ h : 𝓢(ℝ, ℝ), (∀ x, h (-x) = h x) ∧ 𝓕 (fun x => (h x : ℂ)) = (fun x => (h x : ℂ)) ∧ h 0 < 0 ∧
       ∀ x, ρ + ε ≤ |x| → 0 ≤ h x := by
   obtain ⟨φ, hφs, hφc, hφe, hφn, hφsupp, hφ0, Φ, hφF, hΦn, hΦ0, hΦe⟩ := strictOrigin_kernel hε
   have hφi : Integrable φ := hφs.continuous.integrable_of_hasCompactSupport hφc
@@ -184,7 +185,7 @@ private lemma strictOrigin_regularize {H : ℝ → ℝ} (hc : Continuous H) (he 
   have hgi : Integrable g := hi.integrable_convolution _ hφi
   have hge : ∀ x, g (-x) = g x := fun x =>
     convolution_neg_of_neg_eq _ (.of_forall he) (.of_forall hφe)
-  have hgF : ∀ ξ, fourierC g ξ = ((H ξ * Φ ξ : ℝ) : ℂ) := fun ξ => by
+  have hgF : ∀ ξ, 𝓕 (fun x => (g x : ℂ)) ξ = ((H ξ * Φ ξ : ℝ) : ℂ) := fun ξ => by
     rw [hgdef, strictOrigin_fourierC_conv hi hφi, hF, hφF, Complex.ofReal_mul]
   have hgt : ∀ x, ρ + ε ≤ |x| → 0 ≤ g x := fun x hx => by
     rw [hgdef, convolution_mul]
@@ -203,11 +204,11 @@ private lemma strictOrigin_regularize {H : ℝ → ℝ} (hc : Continuous H) (he 
   set v : ℝ → ℝ := fun ξ => ∫ t, φ t * (H (ξ + t) * Φ (ξ + t)) with hvdef
   have hvS : ∀ ξ, 𝓕 uS ξ = (v ξ : ℂ) := fun ξ => by
     have hu : ⇑uS = fun x => (g x : ℂ) * 𝓕 (fun t => (φ t : ℂ)) x :=
-      funext fun x => by rw [huS, Complex.ofReal_mul, ← hφF]; rfl
+      funext fun x => by rw [huS, Complex.ofReal_mul, ← hφF]
     rw [SchwartzMap.fourier_coe, hu]
     refine (Real.fourier_mul_fourier_eq_integral hgi.ofReal hφi.ofReal ξ).trans <|
       (integral_congr_ae (.of_forall fun t => ?_)).trans integral_complex_ofReal
-    change (φ t : ℂ) * fourierC g (ξ + t) = _
+    change (φ t : ℂ) * 𝓕 (fun x => (g x : ℂ)) (ξ + t) = _
     rw [hgF, ← Complex.ofReal_mul]
   have hve : ∀ ξ, v (-ξ) = v ξ := fun ξ => Complex.ofReal_injective <|
     (hvS (-ξ)).symm.trans <| (Function.Even.fourier huSe ξ).trans (hvS ξ)
@@ -234,7 +235,7 @@ private lemma strictOrigin_regularize {H : ℝ → ℝ} (hc : Continuous H) (he 
   refine ⟨h, fun x => by rw [hh, hh, hge, hΦe, hve], ?_,
     by rw [hh]; linarith [mul_neg_of_neg_of_pos hg0 hΦ0],
     fun x hx => by rw [hh]; exact add_nonneg (mul_nonneg (hgt x hx) (hΦn x)) (hvt x hx)⟩
-  rw [fourierC, hhS, ← SchwartzMap.fourier_coe, hSF]
+  rw [hhS, ← SchwartzMap.fourier_coe, hSF]
 
 set_option doc.verso true in
 /-- *Proposition 3 and Lemma 4* of the regularity paper: a self-dual $`F \in \mathcal{A}_+(1)` with
@@ -242,9 +243,9 @@ tail radius $`r` and negative values arbitrarily close to $`0^+` gives, for ever
 Schwartz $`h \in \mathcal{A}_+(1)` with $`\hat h = h`, $`h(0) < 0` and $`r(h) < R`. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2021.strict-origin-schwartz" (autoDeps := true)]
 theorem strict_origin_schwartz {F : ℝ → ℝ} (hF : Admissible 1 F)
-    (hFF : ∀ ξ, fourierC F ξ = F ξ) {r : ℝ} (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ F x)
+    (hFF : ∀ ξ, 𝓕 (fun x => (F x : ℂ)) ξ = F ξ) {r : ℝ} (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ F x)
     (hneg : ∀ ε : ℝ, 0 < ε → ∃ x : ℝ, 0 < x ∧ x < ε ∧ F x < 0) {R : ℝ} (hR : r < R) :
-    ∃ h : 𝓢(ℝ, ℝ), Admissible 1 h ∧ fourierC h = (fun x => (h x : ℂ)) ∧ h 0 < 0 ∧
+    ∃ h : 𝓢(ℝ, ℝ), Admissible 1 h ∧ 𝓕 (fun x => (h x : ℂ)) = (fun x => (h x : ℂ)) ∧ h 0 < 0 ∧
       signRadius h < R := by
   obtain ⟨x₁, hx₁0, -, hx₁⟩ := hneg 1 one_pos
   have hr0 : 0 < r := by by_contra! hr; linarith [htail x₁ (by rw [abs_of_pos hx₁0]; linarith)]

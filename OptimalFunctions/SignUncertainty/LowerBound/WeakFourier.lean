@@ -25,7 +25,7 @@ noncomputable def cosTransform (g : ℝ → ℝ) (ξ : ℝ) : ℝ :=
 
 /-- For an even integrable real `g`, `𝓕 g = cosTransform g`. -/
 lemma fourierC_eq_cosTransform {g : ℝ → ℝ} (he : ∀ x, g (-x) = g x) (hi : Integrable g)
-    (ξ : ℝ) : fourierC g ξ = cosTransform g ξ :=
+    (ξ : ℝ) : 𝓕 (fun x => (g x : ℂ)) ξ = cosTransform g ξ :=
   Real.fourier_real_ofReal_eq_integral_mul_cos he hi ξ
 
 set_option doc.verso true in

@@ -216,10 +216,10 @@ lemma hermF_even (x : ℝ) : hermF (-x) = hermF x := by
 lemma hermF_integrable : Integrable hermF :=
   funext hermF_eq_sum ▸ integrable_finsetSum _ fun j _ => (hermPsi_integrable (2 * j)).const_mul _
 
-lemma hermF_fourier (ξ : ℝ) : fourierC hermF ξ = hermF ξ := by
+lemma hermF_fourier (ξ : ℝ) : 𝓕 (fun x => (hermF x : ℂ)) ξ = hermF ξ := by
   have key := herm_identity (√(2 * π) * ξ)
   rw [mul_pow, Real.sq_sqrt two_pi_pos.le] at key
-  rw [fourierC, funext fun x => congrArg Complex.ofReal (hermF_eq_sum x)]
+  rw [funext fun x => congrArg Complex.ofReal (hermF_eq_sum x)]
   push_cast
   rw [hermF, ← key,
     Real.fourier_fun_sum _ fun j _ => (hermPsi_integrable (2 * j)).ofReal.const_mul _]
@@ -243,7 +243,7 @@ lemma hermF_admissible : Admissible 1 hermF where
   continuous := hermF_continuous
   even := hermF_even
   integrable := hermF_integrable
-  integrable_fourier := funext hermF_fourier ▸ hermF_integrable.ofReal
+  integrable_fourier := by rw [funext hermF_fourier]; exact hermF_integrable.ofReal
   eventuallyNonneg := ⟨119 / 200, hermF_tail⟩
   eventuallyNonneg_fourier := ⟨119 / 200, by simpa [fourierRe, hermF_fourier] using hermF_tail⟩
   fourier_zero_nonpos := by simp [fourierRe, hermF_fourier, hermF_zero]

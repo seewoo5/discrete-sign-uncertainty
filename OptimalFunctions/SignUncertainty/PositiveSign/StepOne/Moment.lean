@@ -19,6 +19,7 @@ latter is finite because `f < 0` only on `|y| < r`.
 open MeasureTheory Real
 open Informal
 open Filter Topology
+open scoped FourierTransform
 
 namespace Research.SignUncertainty
 
@@ -57,7 +58,7 @@ private lemma tendsto_momentKernel (y : ℝ) :
 
 /-- `f̂ = f` in cosine form: `f(x) = ∫ f(y) cos(2πyx) dy`. -/
 private lemma eq_integral_mul_cos {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (x : ℝ) :
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (x : ℝ) :
     f x = ∫ y, f y * Real.cos (2 * π * y * x) :=
   Complex.ofReal_injective <| (hff x).symm.trans (fourierC_eq_cosTransform hf.even hf.integrable x)
 
@@ -68,7 +69,8 @@ private lemma integrable_mul_cos {f : ℝ → ℝ} (hf : Integrable f) (x : ℝ)
 /-- For `t > 0` with `f(t) ≥ 0`: `∫ f(y) k_t(y) dy = -f(t)/(2π²t²) ≤ 0`, using
 `f(t) = ∫ f(y) cos(2πyt) dy` and `∫ f = f(0) = 0`. -/
 private lemma integral_mul_momentKernel_nonpos {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) {t : ℝ} (ht : 0 < t) (hft : 0 ≤ f t) :
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) {t : ℝ} (ht : 0 < t)
+    (hft : 0 ≤ f t) :
     Integrable (fun y => f y * momentKernel t y) ∧ ∫ y, f y * momentKernel t y ≤ 0 := by
   have hc : 0 < 2 * π ^ 2 * t ^ 2 := by positivity
   have heq : (fun y => f y * momentKernel t y) =
@@ -84,7 +86,8 @@ private lemma integral_mul_momentKernel_nonpos {f : ℝ → ℝ} (hf : Admissibl
   exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hft) hc.le
 
 private lemma moment_nonpos_aux {f : ℝ → ℝ} (hf : Admissible 1 f)
-    (hff : ∀ ξ, fourierC f ξ = f ξ) (h0 : f 0 = 0) {t : ℝ} (ht : 0 < t) (hft : 0 ≤ f t) :
+    (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ) (h0 : f 0 = 0) {t : ℝ} (ht : 0 < t)
+    (hft : 0 ≤ f t) :
     ∫⁻ y, ENNReal.ofReal (f y * momentKernel t y) ≤ ∫⁻ y, ENNReal.ofReal (-(y ^ 2 * f y)) := by
   obtain ⟨hint, hle⟩ := integral_mul_momentKernel_nonpos hf hff h0 ht hft
   rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hint, sub_nonpos] at hle
@@ -98,7 +101,7 @@ private lemma moment_nonpos_aux {f : ℝ → ℝ} (hf : Admissible 1 f)
 set_option doc.verso true in
 /-- *Lemma 1* of the regularity paper, for $`s = +1` and $`d = 1`. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2021.moment" (autoDeps := true)]
-theorem moment_nonpos {f : ℝ → ℝ} (hf : Admissible 1 f) (hff : ∀ ξ, fourierC f ξ = f ξ)
+theorem moment_nonpos {f : ℝ → ℝ} (hf : Admissible 1 f) (hff : ∀ ξ, 𝓕 (fun x => (f x : ℂ)) ξ = f ξ)
     (h0 : f 0 = 0) {r : ℝ} (htail : ∀ x : ℝ, r ≤ |x| → 0 ≤ f x) {ε : ℝ} (hε : 0 < ε)
     (hpos : ∀ x : ℝ, 0 < x → x < ε → 0 ≤ f x) :
     Integrable (fun y : ℝ => y ^ 2 * f y) ∧ ∫ y, y ^ 2 * f y ≤ 0 := by

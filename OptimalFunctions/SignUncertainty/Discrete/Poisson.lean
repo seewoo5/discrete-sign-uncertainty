@@ -34,7 +34,7 @@ structure PoissonPair (φ ψ : ℝ → ℝ) : Prop where
   even : ∀ x, φ (-x) = φ x
   continuous_left : Continuous φ
   continuous_right : Continuous ψ
-  fourier : ∀ ξ, fourierC φ ξ = ψ ξ
+  fourier : ∀ ξ, 𝓕 (fun x => (φ x : ℂ)) ξ = ψ ξ
   decay_left : ∃ C, Decay φ C
   decay_right : ∃ C, Decay ψ C
 
@@ -164,7 +164,7 @@ theorem dft_period {φ ψ : ℝ → ℝ} (h : PoissonPair φ ψ) (q : ℕ) (k : 
       rw [hG, norm_mul, Complex.norm_exp_ofReal_mul_I]
       simpa [abs_of_pos hΔ, mul_div_assoc, mul_comm x, hΔ] using hC (x * mesh q)
   have hFG (w : ℝ) : 𝓕 G w = ψ ((k + w * (2 * q + 1)) * mesh q) := by
-    simp only [← hF, fourierC, Real.fourier_real_eq_integral_exp_smul]
+    simp only [← hF, Real.fourier_real_eq_integral_exp_smul]
     refine .trans ?_ (smul_inv_smul₀ hΔ.ne' _)
     rw [← abs_of_pos (inv_pos.2 hΔ), ← Measure.integral_comp_mul_right, ← integral_smul]
     congr 1 with v
