@@ -91,7 +91,7 @@ $`D_N h/(D_N h)(q)`. -/
 @[blueprint "prop:lim-upperbound.discretized" (autoDeps := true)]
 theorem eventually_feasible_of_prepared {s R : ℝ} (hs : s = 1 ∨ s = -1) (hR0 : 0 < R)
     {f : ℝ → ℝ} (hf : Prepared s R f) :
-    ∀ᶠ q : ℕ in atTop, Feasible s q ⌈R * √(2 * q + 1)⌉₊ := by
+    ∀ᶠ q : ℕ in atTop, FeasibleVec s q ⌈R * √(2 * q + 1)⌉₊ := by
   have habs : |s| = 1 := (abs_eq zero_le_one).2 hs
   obtain ⟨C, hC⟩ := hf.decay
   have hP : PoissonPair f fun x => s * f x :=

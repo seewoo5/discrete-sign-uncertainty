@@ -365,7 +365,7 @@ theorem LimitData.exists_admissible (hs : s = 1 ∨ s = -1) (hD : LimitData s R 
     · exact ge_of_tendsto (hFcont.continuousWithinAt (s := Set.Iio x)).tendsto
         (eventually_nhdsWithin_of_forall fun y hy => hpos y <|
           hx.trans_lt ((abs_of_neg h0).trans_lt ((neg_lt_neg hy).trans_le (neg_le_abs y))))
-  exact ⟨F, ⟨not_forall.1 fun hall => hD'.not_ae_eq_zero_of_weakTo hs hw
+  exact ⟨F, ⟨Function.ne_iff.2 <| not_forall.1 fun hall => hD'.not_ae_eq_zero_of_weakTo hs hw
       (hae.symm.trans (.of_forall hall)), hFcont, hFeven, hFint, (hFint.const_mul s).ofReal.congr
       (.of_forall fun ξ => (Complex.ofReal_mul _ _).trans (hFF ξ).symm), ⟨R, htail⟩,
     ⟨R, fun ξ hξ => (htail ξ hξ).trans_eq (by simp only [hFre, ← mul_assoc, hss, one_mul])⟩,
@@ -388,7 +388,7 @@ theorem signConst_le_of_eigenfunction {s R : ℝ} (hs : s = 1 ∨ s = -1) {F : �
     have hnn : ∀ x, 0 ≤ F x := fun x => htail x (hR.trans (abs_nonneg x))
     have h0 : ∫ x, F x = fourierRe F 0 := by
       simp [fourierRe, fourierC_eq_cosTransform hF.even hF.integrable, cosTransform]
-    obtain ⟨x, hx⟩ := hF.ne_zero
+    obtain ⟨x, hx⟩ := Function.ne_iff.1 hF.ne_zero
     exact hx (congr_fun ((Continuous.ae_eq_iff_eq volume hF.continuous continuous_const).1
       ((integral_eq_zero_iff_of_nonneg hnn hF.integrable).1
         (le_antisymm (h0.trans_le hF.fourier_zero_nonpos) (integral_nonneg hnn)))) x)
@@ -406,7 +406,7 @@ $`f \in \mathscr A_s^{\mathrm{disc}}(q)` has $`k_s(f) \le R\sqrt{2q+1}`, then
 $`\mathrm A_s(1) \le R`. -/
 @[blueprint "prop:lim-lowerbound" (autoDeps := true)]
 theorem signConst_le_of_frequently {s R : ℝ} (hs : s = 1 ∨ s = -1)
-    (h : ∃ᶠ q : ℕ in atTop, ∃ k : ℕ, Feasible s q k ∧ (k : ℝ) ≤ R * √(2 * q + 1)) :
+    (h : ∃ᶠ q : ℕ in atTop, ∃ k : ℕ, FeasibleVec s q k ∧ (k : ℝ) ≤ R * √(2 * q + 1)) :
     signConst s ≤ R := by
   obtain ⟨ψ, hψ, hP⟩ := Filter.extraction_of_frequently_atTop h
   choose k hk hkR using hP

@@ -352,7 +352,7 @@ $`k_-(f) \le \ell - 1`, by the pairing argument
 ({bpref "prop:square-certificate.criterion"}[the pairing argument]) applied to $`a`. -/
 @[blueprint "prop:square-certificate.lower-bound" (autoDeps := true)]
 theorem not_feasible_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = ℓ ^ 2) :
-    ¬ Feasible (-1) q (ℓ - 1) := by
+    ¬ FeasibleVec (-1) q (ℓ - 1) := by
   obtain ⟨r, hr⟩ : Odd ℓ := (Nat.odd_pow_iff two_ne_zero).1 ⟨q, by lia⟩
   have hr1 : 1 ≤ r := by lia
   refine not_feasible_of_certificate (sqWeight ℓ r) (fun _ => dft_sqWeight hr hr1 hq)
@@ -367,10 +367,10 @@ function $`a` gives the lower bound and Proposition 4.1 the upper bound. -/
 @[blueprint "prop:square-certificate.value" (autoDeps := true)]
 theorem discConst_neg_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = ℓ ^ 2) :
     discConst (-1) q = ℓ := by
-  have hfeas : Feasible (-1) q ℓ := by
+  have hfeas : FeasibleVec (-1) q ℓ := by
     simpa [show 2 * (q : ℝ) + 1 = (ℓ : ℝ) ^ 2 by exact_mod_cast hq] using
       feasible_tent (show 3 ≤ q by nlinarith)
-  exact le_antisymm (Nat.sInf_le hfeas) (le_csInf ⟨ℓ, hfeas⟩ fun k hk =>
+  exact le_antisymm (discConst_le hfeas) (le_discConst hfeas fun k hk =>
     not_lt.1 fun hlt => not_feasible_square hℓ hq (hk.mono (by lia)))
 
 set_option doc.verso true in

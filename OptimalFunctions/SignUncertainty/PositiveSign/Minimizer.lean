@@ -150,7 +150,7 @@ lemma zero_nonpos (h : MinimizerCand R g) : g 0 ≤ 0 :=
 
 lemma admissible (h : MinimizerCand R g) : Admissible 1 g :=
   have hre : ∀ ξ, fourierRe g ξ = g ξ := fun ξ => congrArg Complex.re (h.self_dual ξ)
-  ⟨h.exists_ne_zero, h.cont, h.even, h.int,
+  ⟨Function.ne_iff.2 h.exists_ne_zero, h.cont, h.even, h.int,
     h.int.ofReal.congr (.of_forall fun ξ => (h.self_dual ξ).symm), ⟨R, h.tail⟩,
     ⟨R, fun ξ hξ => by simpa [hre] using h.tail ξ hξ⟩, (hre 0).trans_le h.zero_nonpos,
     (one_mul _).trans_le h.zero_nonpos⟩
@@ -250,7 +250,8 @@ lemma minimizer_exists_cand (hne : ∃ f : ℝ → ℝ, Admissible 1 f) {ε : �
     (by simpa using hf.origin)
     ((minimizer_fourierRe_dilate f hc0 0).trans_le (mul_nonpos_of_nonneg_of_nonpos
       (inv_nonneg.2 hc0.le) (by simpa using hf.fourier_zero_nonpos)))
-    (hf.ne_zero.imp' (· / c) fun x hx => by simpa [mul_div_cancel₀ x hc0.ne'] using hx)
+    ((Function.ne_iff.1 hf.ne_zero).imp' (· / c) fun x hx => by
+      simpa [mul_div_cancel₀ x hc0.ne'] using hx)
   exact ⟨g, hg.mono ((Real.sqrt_lt' hT).2 hab).le⟩
 
 /-! ### Weak limits of near-minimizers -/

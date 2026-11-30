@@ -8,7 +8,10 @@ Finite facts used throughout:
 * on even vectors it is an involution (`dft_dft`);
 * `|v̂(k)| ≤ (2q+1)^{-1/2} ∑ |v(n)|` (`abs_dft_le`);
 * the eigenvector reduction (Proposition 2.3 of the manuscript): Problem 3.1 is equivalent to
-  feasibility in the real even `s`-eigenspace (`feasible_iff_exists_eigenFeasible`).
+  feasibility in the real even `s`-eigenspace (`feasible_iff_exists_eigenFeasible`);
+* the link with the definitions of §1 on `ℤ/(2q+1)`: for even `v` the cosine form `dft` is
+  `udft` (`udft_eq_dft`), vectors give the same feasibility (`feasible_iff_feasibleVec`), and
+  `discConst` is the least `k` for which some vector is feasible (`discConst_eq`).
 -/
 
 open MeasureTheory Real Finset
@@ -126,7 +129,7 @@ $`f \in \mathscr A_s^{\mathrm{disc}}(q)` has $`k_s(f) \le k` if and only if some
 has $`\hat f = sf`, $`sf(0) \le 0`, $`f(q) > 0`, and $`f(n) \ge 0` for $`k \le |n| \le q`. -/
 @[blueprint "prop:eigen-reduction" (autoDeps := true)]
 theorem feasible_iff_exists_eigenFeasible {s : ℝ} (hs : s = 1 ∨ s = -1) {k : ℕ} :
-    Feasible s q k ↔ ∃ f, EigenFeasible s q k f := by
+    FeasibleVec s q k ↔ ∃ f, EigenFeasible s q k f := by
   have hss := mul_self_eq_one_iff.2 hs
   refine ⟨fun ⟨v, hv, ht⟩ => ⟨fun n => 2⁻¹ * (v n + s * dft q v n),
     fun n => by rw [hv.even, dft_neg], fun n hn => by
@@ -142,7 +145,114 @@ theorem feasible_iff_exists_eigenFeasible {s : ℝ} (hs : s = 1 ∨ s = -1) {k :
   · rw [dft_smul, hf.eigen 0 (by simp [residues])]; nlinarith [hf.origin]
   · simpa [he n (mem_residues.2 hnq)] using mul_nonneg hc.le (hf.tail n hn hnq)
 
-lemma Feasible.mono {s : ℝ} {k k' : ℕ} (h : Feasible s q k) (hk : k ≤ k') : Feasible s q k' :=
+lemma FeasibleVec.mono {s : ℝ} {k k' : ℕ} (h : FeasibleVec s q k) (hk : k ≤ k') :
+    FeasibleVec s q k' :=
   h.imp fun _ => .imp_right fun ht n hn => ht n (hn.trans' (mod_cast hk))
+
+/-! ### Functions on `ℤ/(2q+1)` and vectors on `ℤ` -/
+
+/-- The representatives `-q, …, q` form a complete residue system modulo `2q + 1`. -/
+lemma sum_residues_eq_sum_zmod {M : Type*} [AddCommMonoid M] (G : ZMod (2 * q + 1) → M) :
+    ∑ n ∈ residues q, G n = ∑ j, G j := by
+  refine sum_nbij (fun n => (n : ZMod (2 * q + 1))) (fun _ _ => mem_univ _) ?_ ?_ fun _ _ => rfl
+  · intro a ha b hb hab
+    simp only [residues, coe_Icc, Set.mem_Icc] at ha hb hab
+    have := Int.eq_zero_of_abs_lt_dvd ((ZMod.intCast_eq_intCast_iff_dvd_sub a b _).1 hab)
+      (by rw [abs_lt]; push_cast; omega)
+    omega
+  · intro j _
+    obtain ⟨h1, h2⟩ := ZMod.valMinAbs_mem_Ioc j
+    refine ⟨j.valMinAbs, ?_, by simp⟩
+    simp only [residues, coe_Icc, Set.mem_Icc]
+    push_cast at h1 h2
+    omega
+
+lemma valMinAbs_intCast {n : ℤ} (hn : n ∈ residues q) : (n : ZMod (2 * q + 1)).valMinAbs = n := by
+  rw [residues, mem_Icc] at hn
+  rw [ZMod.valMinAbs_spec]
+  refine ⟨by simp, ?_, ?_⟩ <;> push_cast <;> omega
+
+lemma valMinAbs_neg (j : ZMod (2 * q + 1)) : (-j).valMinAbs = -j.valMinAbs :=
+  ZMod.valMinAbs_neg_of_ne_half (by omega)
+
+lemma stdAddChar_intCast_mul (n k : ℤ) :
+    (ZMod.stdAddChar (-((n : ZMod (2 * q + 1)) * (k : ZMod (2 * q + 1)))) : ℂ) =
+      Complex.exp (((-(2 * π * n * k / (2 * q + 1))) : ℝ) * Complex.I) := by
+  rw [← Int.cast_mul, ← Int.cast_neg, ZMod.stdAddChar_apply, ZMod.toCircle_intCast]
+  push_cast
+  congr 1
+  ring
+
+/-- For even `v`, the cosine form `dft` is the transform `udft` of the function that `v` defines
+on `ℤ/(2q+1)`. -/
+theorem udft_eq_dft {v : ℤ → ℝ} (hv : ∀ n, v (-n) = v n) (k : ℤ) :
+    udft q (fun j => (v j.valMinAbs : ℂ)) k = dft q v k := by
+  rw [dft_eq_complex hv k, udft, Pi.smul_apply, ZMod.dft_apply, smul_eq_mul,
+    ← sum_residues_eq_sum_zmod, mesh]
+  push_cast
+  congr 1
+  refine sum_congr rfl fun n hn => ?_
+  rw [valMinAbs_intCast hn, smul_eq_mul, stdAddChar_intCast_mul, mul_comm]
+  push_cast
+  ring_nf
+
+/-- For even `f` on `ℤ/(2q+1)`, the real part of `udft` is the cosine form of the vector of
+values `n ↦ f(n)`. -/
+lemma udft_re_eq_dft {f : ZMod (2 * q + 1) → ℝ} (hf : ∀ j, f (-j) = f j) (k : ℤ) :
+    (udft q (fun j => (f j : ℂ)) k).re = dft q (fun n => f n) k := by
+  have h := udft_eq_dft (q := q) (v := fun n : ℤ => f n) (fun n => by simp [hf]) k
+  simp only [ZMod.coe_valMinAbs] at h
+  rw [h, Complex.ofReal_re]
+
+set_option doc.verso true in
+/-- The definitions {uses "eqn:defAdiscsp"}[(1.5)] and {uses "eqn:def-disc-last-sign-change"}[(1.6)]
+on $`\mathbb Z/N\mathbb Z` and their form for vectors give the same feasibility. A function $`f`
+gives the vector $`n \mapsto f(n)`, and a vector $`v` gives the function that takes the value
+$`v(n)` at the class of each representative $`n`. -/
+@[blueprint "eqn:def-disc-last-sign-change.equiv" (autoDeps := true)]
+theorem feasible_iff_feasibleVec {s : ℝ} {k : ℕ} : Feasible s q k ↔ FeasibleVec s q k := by
+  constructor
+  · rintro ⟨f, hf, ht⟩
+    have hre := udft_re_eq_dft hf.even
+    refine ⟨fun n => f n, ⟨fun n => by simp [hf.even], by simpa using hf.origin,
+      by simpa [← hre] using hf.dft_origin, by simpa using hf.endpoint,
+      by simpa [← hre] using hf.dft_endpoint⟩, fun n hn hnq => by simpa [← hre] using ht n hn hnq⟩
+  · rintro ⟨v, hv, ht⟩
+    have he : ∀ j : ZMod (2 * q + 1), v (-j).valMinAbs = v j.valMinAbs := fun j => by
+      rw [valMinAbs_neg, hv.even]
+    have hq : (q : ℤ) ∈ residues q := by simp [mem_residues]
+    have h0 := udft_eq_dft (q := q) hv.even 0
+    have hq' := udft_eq_dft (q := q) hv.even q
+    rw [Int.cast_zero] at h0
+    rw [Int.cast_natCast] at hq'
+    refine ⟨fun j => v j.valMinAbs, ⟨he, ?_, ?_, ?_, ?_⟩, fun n hn hnq => ?_⟩
+    · simpa using hv.origin
+    · rw [h0, Complex.ofReal_re]
+      exact hv.dft_origin
+    · rw [← Int.cast_natCast, valMinAbs_intCast hq]
+      exact hv.endpoint
+    · rw [hq', Complex.ofReal_re]
+      exact hv.dft_endpoint
+    · dsimp only
+      rw [udft_eq_dft hv.even n, Complex.ofReal_re, valMinAbs_intCast (mem_residues.2 hnq)]
+      exact ht n hn hnq
+
+/-- `discConst` is the least `k` for which some vector is feasible. -/
+lemma discConst_eq {s : ℝ} : discConst s q = sInf {k | FeasibleVec s q k} := by
+  simp only [discConst, feasible_iff_feasibleVec]
+
+lemma discConst_le {s : ℝ} {k : ℕ} (h : FeasibleVec s q k) : discConst s q ≤ k := by
+  rw [discConst_eq]
+  exact Nat.sInf_le h
+
+lemma le_discConst {s : ℝ} {k₀ m : ℕ} (h₀ : FeasibleVec s q k₀)
+    (h : ∀ k, FeasibleVec s q k → m ≤ k) : m ≤ discConst s q := by
+  rw [discConst_eq]
+  exact le_csInf ⟨k₀, h₀⟩ h
+
+lemma feasibleVec_discConst {s : ℝ} {k : ℕ} (h : FeasibleVec s q k) :
+    FeasibleVec s q (discConst s q) := by
+  rw [discConst_eq]
+  exact Nat.sInf_mem (s := {k | FeasibleVec s q k}) ⟨k, h⟩
 
 end Research.SignUncertainty

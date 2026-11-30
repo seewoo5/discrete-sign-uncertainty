@@ -239,7 +239,7 @@ lemma hermF_two_pos : 0 < hermF 2 := by
   exact mul_pos (mul_pos (by positivity) (hermQ_pos_tail _ (by linarith [pi_gt_three]))) (exp_pos _)
 
 lemma hermF_admissible : Admissible 1 hermF where
-  ne_zero := ⟨2, hermF_two_pos.ne'⟩
+  ne_zero := Function.ne_iff.2 ⟨2, hermF_two_pos.ne'⟩
   continuous := hermF_continuous
   even := hermF_even
   integrable := hermF_integrable

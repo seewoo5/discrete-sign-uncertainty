@@ -40,6 +40,17 @@ $`-q, \ldots, q`.
 
 {blueprint_node "eqn:def-disc-sup-const"}
 
+The definitions above use functions on $`\mathbb Z/N\mathbb Z` and Mathlib's discrete Fourier
+transform. The proofs instead use vectors $`v : \mathbb Z \to \mathbb R`, read at the
+representatives $`-q, \ldots, q`, and the cosine form of the transform. The two descriptions give
+the same feasibility, hence the same constant.
+
+{blueprint_node "eqn:dft.cosine"}
+
+{blueprint_node "eqn:def-disc-last-sign-change.vectors"}
+
+{blueprint_node "eqn:def-disc-last-sign-change.equiv"}
+
 # Main results
 
 The proofs of these theorems are at the end of the chapters on §3 and §4.

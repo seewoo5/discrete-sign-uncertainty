@@ -258,8 +258,9 @@ theorem strict_origin_schwartz {F : ℝ → ℝ} (hF : Admissible 1 F)
   obtain ⟨h, hhe, hhF, hh0, hht⟩ := strictOrigin_regularize hHc hHe hHi hHF hHt hε
     fun x hx => hHneg (mem_closedBall_zero_iff.2 (hx.trans (min_le_left _ _)))
   have hre : ∀ ξ, fourierRe h ξ = h ξ := fun ξ => by simp [fourierRe, hhF]
-  refine ⟨h, ⟨⟨0, hh0.ne⟩, h.continuous, hhe, h.integrable, by rw [hhF]; exact h.integrable.ofReal,
-    ⟨_, hht⟩, ⟨r + a + ε, fun ξ hξ => by simpa [hre] using hht ξ hξ⟩, (hre 0).trans_le hh0.le,
+  refine ⟨h, ⟨Function.ne_iff.2 ⟨0, hh0.ne⟩, h.continuous, hhe, h.integrable,
+    by rw [hhF]; exact h.integrable.ofReal, ⟨_, hht⟩,
+    ⟨r + a + ε, fun ξ hξ => by simpa [hre] using hht ξ hξ⟩, (hre 0).trans_le hh0.le,
     (one_mul (h 0)).trans_le hh0.le⟩, hhF, hh0, ?_⟩
   exact lt_of_le_of_lt (csInf_le ⟨0, fun _ hr => hr.1.le⟩ ⟨by positivity, hht⟩)
     (by linarith [min_le_right ε₀ ((R - r) / 4)])

@@ -30,7 +30,7 @@ $`f \in \mathscr A_-^{\mathrm{disc}}(q)` has $`k_-(f) \le k`. -/
 theorem not_feasible_of_certificate {q k : ℕ} (W : ℤ → ℝ)
     (heigen : ∀ n ∈ residues q, dft q W n = W n) (hnonneg : ∀ n ∈ residues q, 0 ≤ W n)
     (hzero : ∀ n : ℤ, 1 ≤ |n| → |n| < k → W n = 0) (hpos : 0 < W q) :
-    ¬ Feasible (-1) q k := by
+    ¬ FeasibleVec (-1) q k := by
   rw [feasible_iff_exists_eigenFeasible (Or.inr rfl)]
   rintro ⟨f, hf⟩
   have hsum := sum_mul_dft (q := q) W f
@@ -52,7 +52,7 @@ theorem not_feasible_of_seed {q k : ℕ} (b : ℤ → ℝ) (heven : ∀ n, b (-n
     (hb : ∀ n ∈ residues q, 0 ≤ b n) (hdb : ∀ n ∈ residues q, 0 ≤ dft q b n)
     (hzero : ∀ n : ℤ, 1 ≤ |n| → |n| < k → b n = 0)
     (hdzero : ∀ n : ℤ, 1 ≤ |n| → |n| < k → dft q b n = 0) (hpos : 0 < b q) :
-    ¬ Feasible (-1) q k :=
+    ¬ FeasibleVec (-1) q k :=
   not_feasible_of_certificate (fun n => b n + dft q b n)
     (fun n hn => by rw [dft_add, dft_dft heven hn, add_comm])
     (fun n hn => add_nonneg (hb n hn) (hdb n hn))
@@ -117,7 +117,7 @@ theorem not_feasible_of_summation_formula {q k : ℕ} (a : ℕ → ℝ)
     (hnonneg : ∀ m ∈ Icc k q, 0 ≤ a m) (hpos : 0 < a q)
     (hsum : ∀ f : ℤ → ℝ, (∀ n, f (-n) = f n) →
       f 0 + 2 * ∑ m ∈ Icc k q, a m * f m = dft q f 0 + 2 * ∑ m ∈ Icc k q, a m * dft q f m) :
-    ¬ Feasible (-1) q k := by
+    ¬ FeasibleVec (-1) q k := by
   rw [feasible_iff_exists_eigenFeasible (Or.inr rfl)]
   rintro ⟨f, hf⟩
   have hd : ∑ m ∈ Icc k q, a m * dft q f m = -∑ m ∈ Icc k q, a m * f m := by

@@ -86,7 +86,7 @@ set_option doc.verso true in
 $`f_0(n) = \max(\ell - |n|, 0)`, the function $`f = \hat f_0 - f_0` satisfies the conditions of
 Proposition 2.3(2) for $`s = -1` and $`k = \ell`, if $`q \ge 3`. -/
 @[blueprint "prop:neg-upper.tent" (autoDeps := true)]
-theorem feasible_tent {q : ℕ} (hq : 3 ≤ q) : Feasible (-1) q ⌈√(2 * q + 1)⌉₊ := by
+theorem feasible_tent {q : ℕ} (hq : 3 ≤ q) : FeasibleVec (-1) q ⌈√(2 * q + 1)⌉₊ := by
   have hℓ : √(2 * q + 1) ≤ ⌈√(2 * q + 1)⌉₊ := Nat.le_ceil _
   have hℓ0 : 0 < ⌈√(2 * q + 1)⌉₊ := Nat.ceil_pos.2 (by positivity)
   have hℓq : ⌈√(2 * q + 1)⌉₊ ≤ q :=
@@ -113,6 +113,6 @@ set_option doc.verso true in
 $`\mathrm A_-^{\mathrm{disc}}(q) \le \lceil\sqrt{2q+1}\rceil`. -/
 @[blueprint "prop:neg-upper" (autoDeps := true)]
 theorem discConst_neg_le_ceil {q : ℕ} (hq : 3 ≤ q) : discConst (-1) q ≤ ⌈√(2 * q + 1)⌉₊ :=
-  Nat.sInf_le (feasible_tent hq)
+  discConst_le (feasible_tent hq)
 
 end Research.SignUncertainty

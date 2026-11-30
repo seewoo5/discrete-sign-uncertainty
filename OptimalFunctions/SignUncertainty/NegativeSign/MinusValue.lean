@@ -85,7 +85,7 @@ set_option doc.verso true in
 Proposition 2.2 lies in $`\mathscr A_-(1)`. -/
 @[blueprint "prop:strict-sup.extremal" (autoDeps := true)]
 theorem admissible_minusExtremal : Admissible (-1) minusExtremal where
-  ne_zero := ⟨3 / 2, minusExtremal_ne_zero⟩
+  ne_zero := Function.ne_iff.2 ⟨3 / 2, minusExtremal_ne_zero⟩
   continuous := continuous_minusExtremal
   even := minusExtremal_neg
   integrable := integrable_minusExtremal
@@ -125,7 +125,7 @@ theorem one_le_signConst_neg : 1 ≤ signConst (-1) := by
   refine le_csInf ⟨_, _, admissible_minusExtremal, rfl⟩ (Set.forall_mem_image.2 fun f hf =>
     Real.one_le_sqrt.2 (not_lt.1 fun hlt => ?_))
   obtain ⟨X, hX, hXF⟩ := compact_support_of_mul_lt_one goodKernel_tri hf hlt
-  exact hf.ne_zero.elim fun x hx => hx (eq_zero_of_compact_support_fourier hf.continuous hX hXF x)
+  exact hf.ne_zero (funext fun x => eq_zero_of_compact_support_fourier hf.continuous hX hXF x)
 
 set_option doc.verso true in
 /-- $`\mathrm A_-(1) = 1` (Gonçalves–Oliveira e Silva–Ramos 2023, §1.1). The paper uses only the

@@ -23,17 +23,12 @@ open UniformMinus
 
 /-- **The uniform lower bound for given data**: `(g κ₀, q)` is not `-1`-feasible. -/
 theorem not_feasible_of_params {q g N₀ κ₀ : ℕ} {t : ℤ} (hp : Params q g N₀ κ₀ t) :
-    ¬ Feasible (-1) q (g * κ₀) :=
+    ¬ FeasibleVec (-1) q (g * κ₀) :=
   not_feasible_of_seed _ seed_neg (fun n _ => seed_nonneg hp n) (fun n _ => dft_seed_nonneg hp n)
     (fun _ => seed_eq_zero hp) (fun _ => dft_seed_eq_zero hp) (seed_endpoint_pos hp)
 
-set_option doc.verso true in
-/-- *Theorem 1.3.* Let $`q \ge 3` and $`\kappa_q = \lceil\sqrt{2q+1}\rceil - 1`. There are
-$`a(\kappa_q), \ldots, a(q) \ge 0` with $`a(q) > 0` such that
-$$`f(0) + 2\sum_{m=\kappa_q}^{q} a(m)f(m) = \hat f(0) + 2\sum_{m=\kappa_q}^{q} a(m)\hat f(m)`
-for every even $`f : \mathbb Z/(2q+1)\mathbb Z \to \mathbb R`. -/
-@[blueprint "thm:summation-neg-one-general" (autoDeps := true)]
-theorem exists_summation_formula {q : ℕ} (hq : 3 ≤ q) :
+/-- Theorem 1.3 for even vectors on `ℤ`, with the cosine form `dft`: the form the proofs use. -/
+theorem exists_summation_formula_vec {q : ℕ} (hq : 3 ≤ q) :
     ∃ a : ℕ → ℝ, (∀ m ∈ Finset.Icc (⌈√(2 * q + 1 : ℝ)⌉₊ - 1) q, 0 ≤ a m) ∧ 0 < a q ∧
       ∀ f : ℤ → ℝ, (∀ n, f (-n) = f n) →
         f 0 + 2 * ∑ m ∈ Finset.Icc (⌈√(2 * q + 1 : ℝ)⌉₊ - 1) q, a m * f m =
@@ -44,12 +39,29 @@ theorem exists_summation_formula {q : ℕ} (hq : 3 ≤ q) :
     (fun _ => dft_seed_eq_zero hp) (seed_endpoint_pos hp)
 
 set_option doc.verso true in
+/-- *Theorem 1.3.* Let $`q \ge 3` and $`\kappa_q = \lceil\sqrt{2q+1}\rceil - 1`. There are
+$`a(\kappa_q), \ldots, a(q) \ge 0` with $`a(q) > 0` such that
+$$`f(0) + 2\sum_{m=\kappa_q}^{q} a(m)f(m) = \hat f(0) + 2\sum_{m=\kappa_q}^{q} a(m)\hat f(m)`
+for every even $`f : \mathbb Z/(2q+1)\mathbb Z \to \mathbb R`. Since $`f` is real and even,
+$`\hat f` is real, and Lean writes its real part. -/
+@[blueprint "thm:summation-neg-one-general" (autoDeps := true)]
+theorem exists_summation_formula {q : ℕ} (hq : 3 ≤ q) :
+    ∃ a : ℕ → ℝ, (∀ m ∈ Finset.Icc (⌈√(2 * q + 1 : ℝ)⌉₊ - 1) q, 0 ≤ a m) ∧ 0 < a q ∧
+      ∀ f : ZMod (2 * q + 1) → ℝ, (∀ n, f (-n) = f n) →
+        f 0 + 2 * ∑ m ∈ Finset.Icc (⌈√(2 * q + 1 : ℝ)⌉₊ - 1) q, a m * f m =
+          (udft q (fun n => (f n : ℂ)) 0).re + 2 * ∑ m ∈ Finset.Icc (⌈√(2 * q + 1 : ℝ)⌉₊ - 1) q,
+            a m * (udft q (fun n => (f n : ℂ)) m).re := by
+  obtain ⟨a, ha, hpos, hsum⟩ := exists_summation_formula_vec hq
+  refine ⟨a, ha, hpos, fun f hf => ?_⟩
+  simpa [← udft_re_eq_dft hf] using hsum (fun n => f n) fun n => by simp [hf]
+
+set_option doc.verso true in
 /-- The lower bound in the proof of Theorem 1.2: for $`q \ge 3`, no
 $`f \in \mathscr A_-^{\mathrm{disc}}(q)` has $`k_-(f) \le \lceil\sqrt{2q+1}\rceil - 1`. -/
 @[blueprint "thm:negdiscexact.lower" (autoDeps := true)]
 theorem not_feasible_ceil_sub_one {q : ℕ} (hq : 3 ≤ q) :
-    ¬ Feasible (-1) q (⌈√(2 * q + 1 : ℝ)⌉₊ - 1) :=
-  let ⟨a, ha, hpos, hsum⟩ := exists_summation_formula hq
+    ¬ FeasibleVec (-1) q (⌈√(2 * q + 1 : ℝ)⌉₊ - 1) :=
+  let ⟨a, ha, hpos, hsum⟩ := exists_summation_formula_vec hq
   not_feasible_of_summation_formula a ha hpos hsum
 
 set_option doc.verso true in
@@ -57,7 +69,7 @@ set_option doc.verso true in
 $`\mathrm A_-^{\mathrm{disc}}(q) = \lceil\sqrt{2q+1}\rceil`. -/
 @[blueprint "thm:negdiscexact" (autoDeps := true)]
 theorem discConst_neg_eq_ceil {q : ℕ} (hq : 3 ≤ q) : discConst (-1) q = ⌈√(2 * q + 1 : ℝ)⌉₊ :=
-  le_antisymm (discConst_neg_le_ceil hq) (le_csInf ⟨_, feasible_tent hq⟩ fun _ hk =>
+  le_antisymm (discConst_neg_le_ceil hq) (le_discConst (feasible_tent hq) fun _ hk =>
     not_lt.1 fun hlt => not_feasible_ceil_sub_one hq (hk.mono (by lia)))
 
 end Research.SignUncertainty
