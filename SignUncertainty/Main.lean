@@ -7,14 +7,15 @@ import SignUncertainty.UpperBound.Upper
 
 `lim_{q → ∞} A_s^disc(q)/√(2q+1) = A_s(1)` for `s = ±1`
 (Gonçalves–Oliveira e Silva–Ramos, *New sign uncertainty principles*, Conjecture 3.4), which is
-Theorem 1.1 of the manuscript `discrete-sign-uncertainty.tex` (`conjecture_3_4`). As in §3 of
-the manuscript, it combines
+Theorem 1.1 of the manuscript `discrete-sign-uncertainty.tex` (`tendsto_discConst_div_sqrt`). As
+in §3 of the manuscript, it combines
 
 * Proposition 3.1, `limsup ≤ A_s(1)` (`eventually_discConst_div_lt`), which discretizes the
   functions of Proposition 2.2 (`preparedApprox`, `eventually_feasible_of_prepared`);
 * Proposition 3.4, `A_s(1) ≤ liminf` (`signConst_le_of_frequently`).
 
-The earlier form `conjecture_3_4_of_prepared`, conditional on Proposition 2.2, is kept.
+The earlier form `tendsto_discConst_div_sqrt_of_preparedApprox`, conditional on Proposition 2.2,
+is kept.
 
 Prepared functions exist for `s = +1` by the strict-origin approximation of the regularity
 paper (`strictOriginApproximation`, formalized in `Regularity.lean`, and `preparedApprox_plus`),
@@ -27,7 +28,7 @@ no hypotheses.
 open MeasureTheory Real Finset Filter Topology
 open Informal
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- If every `R > A_s(1)` gives eventual feasibility of `(⌈R √(2q+1)⌉, q)`, then
 `A_s^disc(q)/√(2q+1) → A_s(1)`. -/
@@ -49,27 +50,29 @@ theorem tendsto_discConst_of_eventually_feasible {s : ℝ} (hs : s = 1 ∨ s = -
 set_option doc.verso true in
 /-- *Conjecture 3.4, limiting assertion, for either sign*, given prepared functions at every
 radius above $`A_s(1)`: the reverse inequality and the transfer of prepared functions. -/
-theorem conjecture_3_4_of_prepared {s : ℝ} (hs : s = 1 ∨ s = -1) (h : PreparedApprox s) :
+theorem tendsto_discConst_div_sqrt_of_preparedApprox {s : ℝ} (hs : s = 1 ∨ s = -1)
+    (h : PreparedApprox s) :
     Tendsto (fun q : ℕ => (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) :=
   tendsto_discConst_of_eventually_feasible hs fun R hR =>
     (h R hR).elim fun _ => eventually_feasible_of_prepared hs ((signConst_nonneg s).trans_lt hR)
 
 set_option doc.verso true in
 /-- *Conjecture 3.4, limiting assertion, $`s = +1`*. -/
-theorem conjecture_3_4_plus :
+theorem tendsto_discConst_one_div_sqrt :
     Tendsto (fun q : ℕ => (discConst 1 q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst 1)) :=
-  conjecture_3_4_of_prepared (.inl rfl) (preparedApprox_plus strictOriginApproximation)
+  tendsto_discConst_div_sqrt_of_preparedApprox (.inl rfl)
+    (preparedApprox_plus strictOriginApproximation)
 
 set_option doc.verso true in
 /-- *Conjecture 3.4, limiting assertion, $`s = -1`*, without hypotheses. -/
-theorem conjecture_3_4_minus :
+theorem tendsto_discConst_neg_one_div_sqrt :
     Tendsto (fun q : ℕ => (discConst (-1) q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst (-1))) :=
-  conjecture_3_4_of_prepared (.inr rfl) preparedApprox_minus
+  tendsto_discConst_div_sqrt_of_preparedApprox (.inr rfl) preparedApprox_minus
 
 /-- For `s = -1` the limit is `A₋(1) = 1`. -/
 theorem tendsto_discConst_neg_one :
     Tendsto (fun q : ℕ => (discConst (-1) q : ℝ) / √(2 * q + 1)) atTop (𝓝 1) := by
-  simpa [signConst_neg_one] using conjecture_3_4_minus
+  simpa [signConst_neg_one] using tendsto_discConst_neg_one_div_sqrt
 
 set_option doc.verso true in
 /-- *Proposition 2.2.* For $`s \in \{+1, -1\}` and $`R > \mathrm A_s(1)` there is a continuous
@@ -105,7 +108,7 @@ set_option doc.verso true in
 For each $`s \in \{+1, -1\}`,
 $$`\lim_{q\to\infty}\frac{\mathrm A_s^{\mathrm{disc}}(q)}{\sqrt{2q+1}} = \mathrm A_s(1).` -/
 @[blueprint "thm:limit" (autoDeps := true)]
-theorem conjecture_3_4 {s : ℝ} (hs : s = 1 ∨ s = -1) :
+theorem tendsto_discConst_div_sqrt {s : ℝ} (hs : s = 1 ∨ s = -1) :
     Tendsto (fun q : ℕ => (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) := by
   refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => eventually_discConst_div_lt hs hb⟩
   by_contra! hcon
@@ -114,4 +117,4 @@ theorem conjecture_3_4 {s : ℝ} (hs : s = 1 ∨ s = -1) :
       feasibleVec_discConst hq).and_frequently hcon).mono fun q h =>
       ⟨_, h.1, (div_le_iff₀ (by positivity)).1 h.2⟩
 
-end Research.SignUncertainty
+end SignUncertainty

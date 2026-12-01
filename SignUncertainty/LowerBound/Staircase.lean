@@ -13,7 +13,7 @@ choice at cell boundaries does not matter otherwise.
 open MeasureTheory Real Finset Filter Topology
 open Informal
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 variable {q : ℕ}
 
@@ -167,4 +167,4 @@ lemma EigenNormalized.abs_le_cos_transform {s : ℝ} (hs : s = 1 ∨ s = -1) {f 
   simp only [abs_mul, habs, one_mul, div_mul_eq_mul_div 2 π, div_le_iff₀ pi_pos] at h hJ
   nlinarith [abs_nonneg (f m), pi_pos, (by positivity : 0 < |π * m / (2 * q + 1)|)]
 
-end Research.SignUncertainty
+end SignUncertainty

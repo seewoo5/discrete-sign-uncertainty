@@ -18,7 +18,7 @@ on `ℓ - 1 ≤ |n| ≤ q`, symmetry of the DFT gives `∑ W f = -∑ W f`, whil
 open Real Finset
 open Informal
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### Combs and balanced digits -/
 
@@ -378,8 +378,8 @@ set_option doc.verso true in
 $`\mathrm A_-^{\mathrm{disc}}((\ell^2 - 1)/2) = \ell` for every odd $`\ell \ge 3`. The conjecture is
 stated for integers $`\ell \ge 3`; $`(\ell^2 - 1)/2` is an integer exactly when $`\ell` is odd. -/
 @[blueprint "prop:square-certificate.conjecture-3-7" (autoDeps := true)]
-theorem conjecture_3_7 {ℓ : ℕ} (hℓ : 3 ≤ ℓ) (hodd : Odd ℓ) :
+theorem discConst_neg_sq_sub_one_div_two {ℓ : ℕ} (hℓ : 3 ≤ ℓ) (hodd : Odd ℓ) :
     discConst (-1) ((ℓ ^ 2 - 1) / 2) = ℓ :=
   discConst_neg_square hℓ <| by obtain ⟨r, rfl⟩ := hodd; ring_nf; lia
 
-end Research.SignUncertainty
+end SignUncertainty

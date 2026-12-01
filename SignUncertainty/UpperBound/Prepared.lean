@@ -14,7 +14,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 set_option doc.verso true in
 /-- The properties of Proposition 2.2 for the sign $`s` at the radius $`R`: $`h` is continuous
@@ -38,4 +38,4 @@ structure Prepared (s R : ℝ) (f : ℝ → ℝ) : Prop where
 /-- Prepared functions exist for every radius `R > A_s(1)`. -/
 def PreparedApprox (s : ℝ) : Prop := ∀ R, signConst s < R → ∃ f, Prepared s R f
 
-end Research.SignUncertainty
+end SignUncertainty

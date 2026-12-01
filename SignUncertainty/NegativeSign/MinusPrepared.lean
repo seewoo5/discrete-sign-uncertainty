@@ -25,7 +25,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- A continuous function with `(1+x²)⁻¹` decay is integrable. -/
 private lemma integrable_of_decay' {g : ℝ → ℝ} (hc : Continuous g) {C : ℝ} (hd : Decay g C) :
@@ -194,4 +194,4 @@ theorem exists_prepared_of_extremal {g : ℝ → ℝ} (hc : Continuous g) (he : 
   push_cast
   ring
 
-end Research.SignUncertainty
+end SignUncertainty

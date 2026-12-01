@@ -23,7 +23,7 @@ gives the factor `2 Re(e^{-iφ_n} R_m)`.
 
 open Real Finset
 
-namespace Research.SignUncertainty.UniformMinus
+namespace SignUncertainty.UniformMinus
 
 /-- The phase `φ_n = 2πrn/N` of the translated class, `r = (g-1)/2`. -/
 noncomputable def phase (q g : ℕ) (n : ℤ) : ℝ :=
@@ -197,4 +197,4 @@ lemma dft_seed_eq_zero (hp : Params q g N₀ κ₀ t) {n : ℤ} (hn : 1 ≤ |n|)
       (by simpa using hd)) ▸ fourierCoeff_one_kappa hp
   · exact ite_eq_right (hp.not_dvd_sub (by grind) hn' (abs_le.2 (mem_Icc.1 hm)))
 
-end Research.SignUncertainty.UniformMinus
+end SignUncertainty.UniformMinus

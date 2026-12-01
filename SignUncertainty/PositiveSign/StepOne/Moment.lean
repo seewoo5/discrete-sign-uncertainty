@@ -21,7 +21,7 @@ open Informal
 open Filter Topology
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### The kernel `y² sinc(πyt)²` -/
 
@@ -130,4 +130,4 @@ theorem moment_nonpos {f : ℝ → ℝ} (hf : Admissible 1 f) (hff : ∀ ξ, �
   exact ⟨hint, (integral_eq_lintegral_pos_part_sub_lintegral_neg_part hint).trans_le
     (sub_nonpos.2 (ENNReal.toReal_mono hB.ne hA))⟩
 
-end Research.SignUncertainty
+end SignUncertainty

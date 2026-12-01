@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Comparator challenge: the positive summation formula
 
-The theorem below records the statement that `Research.SignUncertainty.exists_summation_formula`
+The theorem below records the statement that `SignUncertainty.exists_summation_formula`
 (`SignUncertainty/Discrete/UniformMinus/Main.lean`) is required to prove. Let
 `q ≥ 3`, `N = 2q + 1` and `k_q = ⌈√N⌉ - 1`. There are real numbers `a(k_q), …, a(q) ≥ 0` with
 `a(q) > 0` such that
@@ -26,7 +26,7 @@ See `README.md` for what the check guarantees and how to run it.
 
 open Real
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- The unitary DFT (1.4) on `ℤ/N`, `N = 2q + 1`: `f̂(n) = N^{-1/2} ∑_{m ∈ ℤ/N} f(m) e^{-2πimn/N}`.
 Mathlib's `ZMod.dft` is the same sum without the factor `N^{-1/2}`. -/
@@ -44,4 +44,4 @@ theorem exists_summation_formula {q : ℕ} (hq : 3 ≤ q) :
             a m * (udft q (fun n => (f n : ℂ)) m).re :=
   sorry
 
-end Research.SignUncertainty
+end SignUncertainty

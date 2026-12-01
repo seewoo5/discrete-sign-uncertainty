@@ -93,19 +93,19 @@ status:
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "Research.SignUncertainty.conjecture_3_4"
+    - declaration: "SignUncertainty.tendsto_discConst_div_sqrt"
       file: "SignUncertainty/Main.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/SignUncertaintyLimit.json"
       literature_dependencies: []
-    - declaration: "Research.SignUncertainty.discConst_neg_eq_ceil"
+    - declaration: "SignUncertainty.discConst_neg_eq_ceil"
       file: "SignUncertainty/Discrete/UniformMinus/Main.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/DiscreteMinusConstant.json"
       literature_dependencies: []
-    - declaration: "Research.SignUncertainty.exists_summation_formula"
+    - declaration: "SignUncertainty.exists_summation_formula"
       file: "SignUncertainty/Discrete/UniformMinus/Main.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -133,52 +133,52 @@ review:
     follows the paper statement by statement. Appendix A of the paper describes the author's review
     of the formal proofs.
 alignment:
-  namespace: "Research.SignUncertainty"
+  namespace: "SignUncertainty"
   statements:
     - source: "Equation (1.2)"
       label: "eqn:rf"
-      lean: ["Research.SignUncertainty.signRadius"]
+      lean: ["SignUncertainty.signRadius"]
       files: ["SignUncertainty/Defs.lean"]
       status: "formalized"
     - source: "Equation (1.3)"
       label: "eqn:def-Ad"
-      lean: ["Research.SignUncertainty.Admissible", "Research.SignUncertainty.signConst"]
+      lean: ["SignUncertainty.Admissible", "SignUncertainty.signConst"]
       files: ["SignUncertainty/Defs.lean"]
       status: "formalized"
     - source: "Equation (1.4)"
       label: "eqn:dft"
-      lean: ["Research.SignUncertainty.udft", "Research.SignUncertainty.dft"]
+      lean: ["SignUncertainty.udft", "SignUncertainty.dft"]
       files: ["SignUncertainty/Defs.lean"]
       status: "formalized"
     - source: "Equation (1.5)"
       label: "eqn:defAdiscsp"
-      lean: ["Research.SignUncertainty.DiscAdmissible"]
+      lean: ["SignUncertainty.DiscAdmissible"]
       files: ["SignUncertainty/Defs.lean"]
       status: "formalized"
     - source: "Equation (1.6)"
       label: "eqn:def-disc-last-sign-change"
       lean:
-        - "Research.SignUncertainty.Feasible"
-        - "Research.SignUncertainty.FeasibleVec"
-        - "Research.SignUncertainty.feasible_iff_feasibleVec"
+        - "SignUncertainty.Feasible"
+        - "SignUncertainty.FeasibleVec"
+        - "SignUncertainty.feasible_iff_feasibleVec"
       files: ["SignUncertainty/Defs.lean", "SignUncertainty/Discrete/DFT.lean"]
       status: "formalized"
     - source: "Equation (1.7)"
       label: "eqn:def-disc-sup-const"
-      lean: ["Research.SignUncertainty.discConst"]
+      lean: ["SignUncertainty.discConst"]
       files: ["SignUncertainty/Defs.lean"]
       status: "formalized"
     - source: "Theorem 1.1"
       label: "thm:limit"
-      lean: ["Research.SignUncertainty.conjecture_3_4"]
+      lean: ["SignUncertainty.tendsto_discConst_div_sqrt"]
       files: ["SignUncertainty/Main.lean"]
       status: "proved"
     - source: "Theorem 1.2"
       label: "thm:negdiscexact"
       lean:
-        - "Research.SignUncertainty.not_feasible_of_summation_formula"
-        - "Research.SignUncertainty.not_feasible_ceil_sub_one"
-        - "Research.SignUncertainty.discConst_neg_eq_ceil"
+        - "SignUncertainty.not_feasible_of_summation_formula"
+        - "SignUncertainty.not_feasible_ceil_sub_one"
+        - "SignUncertainty.discConst_neg_eq_ceil"
       files:
         - "SignUncertainty/Discrete/Certificate.lean"
         - "SignUncertainty/Discrete/UniformMinus/Main.lean"
@@ -186,28 +186,28 @@ alignment:
     - source: "Theorem 1.3"
       label: "thm:summation-neg-one-general"
       lean:
-        - "Research.SignUncertainty.exists_summation_formula_of_certificate"
-        - "Research.SignUncertainty.exists_summation_formula"
+        - "SignUncertainty.exists_summation_formula_of_certificate"
+        - "SignUncertainty.exists_summation_formula"
       files:
         - "SignUncertainty/Discrete/Certificate.lean"
         - "SignUncertainty/Discrete/UniformMinus/Main.lean"
       status: "proved"
     - source: "Proposition 2.1"
       label: "prop:dft-basic"
-      lean: ["Research.SignUncertainty.dft_dft", "Research.SignUncertainty.sum_mul_dft"]
+      lean: ["SignUncertainty.dft_dft", "SignUncertainty.sum_mul_dft"]
       files: ["SignUncertainty/Discrete/DFT.lean"]
       status: "proved"
     - source: "Proposition 2.2"
       label: "prop:strict-sup"
       lean:
-        - "Research.SignUncertainty.preparedApprox"
-        - "Research.SignUncertainty.exists_prepared_of_extremal"
-        - "Research.SignUncertainty.admissible_minusExtremal"
-        - "Research.SignUncertainty.preparedApprox_minus"
-        - "Research.SignUncertainty.fourierC_tri"
-        - "Research.SignUncertainty.fourierC_sincSq"
-        - "Research.SignUncertainty.Prepared"
-        - "Research.SignUncertainty.preparedApprox_plus"
+        - "SignUncertainty.preparedApprox"
+        - "SignUncertainty.exists_prepared_of_extremal"
+        - "SignUncertainty.admissible_minusExtremal"
+        - "SignUncertainty.preparedApprox_minus"
+        - "SignUncertainty.fourierC_tri"
+        - "SignUncertainty.fourierC_sincSq"
+        - "SignUncertainty.Prepared"
+        - "SignUncertainty.preparedApprox_plus"
       files:
         - "SignUncertainty/Main.lean"
         - "SignUncertainty/NegativeSign/MinusPrepared.lean"
@@ -218,131 +218,127 @@ alignment:
       status: "proved"
     - source: "Proposition 2.3"
       label: "prop:eigen-reduction"
-      lean: ["Research.SignUncertainty.feasible_iff_exists_eigenFeasible"]
+      lean: ["SignUncertainty.feasible_iff_exists_eigenFeasible"]
       files: ["SignUncertainty/Discrete/DFT.lean"]
       status: "proved"
     - source: "Proposition 3.1"
       label: "prop:lim-upperbound"
       lean:
-        - "Research.SignUncertainty.eventually_discConst_div_lt"
-        - "Research.SignUncertainty.eventually_feasible_of_prepared"
+        - "SignUncertainty.eventually_discConst_div_lt"
+        - "SignUncertainty.eventually_feasible_of_prepared"
       files: ["SignUncertainty/Main.lean", "SignUncertainty/UpperBound/Upper.lean"]
       status: "proved"
     - source: "Equation (3.2)"
       label: "eqn:def-discretization"
-      lean: ["Research.SignUncertainty.period"]
+      lean: ["SignUncertainty.period"]
       files: ["SignUncertainty/Discrete/Poisson.lean"]
       status: "formalized"
     - source: "Proposition 3.2"
       label: "prop:discretize-fourier-equiv"
-      lean: ["Research.SignUncertainty.dft_period"]
+      lean: ["SignUncertainty.dft_period"]
       files: ["SignUncertainty/Discrete/Poisson.lean"]
       status: "proved"
     - source: "Lemma 3.3"
       label: "lem:discretize-error-decay"
-      lean: ["Research.SignUncertainty.abs_period_sub_le"]
+      lean: ["SignUncertainty.abs_period_sub_le"]
       files: ["SignUncertainty/Discrete/Poisson.lean"]
       status: "proved"
     - source: "Proposition 3.4"
       label: "prop:lim-lowerbound"
       lean:
-        - "Research.SignUncertainty.LimitData.not_ae_eq_zero_of_weakTo"
-        - "Research.SignUncertainty.LimitData.exists_admissible"
-        - "Research.SignUncertainty.signConst_le_of_eigenfunction"
-        - "Research.SignUncertainty.signConst_le_of_frequently"
-        - "Research.SignUncertainty.exists_weak_limit"
+        - "SignUncertainty.LimitData.not_ae_eq_zero_of_weakTo"
+        - "SignUncertainty.LimitData.exists_admissible"
+        - "SignUncertainty.signConst_le_of_eigenfunction"
+        - "SignUncertainty.signConst_le_of_frequently"
+        - "SignUncertainty.exists_weak_limit"
       files:
         - "SignUncertainty/LowerBound/Compactness.lean"
         - "SignUncertainty/LowerBound/WeakLimit.lean"
       status: "proved"
     - source: "Equation (3.8)"
       label: "eqn:def-step-function"
-      lean: ["Research.SignUncertainty.stair"]
+      lean: ["SignUncertainty.stair"]
       files: ["SignUncertainty/LowerBound/Staircase.lean"]
       status: "formalized"
     - source: "Lemma 3.5"
       label: "lem:step-function-properties"
       lean:
-        - "Research.SignUncertainty.stair_neg"
-        - "Research.SignUncertainty.stair_eq_zero"
-        - "Research.SignUncertainty.integral_abs_stair"
-        - "Research.SignUncertainty.integral_stair"
-        - "Research.SignUncertainty.cos_transform_stair"
-        - "Research.SignUncertainty.EigenNormalized.abs_le_cos_transform"
+        - "SignUncertainty.stair_neg"
+        - "SignUncertainty.stair_eq_zero"
+        - "SignUncertainty.integral_abs_stair"
+        - "SignUncertainty.integral_stair"
+        - "SignUncertainty.cos_transform_stair"
+        - "SignUncertainty.EigenNormalized.abs_le_cos_transform"
       files: ["SignUncertainty/LowerBound/Staircase.lean"]
       status: "proved"
     - source: "Definition 3.6"
       label: "def:good"
-      lean: ["Research.SignUncertainty.GoodPair"]
+      lean: ["SignUncertainty.GoodPair"]
       files: ["SignUncertainty/LowerBound/WeakFourier.lean"]
       status: "formalized"
     - source: "Lemma 3.7"
       label: "lem:schwartz-good"
-      lean: ["Research.SignUncertainty.goodPair_of_smooth"]
+      lean: ["SignUncertainty.goodPair_of_smooth"]
       files: ["SignUncertainty/LowerBound/WeakFourier.lean"]
       status: "proved"
     - source: "Lemma 3.8"
       label: "lem:step-lipschitz-error"
-      lean: ["Research.SignUncertainty.abs_integral_stair_mul_sub"]
+      lean: ["SignUncertainty.abs_integral_stair_mul_sub"]
       files: ["SignUncertainty/LowerBound/WeakFourier.lean"]
       status: "proved"
     - source: "Proposition 3.9"
       label: "prop:step-weak-approx-eigenvector"
-      lean: ["Research.SignUncertainty.weak_fourier_error"]
+      lean: ["SignUncertainty.weak_fourier_error"]
       files: ["SignUncertainty/LowerBound/WeakFourier.lean"]
       status: "proved"
     - source: "Proposition 4.1"
       label: "prop:neg-upper"
-      lean:
-        - "Research.SignUncertainty.feasible_tent"
-        - "Research.SignUncertainty.discConst_neg_le_ceil"
+      lean: ["SignUncertainty.feasible_tent", "SignUncertainty.discConst_neg_le_ceil"]
       files: ["SignUncertainty/Discrete/Tent.lean"]
       status: "proved"
     - source: "Equation (4.2)"
       label: "eqn:t-mod-inv"
-      lean:
-        - "Research.SignUncertainty.UniformMinus.Params"
-        - "Research.SignUncertainty.UniformMinus.exists_params"
+      lean: ["SignUncertainty.UniformMinus.Params", "SignUncertainty.UniformMinus.exists_params"]
       files: ["SignUncertainty/Discrete/UniformMinus/Params.lean"]
       status: "formalized"
     - source: "Equation (4.3)"
       label: "eqn:BPT-Lpoly"
-      lean: ["Research.SignUncertainty.UniformMinus.cosPoly"]
+      lean: ["SignUncertainty.UniformMinus.cosPoly"]
       files: ["SignUncertainty/Discrete/UniformMinus/CosinePoly.lean"]
       status: "formalized"
     - source: "Lemma 4.3"
       label: "lem:bpt-polynomial"
       lean:
-        - "Research.SignUncertainty.UniformMinus.cosPoly_cos_eq_zero"
-        - "Research.SignUncertainty.UniformMinus.cosPoly_nonneg"
-        - "Research.SignUncertainty.UniformMinus.cosPoly_cos_pos"
-        - "Research.SignUncertainty.UniformMinus.cosPoly_cos_eq_sum"
-        - "Research.SignUncertainty.UniformMinus.mu_nonneg"
+        - "SignUncertainty.UniformMinus.cosPoly_cos_eq_zero"
+        - "SignUncertainty.UniformMinus.cosPoly_nonneg"
+        - "SignUncertainty.UniformMinus.cosPoly_cos_pos"
+        - "SignUncertainty.UniformMinus.cosPoly_cos_eq_sum"
+        - "SignUncertainty.UniformMinus.mu_nonneg"
       files:
         - "SignUncertainty/Discrete/UniformMinus/CosinePoly.lean"
         - "SignUncertainty/Discrete/UniformMinus/Coefficients.lean"
       status: "proved"
     - source: "Equation (4.4)"
       label: "eqn:b-general"
-      lean: ["Research.SignUncertainty.UniformMinus.seed"]
+      lean: ["SignUncertainty.UniformMinus.seed"]
       files: ["SignUncertainty/Discrete/UniformMinus/Seed.lean"]
       status: "formalized"
     - source: "Lemma 4.4"
       label: "lem:class-lift"
-      lean: ["Research.SignUncertainty.UniformMinus.cdft_comb_trig"]
+      lean: ["SignUncertainty.UniformMinus.cdft_comb_trig"]
       files: ["SignUncertainty/Discrete/UniformMinus/ClassLift.lean"]
       status: "proved"
     - source: "Proposition 4.5"
       label: "prop:a-general-valid"
       lean:
-        - "Research.SignUncertainty.UniformMinus.dft_seed"
-        - "Research.SignUncertainty.UniformMinus.fourierCoeff_one_kappa"
-        - "Research.SignUncertainty.UniformMinus.Params.not_dvd_sub"
-        - "Research.SignUncertainty.UniformMinus.seed_nonneg"
-        - "Research.SignUncertainty.UniformMinus.dft_seed_nonneg"
-        - "Research.SignUncertainty.UniformMinus.seed_eq_zero"
-        - "Research.SignUncertainty.UniformMinus.dft_seed_eq_zero"
-        - "Research.SignUncertainty.UniformMinus.seed_endpoint_pos"
+        - "SignUncertainty.UniformMinus.dft_seed"
+        - "SignUncertainty.UniformMinus.fourierCoeff_one_kappa"
+        - "SignUncertainty.UniformMinus.Params.not_dvd_sub"
+        - "SignUncertainty.UniformMinus.seed_nonneg"
+        - "SignUncertainty.UniformMinus.dft_seed_nonneg"
+        - "SignUncertainty.UniformMinus.seed_eq_zero"
+        - "SignUncertainty.UniformMinus.dft_seed_eq_zero"
+        - "SignUncertainty.UniformMinus.seed_endpoint_pos"
       files:
         - "SignUncertainty/Discrete/UniformMinus/Fourier.lean"
         - "SignUncertainty/Discrete/UniformMinus/Params.lean"
@@ -351,21 +347,21 @@ alignment:
     - source: "Proposition A.1"
       label: "prop:square-certificate"
       lean:
-        - "Research.SignUncertainty.not_feasible_of_certificate"
-        - "Research.SignUncertainty.comb"
-        - "Research.SignUncertainty.sum_residues_eq_sum_digits"
-        - "Research.SignUncertainty.dft_comb_cos"
-        - "Research.SignUncertainty.sqWeight"
-        - "Research.SignUncertainty.sqWeight_eq"
-        - "Research.SignUncertainty.cos_odd_le"
-        - "Research.SignUncertainty.sqWeight_lines_nonneg"
-        - "Research.SignUncertainty.not_feasible_square"
-        - "Research.SignUncertainty.discConst_neg_square"
-        - "Research.SignUncertainty.conjecture_3_7"
-        - "Research.SignUncertainty.dft_sqWeight"
-        - "Research.SignUncertainty.sqWeight_nonneg"
-        - "Research.SignUncertainty.sqWeight_eq_zero"
-        - "Research.SignUncertainty.sqWeight_endpoint_pos"
+        - "SignUncertainty.not_feasible_of_certificate"
+        - "SignUncertainty.comb"
+        - "SignUncertainty.sum_residues_eq_sum_digits"
+        - "SignUncertainty.dft_comb_cos"
+        - "SignUncertainty.sqWeight"
+        - "SignUncertainty.sqWeight_eq"
+        - "SignUncertainty.cos_odd_le"
+        - "SignUncertainty.sqWeight_lines_nonneg"
+        - "SignUncertainty.not_feasible_square"
+        - "SignUncertainty.discConst_neg_square"
+        - "SignUncertainty.discConst_neg_sq_sub_one_div_two"
+        - "SignUncertainty.dft_sqWeight"
+        - "SignUncertainty.sqWeight_nonneg"
+        - "SignUncertainty.sqWeight_eq_zero"
+        - "SignUncertainty.sqWeight_endpoint_pos"
       files:
         - "SignUncertainty/Discrete/Certificate.lean"
         - "SignUncertainty/Discrete/SquareOrder.lean"
@@ -373,9 +369,9 @@ alignment:
     - source: "Cited result GoncalvesOliveiraRamos2023.minus-lower"
       label: "cite:GoncalvesOliveiraRamos2023.minus-lower"
       lean:
-        - "Research.SignUncertainty.compact_support_of_mul_lt_one"
-        - "Research.SignUncertainty.one_le_signConst_neg"
-        - "Research.SignUncertainty.eq_zero_of_compact_support_fourier"
+        - "SignUncertainty.compact_support_of_mul_lt_one"
+        - "SignUncertainty.one_le_signConst_neg"
+        - "SignUncertainty.eq_zero_of_compact_support_fourier"
       files:
         - "SignUncertainty/NegativeSign/MinusLower.lean"
         - "SignUncertainty/NegativeSign/MinusValue.lean"
@@ -383,59 +379,57 @@ alignment:
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2023.minus-value"
       label: "cite:GoncalvesOliveiraRamos2023.minus-value"
-      lean:
-        - "Research.SignUncertainty.signConst_neg_le_one"
-        - "Research.SignUncertainty.signConst_neg_one"
+      lean: ["SignUncertainty.signConst_neg_le_one", "SignUncertainty.signConst_neg_one"]
       files: ["SignUncertainty/NegativeSign/MinusValue.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.hermite-bound"
       label: "cite:GoncalvesOliveiraRamos2021.hermite-bound"
-      lean: ["Research.SignUncertainty.signConst_one_le"]
+      lean: ["SignUncertainty.signConst_one_le"]
       files: ["SignUncertainty/PositiveSign/Hermite.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.minimizer"
       label: "cite:GoncalvesOliveiraRamos2021.minimizer"
-      lean: ["Research.SignUncertainty.exists_minimizer"]
+      lean: ["SignUncertainty.exists_minimizer"]
       files: ["SignUncertainty/PositiveSign/Minimizer.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.strict-origin"
       label: "cite:GoncalvesOliveiraRamos2021.strict-origin"
-      lean: ["Research.SignUncertainty.strictOriginApproximation"]
+      lean: ["SignUncertainty.strictOriginApproximation"]
       files: ["SignUncertainty/PositiveSign/Regularity.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.bathtub-upper"
       label: "cite:GoncalvesOliveiraRamos2021.bathtub-upper"
-      lean: ["Research.SignUncertainty.bathtub_upper"]
+      lean: ["SignUncertainty.bathtub_upper"]
       files: ["SignUncertainty/PositiveSign/StepOne/Bathtub.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.bathtub-lower"
       label: "cite:GoncalvesOliveiraRamos2021.bathtub-lower"
-      lean: ["Research.SignUncertainty.bathtub_lower"]
+      lean: ["SignUncertainty.bathtub_lower"]
       files: ["SignUncertainty/PositiveSign/StepOne/Bathtub.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.bathtub-lower-ioi"
       label: "cite:GoncalvesOliveiraRamos2021.bathtub-lower-ioi"
-      lean: ["Research.SignUncertainty.bathtub_lower_Ioi"]
+      lean: ["SignUncertainty.bathtub_lower_Ioi"]
       files: ["SignUncertainty/PositiveSign/StepOne/Bathtub.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.moment"
       label: "cite:GoncalvesOliveiraRamos2021.moment"
-      lean: ["Research.SignUncertainty.moment_nonpos"]
+      lean: ["SignUncertainty.moment_nonpos"]
       files: ["SignUncertainty/PositiveSign/StepOne/Moment.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.origin-negativity"
       label: "cite:GoncalvesOliveiraRamos2021.origin-negativity"
-      lean: ["Research.SignUncertainty.exists_neg_near_origin"]
+      lean: ["SignUncertainty.exists_neg_near_origin"]
       files: ["SignUncertainty/PositiveSign/StepOne/Origin.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.window"
       label: "cite:GoncalvesOliveiraRamos2021.window"
-      lean: ["Research.SignUncertainty.window_integral_le"]
+      lean: ["SignUncertainty.window_integral_le"]
       files: ["SignUncertainty/PositiveSign/StepOne/Window.lean"]
       status: "proved"
     - source: "Cited result GoncalvesOliveiraRamos2021.strict-origin-schwartz"
       label: "cite:GoncalvesOliveiraRamos2021.strict-origin-schwartz"
-      lean: ["Research.SignUncertainty.strict_origin_schwartz"]
+      lean: ["SignUncertainty.strict_origin_schwartz"]
       files: ["SignUncertainty/PositiveSign/StrictOrigin.lean"]
       status: "proved"
 acknowledgements: "Mathlib, Verso Blueprint and Comparator."

@@ -60,7 +60,7 @@ $`\lfloor jN_0/\kappa_0\rfloor` nor the identification.
 
 {blueprint_node "eqn:BPT-Lpoly"}
 
-:::lemma_ "lem:bpt-polynomial" (lean := "Research.SignUncertainty.UniformMinus.cosPoly_cos_eq_zero, Research.SignUncertainty.UniformMinus.cosPoly_nonneg, Research.SignUncertainty.UniformMinus.cosPoly_cos_pos, Research.SignUncertainty.UniformMinus.cosPoly_cos_eq_sum, Research.SignUncertainty.UniformMinus.mu_nonneg") (autoDeps := true)
+:::lemma_ "lem:bpt-polynomial" (lean := "SignUncertainty.UniformMinus.cosPoly_cos_eq_zero, SignUncertainty.UniformMinus.cosPoly_nonneg, SignUncertainty.UniformMinus.cosPoly_cos_pos, SignUncertainty.UniformMinus.cosPoly_cos_eq_sum, SignUncertainty.UniformMinus.mu_nonneg") (autoDeps := true)
 *Lemma 4.3.* (1) $`L(\cos\theta_k) = 0` for $`1 \le |k| < \kappa_0`.
 (2) $`L(\cos(2\pi j/N_0)) \ge 0` for every $`j \in \mathbb Z`, and $`L(\cos\theta_k) > 0` for
 $`\kappa_0 \le k < N_0/2`.
@@ -153,7 +153,7 @@ $`\phi_1 - \delta = \pi(2r - g)/N = -\pi/N` because $`\delta = \pi/N_0 = \pi g/N
 $`2r = g - 1`.
 :::
 
-:::proposition "prop:a-general-valid" (lean := "Research.SignUncertainty.UniformMinus.seed_nonneg, Research.SignUncertainty.UniformMinus.dft_seed_nonneg, Research.SignUncertainty.UniformMinus.seed_eq_zero, Research.SignUncertainty.UniformMinus.dft_seed_eq_zero, Research.SignUncertainty.UniformMinus.seed_endpoint_pos") (autoDeps := true)
+:::proposition "prop:a-general-valid" (lean := "SignUncertainty.UniformMinus.seed_nonneg, SignUncertainty.UniformMinus.dft_seed_nonneg, SignUncertainty.UniformMinus.seed_eq_zero, SignUncertainty.UniformMinus.dft_seed_eq_zero, SignUncertainty.UniformMinus.seed_endpoint_pos") (autoDeps := true)
 *Proposition 4.5.* The functions $`b` and $`\hat b` are nonnegative and vanish at
 $`1 \le |n| < \kappa`, and $`b(q) > 0`. Consequently $`a = b + \hat b` satisfies $`\hat a = a`,
 $`a \ge 0`, $`a(m) = 0` for $`1 \le |m| \le \kappa - 1`, and $`a(\pm q) > 0`. The formalization

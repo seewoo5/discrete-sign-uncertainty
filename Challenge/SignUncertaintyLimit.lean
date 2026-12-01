@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Comparator challenge: the limit of Conjecture 3.4
 
-The theorem below records the statement that `Research.SignUncertainty.conjecture_3_4`
+The theorem below records the statement that `SignUncertainty.tendsto_discConst_div_sqrt`
 (`SignUncertainty/Main.lean`) is required to prove: for `s = ±1`,
 
 `lim_{q → ∞} A_s^disc(q) / √(2q+1) = A_s(1)`.
@@ -33,7 +33,7 @@ The sign `s` is a real number, and the theorem assumes `s = 1 ∨ s = -1`.
 open MeasureTheory Real
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### The continuous problem -/
 
@@ -116,8 +116,8 @@ noncomputable def discConst (s : ℝ) (q : ℕ) : ℕ :=
 
 open Filter Topology in
 /-- **Conjecture 3.4, limiting assertion**: for `s = ±1`, `A_s^disc(q)/√(2q+1) → A_s(1)`. -/
-theorem conjecture_3_4 {s : ℝ} (hs : s = 1 ∨ s = -1) :
+theorem tendsto_discConst_div_sqrt {s : ℝ} (hs : s = 1 ∨ s = -1) :
     Tendsto (fun q : ℕ => (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) :=
   sorry
 
-end Research.SignUncertainty
+end SignUncertainty

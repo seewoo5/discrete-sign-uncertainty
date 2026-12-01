@@ -18,7 +18,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 open Filter Topology
 open scoped InnerProductSpace ContDiff
@@ -499,4 +499,4 @@ theorem exists_minimizer (hne : ∃ f : ℝ → ℝ, Admissible 1 f) :
     (not_forall.1 fun hall => hu.not_ae_eq_zero_of_weakTo hw (hae.symm.trans (.of_forall hall)))
   exact ⟨_, hcF.admissible, hcF.self_dual, hcF.tail, hcF.integral_abs⟩
 
-end Research.SignUncertainty
+end SignUncertainty

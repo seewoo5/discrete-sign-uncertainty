@@ -22,7 +22,7 @@ As in the manuscript, every step only needs `κ ≥ 2` and `κ² < N`, which hol
 
 open Real
 
-namespace Research.SignUncertainty.UniformMinus
+namespace SignUncertainty.UniformMinus
 
 /-- Hypotheses on the quotient cycle `ℤ/N₀`: `t κ₀ ≡ -1 (mod N₀)`, `κ₀ ≥ 1` and `2κ₀ < N₀`. -/
 structure QuotParams (N₀ κ₀ : ℕ) (t : ℤ) : Prop where
@@ -143,4 +143,4 @@ theorem exists_params {q : ℕ} (hq : 3 ≤ q) :
   · rw [hgκ]; simpa using sq_ceil_sqrt_sub_one_lt (N := 2 * q + 1) (by lia)
   · rw [hgκ]; exact two_le_ceil_sqrt_sub_one hq
 
-end Research.SignUncertainty.UniformMinus
+end SignUncertainty.UniformMinus

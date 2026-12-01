@@ -23,7 +23,7 @@ open MeasureTheory Real Set
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### Even functions -/
 
@@ -265,4 +265,4 @@ theorem exists_neg_near_origin {f : ℝ → ℝ} (hf : Admissible 1 f)
   exact origin_arith hr1 hr (origin_pos_part_le hf hff h0 hr1 hr htail h1 hm)
     (origin_moment_ineq hf hff h0 (by linarith) htail h1 hm rfl hmi hmle)
 
-end Research.SignUncertainty
+end SignUncertainty

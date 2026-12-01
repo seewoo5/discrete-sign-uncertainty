@@ -17,7 +17,7 @@ is not even, so the computation uses the complex DFT `cdft` and `dft v = Re (cdf
 
 open Real Finset
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 variable {q : ℕ}
 
@@ -142,4 +142,4 @@ lemma cdft_comb_trig {g N₀ : ℕ} (hN : 2 * q + 1 = g * N₀) (t u : ℤ) {F :
 
 end UniformMinus
 
-end Research.SignUncertainty
+end SignUncertainty

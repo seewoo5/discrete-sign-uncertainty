@@ -18,7 +18,7 @@ open MeasureTheory Real Finset Filter Topology
 open Informal
 open scoped FourierTransform InnerProductSpace ContDiff
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- A sequence of normalized `s`-eigenvectors at levels `q_l → ∞` whose staircases are
 nonnegative on `|x| ≥ R`. -/
@@ -430,4 +430,4 @@ theorem signConst_le_of_frequently {s R : ℝ} (hs : s = 1 ∨ s = -1)
   obtain ⟨F, hF, hFF, htail⟩ := hD.exists_admissible hs
   exact signConst_le_of_eigenfunction hs hF hFF htail
 
-end Research.SignUncertainty
+end SignUncertainty

@@ -10,7 +10,7 @@ open Informal
 
 # Discrete Fourier analysis
 
-:::proposition "prop:dft-basic" (lean := "Research.SignUncertainty.dft_dft, Research.SignUncertainty.sum_mul_dft") (autoDeps := true)
+:::proposition "prop:dft-basic" (lean := "SignUncertainty.dft_dft, SignUncertainty.sum_mul_dft") (autoDeps := true)
 *Proposition 2.1*, items (2) and (3). If $`f` is even, then $`\hat{\hat f} = f`. For all
 $`f` and $`g`, $`\sum_m \hat f(m)g(m) = \sum_m f(m)\hat g(m)`. The formalization states both for
 real functions, with the cosine form of the transform. Item (1), Plancherel's identity for

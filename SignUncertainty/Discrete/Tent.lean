@@ -13,7 +13,7 @@ vanishes, and with `v(q) > 0` because `N ∤ ℓq`.
 open MeasureTheory Real Finset Filter Topology
 open Informal
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### Fejér kernels as autocorrelations -/
 
@@ -115,4 +115,4 @@ $`\mathrm A_-^{\mathrm{disc}}(q) \le \lceil\sqrt{2q+1}\rceil`. -/
 theorem discConst_neg_le_ceil {q : ℕ} (hq : 3 ≤ q) : discConst (-1) q ≤ ⌈√(2 * q + 1)⌉₊ :=
   discConst_le (feasible_tent hq)
 
-end Research.SignUncertainty
+end SignUncertainty

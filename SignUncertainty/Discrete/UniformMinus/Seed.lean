@@ -25,7 +25,7 @@ so the same statements cover `g = 1` and `g > 1`.
 
 open Real Finset
 
-namespace Research.SignUncertainty.UniformMinus
+namespace SignUncertainty.UniformMinus
 
 /-- The central quotient weight `U(θ) = L(cos θ)(2 + 2 cos(π/N) cos θ)`, `N = 2q + 1`. -/
 noncomputable def centralWeight (q N₀ κ₀ : ℕ) (t : ℤ) (θ : ℝ) : ℝ :=
@@ -186,4 +186,4 @@ lemma seed_endpoint_pos (hp : Params q g N₀ κ₀ t) : 0 < seed q g N₀ κ₀
     (add_pos_of_nonneg_of_pos (central_nonneg hp q) (shifted_endpoint_pos hp))
     (shifted_nonneg hp (-q))
 
-end Research.SignUncertainty.UniformMinus
+end SignUncertainty.UniformMinus

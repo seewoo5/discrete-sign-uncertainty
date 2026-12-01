@@ -19,7 +19,7 @@ open MeasureTheory Real Filter
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- The extremal function `sinc²(x) - (1 - |x|)₊` of `A₋(1)` (§1.1 of the paper). -/
 noncomputable def minusExtremal (x : ℝ) : ℝ := sincSq x - tri x
@@ -143,4 +143,4 @@ theorem preparedApprox_minus : PreparedApprox (-1) := fun _ hR =>
     cosTransform_minusExtremal minusExtremal_zero (fun _ => minusExtremal_nonneg)
     (fun _ => minusExtremal_pos_near) (one_le_signConst_neg.trans_lt hR)
 
-end Research.SignUncertainty
+end SignUncertainty

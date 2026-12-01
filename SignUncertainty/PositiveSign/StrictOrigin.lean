@@ -26,7 +26,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform SchwartzMap Convolution ContDiff Pointwise
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### Fourier transforms of real functions -/
 
@@ -266,4 +266,4 @@ theorem strict_origin_schwartz {F : ℝ → ℝ} (hF : Admissible 1 F)
   exact lt_of_le_of_lt (csInf_le ⟨0, fun _ hr => hr.1.le⟩ ⟨by positivity, hht⟩)
     (by linarith [min_le_right ε₀ ((R - r) / 4)])
 
-end Research.SignUncertainty
+end SignUncertainty

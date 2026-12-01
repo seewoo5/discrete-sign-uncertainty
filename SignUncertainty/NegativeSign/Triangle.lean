@@ -14,7 +14,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- The triangle `(1 - |x|)₊`. -/
 noncomputable def tri (x : ℝ) : ℝ := max 0 (1 - |x|)
@@ -111,4 +111,4 @@ theorem fourierC_sincSq (ξ : ℝ) : 𝓕 (fun x => (sincSq x : ℂ)) ξ = tri �
   rw [h] at hff
   exact congrFun hff ξ
 
-end Research.SignUncertainty
+end SignUncertainty

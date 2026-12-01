@@ -17,7 +17,7 @@ This is also the case $`N = \ell^2` of {bpref "thm:negdiscexact"}[Theorem 1.2], 
 use this appendix. Write $`\ell = 2r + 1`, $`N = 2q + 1 = \ell^2`, $`A = \cos(\pi/\ell)` and
 $`B = \cos(\pi/\ell^2)`, as in the manuscript.
 
-:::proposition "prop:square-certificate" (lean := "Research.SignUncertainty.dft_sqWeight, Research.SignUncertainty.sqWeight_nonneg, Research.SignUncertainty.sqWeight_eq_zero, Research.SignUncertainty.sqWeight_endpoint_pos") (autoDeps := true)
+:::proposition "prop:square-certificate" (lean := "SignUncertainty.dft_sqWeight, SignUncertainty.sqWeight_nonneg, SignUncertainty.sqWeight_eq_zero, SignUncertainty.sqWeight_endpoint_pos") (autoDeps := true)
 *Proposition A.1.* With $`v_r(n) = \mathbf 1_{n \equiv r \pmod\ell}`, the function
 $$`a = 2(A + B)v_0 + B\bigl(v_1 + v_{-1} + 2\cos(2\pi n/\ell^2)v_0\bigr) + u + \hat u,`
 $$`u(n) = v_r(n)\bigl(A - \cos(\pi(2n+1)/\ell^2)\bigr)

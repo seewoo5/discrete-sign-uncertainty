@@ -12,7 +12,7 @@ in §2.1 of the regularity paper.
 open MeasureTheory Set
 open Informal
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 set_option doc.verso true in
 /-- *Bathtub, upper*: on $`[a, b]`, mass $`m` of $`0 \le h \le 1` against an increasing $`w` is at
@@ -47,4 +47,4 @@ theorem bathtub_lower_Ioi {a m : ℝ} {h w : ℝ → ℝ} (hh0 : ∀ x ∈ Ioi a
   simpa only [mul_comm] using intervalIntegral_le_integral_Ioi_mul_of_monotoneOn hh0 hh1 hhi hm hw
     (by simpa only [mul_comm] using hhw)
 
-end Research.SignUncertainty
+end SignUncertainty

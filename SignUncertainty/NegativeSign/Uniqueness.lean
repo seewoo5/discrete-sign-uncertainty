@@ -15,7 +15,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 set_option doc.verso true in
 /-- A continuous $`f` with $`f = 0` on $`|x| \ge X` and $`\hat f = 0` on $`|\xi| \ge X` is zero. -/
@@ -28,4 +28,4 @@ theorem eq_zero_of_compact_support_fourier {f : ℝ → ℝ} (hc : Continuous f)
   simpa using congrFun (HasCompactSupport.eq_zero_of_hasCompactSupport_fourier
     (hX _ fun y hy => by simp [hf y hy]) (by fun_prop) (hX _ hF)) x
 
-end Research.SignUncertainty
+end SignUncertainty

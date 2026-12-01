@@ -16,7 +16,7 @@ open MeasureTheory Filter Topology
 open Informal
 open scoped InnerProductSpace
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 set_option doc.verso true in
 /-- A step of the proof of Proposition 3.4 (Banach–Alaoglu): a bounded sequence in
@@ -37,4 +37,4 @@ lemma inner_toLp_toLp {f g : ℝ → ℝ} (hf : MemLp f 2) (hg : MemLp g 2) :
     ⟪hf.toLp f, hg.toLp g⟫_ℝ = ∫ x, f x * g x := by
   simp only [L2.inner_toLp_toLp, Real.inner_apply]
 
-end Research.SignUncertainty
+end SignUncertainty

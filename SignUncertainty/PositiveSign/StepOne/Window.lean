@@ -10,7 +10,7 @@ of the regularity paper. For `1/4 ≤ r ≤ 0.595` it is at most `0.121` (numeri
 open MeasureTheory Real
 open Informal
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### Taylor bounds for `cos` on `[0, ∞)` -/
 
@@ -94,4 +94,4 @@ theorem window_integral_le {r : ℝ} (h1 : 1 / 4 ≤ r) (h2 : r ≤ 119 / 200) :
         windowMajorant_nonneg (by linarith [hx.1]) hx.2) ?_).trans outer_bound <;>
     exact Continuous.intervalIntegrable (by fun_prop [windowMajorant]) _ _
 
-end Research.SignUncertainty
+end SignUncertainty

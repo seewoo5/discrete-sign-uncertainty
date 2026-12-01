@@ -45,7 +45,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### Hermite polynomials and the Fourier transform of `(√(2π) x)ⁿ e^{-πx²}` -/
 
@@ -260,4 +260,4 @@ theorem signConst_one_le : signConst 1 ≤ 119 / 200 :=
   signConst_le_of_eigenfunction (Or.inl rfl) hermF_admissible (fun ξ => by simp [hermF_fourier])
     hermF_tail
 
-end Research.SignUncertainty
+end SignUncertainty

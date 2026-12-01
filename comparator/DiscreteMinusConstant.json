@@ -2,7 +2,7 @@
   "challenge_module": "Challenge.DiscreteMinusConstant",
   "solution_module": "SignUncertainty",
   "theorem_names": [
-    "Research.SignUncertainty.discConst_neg_eq_ceil"
+    "SignUncertainty.discConst_neg_eq_ceil"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": false

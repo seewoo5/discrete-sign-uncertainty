@@ -17,7 +17,7 @@ The construction covers `q = 3, 4` (`N = 7, 9`, `κ = 2`, `g = 1`), so the theor
 
 open Real
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 open UniformMinus
 
@@ -72,4 +72,4 @@ theorem discConst_neg_eq_ceil {q : ℕ} (hq : 3 ≤ q) : discConst (-1) q = ⌈�
   le_antisymm (discConst_neg_le_ceil hq) (le_discConst (feasible_tent hq) fun _ hk =>
     not_lt.1 fun hlt => not_feasible_ceil_sub_one hq (hk.mono (by lia)))
 
-end Research.SignUncertainty
+end SignUncertainty

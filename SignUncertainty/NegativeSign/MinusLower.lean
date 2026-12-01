@@ -22,7 +22,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- A kernel `K ≥ 0` supported in `[-1, 1]` with `∫ K = 1`, whose Fourier transform `κ` is
 nonnegative, continuous, and `O((1+ξ²)⁻¹)`. -/
@@ -384,4 +384,4 @@ theorem compact_support_of_mul_lt_one {K κ : ℝ → ℝ} (hK : GoodKernel K κ
     rw [fourierC_eq_cosTransform hf.even hf.integrable, ← fourierRe_eq_cosTransform hf, hF,
       Complex.ofReal_zero]
 
-end Research.SignUncertainty
+end SignUncertainty

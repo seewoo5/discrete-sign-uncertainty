@@ -20,7 +20,7 @@ open MeasureTheory Real Filter Topology
 open Informal
 open scoped FourierTransform SchwartzMap
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 set_option doc.verso true in
 /-- The input of the case $`s = +1` of Proposition 2.2, from Gonçalves–Oliveira e Silva–Ramos 2021
@@ -35,4 +35,4 @@ theorem strictOriginApproximation : StrictOriginApproximation := fun R hR => by
   · exact (Eventually.and (Ioo_mem_nhdsGT hε) <| nhdsWithin_le_nhds <|
       (hF.continuous.tendsto 0).eventually_lt_const h0).exists.imp fun _ => and_assoc.1
 
-end Research.SignUncertainty
+end SignUncertainty

@@ -21,7 +21,7 @@ open MeasureTheory Real Finset Filter Topology
 open Informal
 open scoped FourierTransform SchwartzMap
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 set_option doc.verso true in
 /-- *Strict-origin Schwartz approximation* (regularity paper, §2.2, (2.14)): for every
@@ -122,4 +122,4 @@ theorem eventually_feasible_of_prepared {s R : ℝ} (hs : s = 1 ∨ s = -1) (hR0
   simp only [Int.cast_zero, zero_mul] at h0
   rcases hs with rfl | rfl <;> linarith [abs_le.1 h0]
 
-end Research.SignUncertainty
+end SignUncertainty

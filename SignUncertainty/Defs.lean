@@ -26,7 +26,7 @@ open MeasureTheory Real
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-! ### The continuous problem -/
 
@@ -184,4 +184,4 @@ form of the transform. -/
 def FeasibleVec (s : ℝ) (q k : ℕ) : Prop :=
   ∃ v : ℤ → ℝ, DiscAdmissibleVec s q v ∧ TailNonnegVec s q k v
 
-end Research.SignUncertainty
+end SignUncertainty

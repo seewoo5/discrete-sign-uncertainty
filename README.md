@@ -26,15 +26,15 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 
 | Paper | Lean declaration | Comparator challenge |
 | --- | --- | --- |
-| Theorem 1.1 | [`Research.SignUncertainty.conjecture_3_4`](SignUncertainty/Main.lean) | [`Challenge/SignUncertaintyLimit.lean`](Challenge/SignUncertaintyLimit.lean) |
-| Theorem 1.2 | [`Research.SignUncertainty.discConst_neg_eq_ceil`](SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/DiscreteMinusConstant.lean`](Challenge/DiscreteMinusConstant.lean) |
-| Theorem 1.3 | [`Research.SignUncertainty.exists_summation_formula`](SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/MinusSummationFormula.lean`](Challenge/MinusSummationFormula.lean) |
+| Theorem 1.1 | [`SignUncertainty.tendsto_discConst_div_sqrt`](SignUncertainty/Main.lean) | [`Challenge/SignUncertaintyLimit.lean`](Challenge/SignUncertaintyLimit.lean) |
+| Theorem 1.2 | [`SignUncertainty.discConst_neg_eq_ceil`](SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/DiscreteMinusConstant.lean`](Challenge/DiscreteMinusConstant.lean) |
+| Theorem 1.3 | [`SignUncertainty.exists_summation_formula`](SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/MinusSummationFormula.lean`](Challenge/MinusSummationFormula.lean) |
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `SignUncertainty.lean`, `SignUncertainty/` | The formalization (modules `SignUncertainty.*`, declarations in the namespace `Research.SignUncertainty`). `SignUncertainty/Defs.lean` has the definitions and `SignUncertainty/Main.lean` Theorem 1.1. The subdirectories are `Discrete/` (finite Fourier analysis, periodization, Appendix A, and Theorems 1.2 and 1.3 in `Discrete/UniformMinus/`), `LowerBound/`, `UpperBound/`, `NegativeSign/` (the case $s=-1$) and `PositiveSign/` (the case $s=1$). |
+| `SignUncertainty.lean`, `SignUncertainty/` | The formalization (modules `SignUncertainty.*`, declarations in the namespace `SignUncertainty`). `SignUncertainty/Defs.lean` has the definitions and `SignUncertainty/Main.lean` Theorem 1.1. The subdirectories are `Discrete/` (finite Fourier analysis, periodization, Appendix A, and Theorems 1.2 and 1.3 in `Discrete/UniformMinus/`), `LowerBound/`, `UpperBound/`, `NegativeSign/` (the case $s=-1$) and `PositiveSign/` (the case $s=1$). |
 | `ForMathlib.lean`, `ForMathlib/` | General results intended for Mathlib. `ForMathlib/X/Y.lean` holds lemmas that belong in `Mathlib/X/Y.lean`, or in a new Mathlib file at that path. These files import only Mathlib and each other. |
 | `Blueprint.lean`, `Blueprint/Chapters/` | The [Verso blueprint](https://github.com/leanprover/verso-blueprint): one chapter per section of the paper, each statement linked to its Lean declarations. |
 | `BlueprintMain.lean` | The site generator that `lake exe vbp build` runs. |

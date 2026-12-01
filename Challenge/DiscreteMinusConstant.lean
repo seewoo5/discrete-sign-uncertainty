@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Comparator challenge: `A₋^disc(q) = ⌈√(2q+1)⌉`
 
-The theorem below records the statement that `Research.SignUncertainty.discConst_neg_eq_ceil`
+The theorem below records the statement that `SignUncertainty.discConst_neg_eq_ceil`
 (`SignUncertainty/Discrete/UniformMinus/Main.lean`) is required to prove:
 
 `A₋^disc(q) = ⌈√(2q+1)⌉` for every `q ≥ 3`.
@@ -26,7 +26,7 @@ value `k = ⌈√(2q+1)⌉` is feasible, so the theorem is about the true minimu
 
 open Real
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 /-- The unitary DFT (1.4) on `ℤ/N`, `N = 2q + 1`: `f̂(n) = N^{-1/2} ∑_{m ∈ ℤ/N} f(m) e^{-2πimn/N}`.
 Mathlib's `ZMod.dft` is the same sum without the factor `N^{-1/2}`. -/
@@ -65,4 +65,4 @@ noncomputable def discConst (s : ℝ) (q : ℕ) : ℕ :=
 theorem discConst_neg_eq_ceil {q : ℕ} (hq : 3 ≤ q) : discConst (-1) q = ⌈√(2 * q + 1 : ℝ)⌉₊ :=
   sorry
 
-end Research.SignUncertainty
+end SignUncertainty

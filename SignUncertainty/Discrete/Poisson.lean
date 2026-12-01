@@ -13,7 +13,7 @@ open MeasureTheory Real Finset Filter Topology
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 variable {q : ℕ}
 
@@ -185,4 +185,4 @@ theorem dft_period {φ ψ : ℝ → ℝ} (h : PoissonPair φ ψ) (q : ℕ) (k : 
   push_cast
   grind
 
-end Research.SignUncertainty
+end SignUncertainty

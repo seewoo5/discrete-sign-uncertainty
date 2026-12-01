@@ -21,7 +21,7 @@ is not used.
 open Real Finset
 open scoped ComplexConjugate
 
-namespace Research.SignUncertainty.UniformMinus
+namespace SignUncertainty.UniformMinus
 
 /-- `ζ = e^{-2πit/N₀}`. -/
 noncomputable def zeta (N₀ : ℕ) (t : ℤ) : ℂ :=
@@ -248,4 +248,4 @@ lemma mu_nonneg (hp : QuotParams N₀ κ₀ t) (m : ℤ) : 0 ≤ mu N₀ κ₀ t
   exact sum_nonneg fun a ha => sum_nonneg fun b hb =>
     ite_nonneg (re_gamma_mul_conj_nonneg hp (mem_range.1 ha) (mem_range.1 hb)) le_rfl
 
-end Research.SignUncertainty.UniformMinus
+end SignUncertainty.UniformMinus

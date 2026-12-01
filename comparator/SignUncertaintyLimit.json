@@ -2,7 +2,7 @@
   "challenge_module": "Challenge.SignUncertaintyLimit",
   "solution_module": "SignUncertainty",
   "theorem_names": [
-    "Research.SignUncertainty.conjecture_3_4"
+    "SignUncertainty.tendsto_discConst_div_sqrt"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": false

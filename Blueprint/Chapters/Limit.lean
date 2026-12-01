@@ -65,7 +65,7 @@ $`\mathrm A_s(1) \le R`.
 
 {blueprint_node "eqn:def-step-function"}
 
-:::lemma_ "lem:step-function-properties" (lean := "Research.SignUncertainty.stair_neg, Research.SignUncertainty.stair_eq_zero, Research.SignUncertainty.integral_abs_stair, Research.SignUncertainty.integral_stair, Research.SignUncertainty.cos_transform_stair, Research.SignUncertainty.EigenNormalized.abs_le_cos_transform") (autoDeps := true)
+:::lemma_ "lem:step-function-properties" (lean := "SignUncertainty.stair_neg, SignUncertainty.stair_eq_zero, SignUncertainty.integral_abs_stair, SignUncertainty.integral_stair, SignUncertainty.cos_transform_stair, SignUncertainty.EigenNormalized.abs_le_cos_transform") (autoDeps := true)
 *Lemma 3.5*, items (1)–(4) and (6). Let $`f : \mathbb Z/N\mathbb Z \to \mathbb R`. If $`f` is
 even, so is $`S_N f`. The function $`S_N f` vanishes outside $`[-\sqrt N/2, \sqrt N/2]`. Moreover
 $`\|S_N f\|_1 = N^{-1/2}\sum_m |f(m)|`, $`\int S_N f = N^{-1/2}\sum_m f(m) = \hat f(0)`, and

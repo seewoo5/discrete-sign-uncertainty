@@ -18,7 +18,7 @@ open MeasureTheory Real Finset
 open Informal
 open scoped FourierTransform
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 variable {q : ℕ}
 
@@ -255,4 +255,4 @@ lemma feasibleVec_discConst {s : ℝ} {k : ℕ} (h : FeasibleVec s q k) :
   rw [discConst_eq]
   exact Nat.sInf_mem (s := {k | FeasibleVec s q k}) ⟨k, h⟩
 
-end Research.SignUncertainty
+end SignUncertainty

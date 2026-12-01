@@ -15,7 +15,7 @@ open MeasureTheory Real Finset Filter Topology
 open Informal
 open scoped FourierTransform ContDiff
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 variable {q : ℕ}
 
@@ -141,4 +141,4 @@ theorem weak_fourier_error {s : ℝ} (hs : s = 1 ∨ s = -1) {φ ψ : ℝ → �
   rcases hs with rfl | rfl <;> refine abs_le.2 ⟨?_, ?_⟩ <;>
     linarith [e1.1, e1.2, e2.1, e2.2, a1.1, a1.2, a2.1, a2.2]
 
-end Research.SignUncertainty
+end SignUncertainty

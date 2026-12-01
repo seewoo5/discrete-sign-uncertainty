@@ -20,7 +20,7 @@ also gives the square-order bound of Appendix A, isolated as two reusable criter
 open Real Finset
 open Informal
 
-namespace Research.SignUncertainty
+namespace SignUncertainty
 
 set_option doc.verso true in
 /-- The pairing argument behind Appendix A: an even $`w` with $`\hat w = w`, $`w \ge 0`,
@@ -141,4 +141,4 @@ theorem not_feasible_of_summation_formula {q k : ℕ} (a : ℕ → ℝ)
         ⟨q, by simp [mem_residues], mul_self_pos.2 hf.endpoint.ne'⟩)
     nlinarith
 
-end Research.SignUncertainty
+end SignUncertainty

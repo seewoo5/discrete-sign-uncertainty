@@ -22,7 +22,7 @@ the two positivity properties are proved directly.
 
 open Real Finset
 
-namespace Research.SignUncertainty.UniformMinus
+namespace SignUncertainty.UniformMinus
 
 set_option doc.verso true in
 /-- *(4.3)* The polynomial of Bachoc, Pêcher and Thiéry for the pair $`(N_0, \kappa_0)`: with
@@ -95,4 +95,4 @@ lemma cosPoly_cos_pos (hp : QuotParams N₀ κ₀ t) {k : ℤ} (hk : κ₀ ≤ k
     0 < cosPoly N₀ κ₀ t (cos (2 * π * t * k / N₀)) :=
   (cosPoly_cos_mul_nonneg hp.inv k).lt_of_ne' (cosPoly_cos_ne_zero hp hk hk')
 
-end Research.SignUncertainty.UniformMinus
+end SignUncertainty.UniformMinus
