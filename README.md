@@ -26,15 +26,15 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 
 | Paper | Lean declaration | Comparator challenge |
 | --- | --- | --- |
-| Theorem 1.1 | [`Research.SignUncertainty.conjecture_3_4`](OptimalFunctions/SignUncertainty/Main.lean) | [`Challenge/OptimalFunctions/SignUncertaintyLimit.lean`](Challenge/OptimalFunctions/SignUncertaintyLimit.lean) |
-| Theorem 1.2 | [`Research.SignUncertainty.discConst_neg_eq_ceil`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/OptimalFunctions/DiscreteMinusConstant.lean`](Challenge/OptimalFunctions/DiscreteMinusConstant.lean) |
-| Theorem 1.3 | [`Research.SignUncertainty.exists_summation_formula`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/OptimalFunctions/MinusSummationFormula.lean`](Challenge/OptimalFunctions/MinusSummationFormula.lean) |
+| Theorem 1.1 | [`Research.SignUncertainty.conjecture_3_4`](SignUncertainty/Main.lean) | [`Challenge/SignUncertaintyLimit.lean`](Challenge/SignUncertaintyLimit.lean) |
+| Theorem 1.2 | [`Research.SignUncertainty.discConst_neg_eq_ceil`](SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/DiscreteMinusConstant.lean`](Challenge/DiscreteMinusConstant.lean) |
+| Theorem 1.3 | [`Research.SignUncertainty.exists_summation_formula`](SignUncertainty/Discrete/UniformMinus/Main.lean) | [`Challenge/MinusSummationFormula.lean`](Challenge/MinusSummationFormula.lean) |
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `OptimalFunctions.lean`, `OptimalFunctions/` | The formalization (modules `OptimalFunctions.SignUncertainty.*`, declarations in the namespace `Research.SignUncertainty`). `Defs.lean` has the definitions and `Main.lean` Theorem 1.1. The subdirectories are `Discrete/` (finite Fourier analysis, periodization, Appendix A, and Theorems 1.2 and 1.3 in `Discrete/UniformMinus/`), `LowerBound/`, `UpperBound/`, `NegativeSign/` (the case $s=-1$) and `PositiveSign/` (the case $s=1$). |
+| `SignUncertainty.lean`, `SignUncertainty/` | The formalization (modules `SignUncertainty.*`, declarations in the namespace `Research.SignUncertainty`). `SignUncertainty/Defs.lean` has the definitions and `SignUncertainty/Main.lean` Theorem 1.1. The subdirectories are `Discrete/` (finite Fourier analysis, periodization, Appendix A, and Theorems 1.2 and 1.3 in `Discrete/UniformMinus/`), `LowerBound/`, `UpperBound/`, `NegativeSign/` (the case $s=-1$) and `PositiveSign/` (the case $s=1$). |
 | `ForMathlib.lean`, `ForMathlib/` | General results intended for Mathlib. `ForMathlib/X/Y.lean` holds lemmas that belong in `Mathlib/X/Y.lean`, or in a new Mathlib file at that path. These files import only Mathlib and each other. |
 | `Blueprint.lean`, `Blueprint/Chapters/` | The [Verso blueprint](https://github.com/leanprover/verso-blueprint): one chapter per section of the paper, each statement linked to its Lean declarations. |
 | `BlueprintMain.lean` | The site generator that `lake exe vbp build` runs. |
@@ -62,6 +62,7 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`ForMathlib.Analysis.SpecialFunctions.Trigonometric.Complex`](ForMathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean) | Equal vertex cosines and a factorization of `cos θ - cos φ` |
 | [`ForMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc`](ForMathlib/Analysis/SpecialFunctions/Trigonometric/Sinc.lean) | Further properties of the sinc function |
 | [`ForMathlib.Basic.ENNReal.Basic`](ForMathlib/Basic/ENNReal/Basic.lean) | The fact `(2 : ℝ≥0∞) ≠ ∞` |
+| [`ForMathlib.MeasureTheory.Function.L1Space.Integrable`](ForMathlib/MeasureTheory/Function/L1Space/Integrable.lean) | Integrability of `x ↦ (f x : ℂ)` |
 | [`ForMathlib.MeasureTheory.Function.L2Space`](ForMathlib/MeasureTheory/Function/L2Space.lean) | The `L²` inner product of `MemLp.toLp` |
 | [`ForMathlib.MeasureTheory.Function.LpSeminorm.Indicator`](ForMathlib/MeasureTheory/Function/LpSeminorm/Indicator.lean) | Indicators of bounded functions on sets of finite measure |
 | [`ForMathlib.MeasureTheory.Function.SpecialFunctions.Sinc`](ForMathlib/MeasureTheory/Function/SpecialFunctions/Sinc.lean) | Integrability of the square of the sinc function |
@@ -69,46 +70,46 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`ForMathlib.RingTheory.Polynomial.Hermite.Basic`](ForMathlib/RingTheory/Polynomial/Hermite/Basic.lean) | The derivative of a Hermite polynomial and the three-term recurrence |
 | [`ForMathlib.RingTheory.Polynomial.Hermite.Fourier`](ForMathlib/RingTheory/Polynomial/Hermite/Fourier.lean) | The Fourier transform of a power times a Gaussian |
 | [`ForMathlib.RingTheory.RootsOfUnity.Complex`](ForMathlib/RingTheory/RootsOfUnity/Complex.lean) | Geometric sums of complex roots of unity |
-| [`OptimalFunctions`](OptimalFunctions.lean) |  |
-| [`OptimalFunctions.SignUncertainty.Defs`](OptimalFunctions/SignUncertainty/Defs.lean) | Sign uncertainty: continuous and discrete constants |
-| [`OptimalFunctions.SignUncertainty.Discrete.Certificate`](OptimalFunctions/SignUncertainty/Discrete/Certificate.lean) | Summation certificates for lower bounds on `A₋^disc(q)` |
-| [`OptimalFunctions.SignUncertainty.Discrete.DFT`](OptimalFunctions/SignUncertainty/Discrete/DFT.lean) | The even DFT on `ℤ/(2q+1)` |
-| [`OptimalFunctions.SignUncertainty.Discrete.Poisson`](OptimalFunctions/SignUncertainty/Discrete/Poisson.lean) | Periodization and the Poisson identity `D_N P_N f = P_N f̂` |
-| [`OptimalFunctions.SignUncertainty.Discrete.SquareOrder`](OptimalFunctions/SignUncertainty/Discrete/SquareOrder.lean) | Conjecture 3.7: `A₋^disc((ℓ² - 1)/2) = ℓ` for odd `ℓ ≥ 3` |
-| [`OptimalFunctions.SignUncertainty.Discrete.Tent`](OptimalFunctions/SignUncertainty/Discrete/Tent.lean) | Negative sign: the tent witness `A₋^disc(q) ≤ ⌈√(2q+1)⌉` |
-| [`OptimalFunctions.SignUncertainty.Discrete.UniformMinus.ClassLift`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/ClassLift.lean) | The DFT of quotient trigonometric polynomials lifted to residue classes |
-| [`OptimalFunctions.SignUncertainty.Discrete.UniformMinus.Coefficients`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/Coefficients.lean) | The exponential coefficients `μ_m` of the quotient cosine polynomial |
-| [`OptimalFunctions.SignUncertainty.Discrete.UniformMinus.CosinePoly`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/CosinePoly.lean) | The quotient cosine polynomial `L` and its sampled values |
-| [`OptimalFunctions.SignUncertainty.Discrete.UniformMinus.Fourier`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/Fourier.lean) | The Fourier transform of the seed |
-| [`OptimalFunctions.SignUncertainty.Discrete.UniformMinus.Main`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/Main.lean) | `A₋^disc(q) = ⌈√(2q+1)⌉` for every `q ≥ 3` |
-| [`OptimalFunctions.SignUncertainty.Discrete.UniformMinus.Params`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/Params.lean) | Uniform minus construction: parameters and residue arithmetic |
-| [`OptimalFunctions.SignUncertainty.Discrete.UniformMinus.Seed`](OptimalFunctions/SignUncertainty/Discrete/UniformMinus/Seed.lean) | The seed `b` of the uniform construction and its spatial properties |
-| [`OptimalFunctions.SignUncertainty.LowerBound.Compactness`](OptimalFunctions/SignUncertainty/LowerBound/Compactness.lean) | Compactness and the nonzero limit: `A_s(1) ≤ liminf A_s^disc(q)/√(2q+1)` |
-| [`OptimalFunctions.SignUncertainty.LowerBound.Staircase`](OptimalFunctions/SignUncertainty/LowerBound/Staircase.lean) | The staircase interpolation and its exact identities |
-| [`OptimalFunctions.SignUncertainty.LowerBound.WeakFourier`](OptimalFunctions/SignUncertainty/LowerBound/WeakFourier.lean) | Fourier compatibility of the staircase in the weak sense |
-| [`OptimalFunctions.SignUncertainty.LowerBound.WeakLimit`](OptimalFunctions/SignUncertainty/LowerBound/WeakLimit.lean) | Weak sequential compactness in `L²(ℝ)` |
-| [`OptimalFunctions.SignUncertainty.Main`](OptimalFunctions/SignUncertainty/Main.lean) | The limiting assertion of Conjecture 3.4 |
-| [`OptimalFunctions.SignUncertainty.NegativeSign.MinusLower`](OptimalFunctions/SignUncertainty/NegativeSign/MinusLower.lean) | The smoothed Poisson argument: `r(f) r(-f̂) < 1` forces compact support |
-| [`OptimalFunctions.SignUncertainty.NegativeSign.MinusPrepared`](OptimalFunctions/SignUncertainty/NegativeSign/MinusPrepared.lean) | Prepared functions for the negative sign |
-| [`OptimalFunctions.SignUncertainty.NegativeSign.MinusValue`](OptimalFunctions/SignUncertainty/NegativeSign/MinusValue.lean) | The value `A₋(1) = 1` |
-| [`OptimalFunctions.SignUncertainty.NegativeSign.Triangle`](OptimalFunctions/SignUncertainty/NegativeSign/Triangle.lean) | The triangle and its Fourier transform |
-| [`OptimalFunctions.SignUncertainty.NegativeSign.Uniqueness`](OptimalFunctions/SignUncertainty/NegativeSign/Uniqueness.lean) | A function and its Fourier transform cannot both vanish near infinity |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.Hermite`](OptimalFunctions/SignUncertainty/PositiveSign/Hermite.lean) | An explicit upper bound `A₊(1) ≤ 0.595` |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.Minimizer`](OptimalFunctions/SignUncertainty/PositiveSign/Minimizer.lean) | Existence of a minimizer for `A₊(1)` |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.Regularity`](OptimalFunctions/SignUncertainty/PositiveSign/Regularity.lean) | The strict-origin Schwartz approximation |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.StepOne.Bathtub`](OptimalFunctions/SignUncertainty/PositiveSign/StepOne/Bathtub.lean) | Bathtub inequalities |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.StepOne.Moment`](OptimalFunctions/SignUncertainty/PositiveSign/StepOne/Moment.lean) | The second-moment lemma |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.StepOne.Origin`](OptimalFunctions/SignUncertainty/PositiveSign/StepOne/Origin.lean) | Negativity near the origin |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.StepOne.Window`](OptimalFunctions/SignUncertainty/PositiveSign/StepOne/Window.lean) | A numerical bound for the window integral |
-| [`OptimalFunctions.SignUncertainty.PositiveSign.StrictOrigin`](OptimalFunctions/SignUncertainty/PositiveSign/StrictOrigin.lean) | From negativity near the origin to Schwartz strict-origin functions |
-| [`OptimalFunctions.SignUncertainty.UpperBound.Prepared`](OptimalFunctions/SignUncertainty/UpperBound/Prepared.lean) | Prepared functions |
-| [`OptimalFunctions.SignUncertainty.UpperBound.Upper`](OptimalFunctions/SignUncertainty/UpperBound/Upper.lean) | The upper bound `limsup A_s^disc(q)/√(2q+1) ≤ A_s(1)`, for both signs |
+| [`SignUncertainty`](SignUncertainty.lean) | Imports `SignUncertainty.Main`, `SignUncertainty.Discrete.SquareOrder` and `SignUncertainty.Discrete.UniformMinus.Main`. |
+| [`SignUncertainty.Defs`](SignUncertainty/Defs.lean) | Sign uncertainty: continuous and discrete constants |
+| [`SignUncertainty.Discrete.Certificate`](SignUncertainty/Discrete/Certificate.lean) | Summation certificates for lower bounds on `A₋^disc(q)` |
+| [`SignUncertainty.Discrete.DFT`](SignUncertainty/Discrete/DFT.lean) | The even DFT on `ℤ/(2q+1)` |
+| [`SignUncertainty.Discrete.Poisson`](SignUncertainty/Discrete/Poisson.lean) | Periodization and the Poisson identity `D_N P_N f = P_N f̂` |
+| [`SignUncertainty.Discrete.SquareOrder`](SignUncertainty/Discrete/SquareOrder.lean) | Conjecture 3.7: `A₋^disc((ℓ² - 1)/2) = ℓ` for odd `ℓ ≥ 3` |
+| [`SignUncertainty.Discrete.Tent`](SignUncertainty/Discrete/Tent.lean) | Negative sign: the tent witness `A₋^disc(q) ≤ ⌈√(2q+1)⌉` |
+| [`SignUncertainty.Discrete.UniformMinus.ClassLift`](SignUncertainty/Discrete/UniformMinus/ClassLift.lean) | The DFT of quotient trigonometric polynomials lifted to residue classes |
+| [`SignUncertainty.Discrete.UniformMinus.Coefficients`](SignUncertainty/Discrete/UniformMinus/Coefficients.lean) | The exponential coefficients `μ_m` of the quotient cosine polynomial |
+| [`SignUncertainty.Discrete.UniformMinus.CosinePoly`](SignUncertainty/Discrete/UniformMinus/CosinePoly.lean) | The quotient cosine polynomial `L` and its sampled values |
+| [`SignUncertainty.Discrete.UniformMinus.Fourier`](SignUncertainty/Discrete/UniformMinus/Fourier.lean) | The Fourier transform of the seed |
+| [`SignUncertainty.Discrete.UniformMinus.Main`](SignUncertainty/Discrete/UniformMinus/Main.lean) | `A₋^disc(q) = ⌈√(2q+1)⌉` for every `q ≥ 3` |
+| [`SignUncertainty.Discrete.UniformMinus.Params`](SignUncertainty/Discrete/UniformMinus/Params.lean) | Uniform minus construction: parameters and residue arithmetic |
+| [`SignUncertainty.Discrete.UniformMinus.Seed`](SignUncertainty/Discrete/UniformMinus/Seed.lean) | The seed `b` of the uniform construction and its spatial properties |
+| [`SignUncertainty.LowerBound.Compactness`](SignUncertainty/LowerBound/Compactness.lean) | Compactness and the nonzero limit: `A_s(1) ≤ liminf A_s^disc(q)/√(2q+1)` |
+| [`SignUncertainty.LowerBound.Staircase`](SignUncertainty/LowerBound/Staircase.lean) | The staircase interpolation and its exact identities |
+| [`SignUncertainty.LowerBound.WeakFourier`](SignUncertainty/LowerBound/WeakFourier.lean) | Fourier compatibility of the staircase in the weak sense |
+| [`SignUncertainty.LowerBound.WeakLimit`](SignUncertainty/LowerBound/WeakLimit.lean) | Weak sequential compactness in `L²(ℝ)` |
+| [`SignUncertainty.Main`](SignUncertainty/Main.lean) | The limiting assertion of Conjecture 3.4 |
+| [`SignUncertainty.NegativeSign.MinusLower`](SignUncertainty/NegativeSign/MinusLower.lean) | The smoothed Poisson argument: `r(f) r(-f̂) < 1` forces compact support |
+| [`SignUncertainty.NegativeSign.MinusPrepared`](SignUncertainty/NegativeSign/MinusPrepared.lean) | Prepared functions for the negative sign |
+| [`SignUncertainty.NegativeSign.MinusValue`](SignUncertainty/NegativeSign/MinusValue.lean) | The value `A₋(1) = 1` |
+| [`SignUncertainty.NegativeSign.Triangle`](SignUncertainty/NegativeSign/Triangle.lean) | The triangle and its Fourier transform |
+| [`SignUncertainty.NegativeSign.Uniqueness`](SignUncertainty/NegativeSign/Uniqueness.lean) | A function and its Fourier transform cannot both vanish near infinity |
+| [`SignUncertainty.PositiveSign.Hermite`](SignUncertainty/PositiveSign/Hermite.lean) | An explicit upper bound `A₊(1) ≤ 0.595` |
+| [`SignUncertainty.PositiveSign.Minimizer`](SignUncertainty/PositiveSign/Minimizer.lean) | Existence of a minimizer for `A₊(1)` |
+| [`SignUncertainty.PositiveSign.Regularity`](SignUncertainty/PositiveSign/Regularity.lean) | The strict-origin Schwartz approximation |
+| [`SignUncertainty.PositiveSign.StepOne.Bathtub`](SignUncertainty/PositiveSign/StepOne/Bathtub.lean) | Bathtub inequalities |
+| [`SignUncertainty.PositiveSign.StepOne.Moment`](SignUncertainty/PositiveSign/StepOne/Moment.lean) | The second-moment lemma |
+| [`SignUncertainty.PositiveSign.StepOne.Origin`](SignUncertainty/PositiveSign/StepOne/Origin.lean) | Negativity near the origin |
+| [`SignUncertainty.PositiveSign.StepOne.Window`](SignUncertainty/PositiveSign/StepOne/Window.lean) | A numerical bound for the window integral |
+| [`SignUncertainty.PositiveSign.StrictOrigin`](SignUncertainty/PositiveSign/StrictOrigin.lean) | From negativity near the origin to Schwartz strict-origin functions |
+| [`SignUncertainty.UpperBound.Prepared`](SignUncertainty/UpperBound/Prepared.lean) | Prepared functions |
+| [`SignUncertainty.UpperBound.Upper`](SignUncertainty/UpperBound/Upper.lean) | The upper bound `limsup A_s^disc(q)/√(2q+1) ≤ A_s(1)`, for both signs |
 
 </details>
 
 ## Building
 
-[elan](https://github.com/leanprover/elan) installs the pinned toolchain (Lean `v4.35.0`). From the root of this repository, run
+[elan](https://github.com/leanprover/elan) installs the pinned toolchain (Lean `v4.36.0`). From the root of this repository, run
 
 ```bash
 lake exe cache get
@@ -130,28 +131,15 @@ This builds the blueprint in `_out/site/html-multi/` and serves it on this compu
 
 ## Comparator
 
-[Comparator](https://github.com/leanprover/comparator) checks a theorem without trusting the files that prove it. It checks that the formalization proves exactly the statement recorded in a challenge file, that the proof uses no axioms beyond `propext`, `Quot.sound` and `Classical.choice`, and that a fresh run of the Lean kernel accepts the proof term. A challenge file imports only Mathlib and restates the definitions its statement uses, copied from the formalization. Comparator checks that the formalization's definitions are identical, so each statement can be read in one file.
+[Comparator](https://github.com/leanprover/comparator), part of Lake since Lean `v4.35.0` as `lake comparator`, checks a theorem without trusting the files that prove it. It checks that the formalization proves exactly the statement recorded in a challenge file, that the proof uses no axioms beyond `propext`, `Quot.sound` and `Classical.choice`, and that the Lean kernel accepts the proof term. A challenge file imports only Mathlib and restates the definitions its statement uses, copied from the formalization. Comparator checks that the formalization's definitions are identical, so each statement can be read in one file.
 
-Each challenge `Challenge/<name>.lean` has its configuration `comparator/<name>.json`. `lean_lib Challenge` is not a default target, since its theorems are all `sorry`.
-
-Comparator must be built with the same Lean version as this project, because `lean4export` reads the project's `.olean` files. The commit below is Comparator's `v4.35.0` tag. Check it out outside this repository:
+Each challenge `Challenge/<name>.lean` has its configuration `comparator/<name>.json`. `lean_lib Challenge` is not a default target, since its theorems are all `sorry`. From the root of this repository, run one challenge at a time:
 
 ```bash
-git clone https://github.com/leanprover/comparator ../comparator-tool
-git -C ../comparator-tool checkout e3dcf3083fc53d44b27a4431fabf7d43181583f5
-(cd ../comparator-tool && lake build lean4export comparator)
+lake comparator --config comparator/SignUncertaintyLimit.json
 ```
 
-Then, from the root of this repository, run one challenge at a time:
-
-```bash
-TOOL=$(realpath ../comparator-tool)
-COMPARATOR_LANDRUN=$TOOL/scripts/fake-landrun.sh \
-COMPARATOR_LEAN4EXPORT=$TOOL/.lake/packages/lean4export/.lake/build/bin/lean4export \
-  lake env "$TOOL/.lake/build/bin/comparator" comparator/OptimalFunctions/SignUncertaintyLimit.json
-```
-
-A successful run ends with `Your solution is okay!`. `fake-landrun.sh` runs the builds without a sandbox, which suffices for checking proofs you trust. To check proofs you do not trust, use [landrun](https://github.com/Zouuup/landrun) on Linux, as described in Comparator's README.
+It exits with status 0 when it accepts the solution. It builds the project in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox, so it needs `bwrap`, which runs on Linux. Without it, as on macOS, add `--inadvisably-no-sandbox` to run the builds without a sandbox; that suffices for checking proofs you trust.
 
 ## About this repository
 

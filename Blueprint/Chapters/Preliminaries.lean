@@ -1,7 +1,7 @@
 import Verso
 import VersoManual
 import VersoBlueprint
-import OptimalFunctions.SignUncertainty.Main
+import SignUncertainty.Main
 open Verso.Genre
 open Verso.Genre.Manual
 open Informal

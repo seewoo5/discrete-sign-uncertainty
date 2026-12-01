@@ -1,0 +1,9 @@
+{
+  "challenge_module": "Challenge.MinusSummationFormula",
+  "solution_module": "SignUncertainty",
+  "theorem_names": [
+    "Research.SignUncertainty.exists_summation_formula"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": false
+}

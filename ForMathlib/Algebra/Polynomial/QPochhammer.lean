@@ -78,7 +78,7 @@ theorem qPochhammer_mul_comp (ζ : R) (d : ℕ) :
 theorem coeff_qPochhammer_succ (ζ : R) (d m : ℕ) :
     (ζ ^ (m + 1) - 1) * (qPochhammer ζ d).coeff (m + 1) =
       (ζ ^ (m + 1) - ζ ^ (d + 1)) * (qPochhammer ζ d).coeff m := by
-  have h := congrArg (coeff · (m + 1)) (qPochhammer_mul_comp ζ d)
+  have h := congrArg (·.coeff (m + 1)) (qPochhammer_mul_comp ζ d)
   simp only [sub_mul, one_mul, coeff_sub, mul_assoc, coeff_C_mul, coeff_X_mul,
     comp_C_mul_X_coeff] at h
   grind

@@ -1,7 +1,7 @@
 import Verso
 import VersoManual
 import VersoBlueprint
-import OptimalFunctions.SignUncertainty.Discrete.SquareOrder
+import SignUncertainty.Discrete.SquareOrder
 open Verso.Genre
 open Verso.Genre.Manual
 open Informal

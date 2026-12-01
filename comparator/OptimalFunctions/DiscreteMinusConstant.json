@@ -1,9 +1,0 @@
-{
-  "challenge_module": "Challenge.OptimalFunctions.DiscreteMinusConstant",
-  "solution_module": "OptimalFunctions",
-  "theorem_names": [
-    "Research.SignUncertainty.discConst_neg_eq_ceil"
-  ],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
-  "enable_nanoda": false
-}

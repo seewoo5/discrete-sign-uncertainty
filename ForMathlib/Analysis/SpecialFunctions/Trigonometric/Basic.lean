@@ -63,7 +63,7 @@ theorem cos_le_cos_of_dvd_two_mul_add_one {M : ℕ} {a : ℤ} (ha : (M : ℤ) �
     cos (2 * π * a / M) ≤ cos (2 * π * s / M) := by
   obtain ⟨t, ht⟩ := ha
   obtain ⟨hM, w, rfl⟩ := Int.odd_mul.1 (ht ▸ odd_two_mul_add_one a)
-  have hM0 := ((Int.odd_coe_nat M).1 hM).pos
+  have hM0 := ((Int.odd_natCast M).1 hM).pos
   have ht' : (2 * a + 1 : ℝ) = M * (2 * w + 1) := by exact_mod_cast ht
   have e : (2 * π * s / M - 2 * π * a / M) / 2 = π * (s + a + 1) / M - w * (2 * π) - π := by
     field_simp

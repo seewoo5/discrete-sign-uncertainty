@@ -17,6 +17,7 @@ public import ForMathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import ForMathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import ForMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import ForMathlib.Basic.ENNReal.Basic
+public import ForMathlib.MeasureTheory.Function.L1Space.Integrable
 public import ForMathlib.MeasureTheory.Function.L2Space
 public import ForMathlib.MeasureTheory.Function.LpSeminorm.Indicator
 public import ForMathlib.MeasureTheory.Function.SpecialFunctions.Sinc

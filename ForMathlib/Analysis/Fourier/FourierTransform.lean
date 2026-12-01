@@ -228,7 +228,7 @@ theorem fourier_fourier_smul_eq_integral {f : V → E} {k : V → ℂ} (hf : Int
     𝓕 (fun v ↦ 𝓕 k v • f v) w = ∫ u, k u • 𝓕 f (w + u) := by
   by_cases hE : CompleteSpace E
   swap
-  · simp [fourier_eq, integral, hE]
+  · simp [fourier_eq, integral_of_not_completeSpace hE]
   simp only [fourier_eq, Circle.smul_def]
   calc
     _ = ∫ v, ∫ u, k u • (𝐞 (-⟪v, w + u⟫) : ℂ) • f v := by

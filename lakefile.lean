@@ -2,11 +2,10 @@ import Lake
 open Lake DSL
 
 -- Mathlib and Verso Blueprint must be built with one Lean toolchain. The Verso
--- Blueprint `v4.35.0` release line is built on Lean `v4.35.0`, and Mathlib
--- `v4.35.0` pins the same ProofWidgets, Plausible and Cli revisions. Bump the
--- toolchain and both pins together.
-require VersoBlueprint from git "https://github.com/leanprover/verso-blueprint" @ "v4.35.0"
-require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.35.0"
+-- Blueprint `v4.36.0` release line is built on Lean `v4.36.0`, like Mathlib
+-- `v4.36.0`. Bump the toolchain and both pins together.
+require VersoBlueprint from git "https://github.com/leanprover/verso-blueprint" @ "v4.36.0"
+require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.36.0"
 
 package DiscreteSignUncertainty where
   precompileModules := false
@@ -20,13 +19,15 @@ package DiscreteSignUncertainty where
     ⟨`relaxedAutoImplicit, false⟩,
     ⟨`pp.unicode.fun, true⟩,
     ⟨`maxSynthPendingDepth, .ofNat 3⟩,
-    ⟨`weak.verso.blueprint.math.lint, true⟩
+    ⟨`weak.verso.blueprint.math.lint, true⟩,
+    -- The logical project of the blueprint sources, required from Verso Blueprint v4.37.
+    ⟨`weak.verso.blueprint.project, "DiscreteSignUncertainty"⟩
   ]
 
 /-- The formalization. -/
 @[default_target]
 lean_lib DiscreteSignUncertainty where
-  roots := #[`OptimalFunctions, `ForMathlib]
+  roots := #[`SignUncertainty, `ForMathlib]
 
 /-- The Verso blueprint: informal chapters linked to the formalization. -/
 @[default_target]

@@ -1,8 +1,8 @@
 import Verso
 import VersoManual
 import VersoBlueprint
-import OptimalFunctions.SignUncertainty.Main
-import OptimalFunctions.SignUncertainty.Discrete.UniformMinus.Main
+import SignUncertainty.Main
+import SignUncertainty.Discrete.UniformMinus.Main
 open Verso.Genre
 open Verso.Genre.Manual
 open Informal

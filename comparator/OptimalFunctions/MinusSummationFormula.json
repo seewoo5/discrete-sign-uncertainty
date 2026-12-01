@@ -1,9 +1,0 @@
-{
-  "challenge_module": "Challenge.OptimalFunctions.MinusSummationFormula",
-  "solution_module": "OptimalFunctions",
-  "theorem_names": [
-    "Research.SignUncertainty.exists_summation_formula"
-  ],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
-  "enable_nanoda": false
-}
