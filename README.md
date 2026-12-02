@@ -74,8 +74,8 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`SignUncertainty.Defs`](SignUncertainty/Defs.lean) | Sign uncertainty: continuous and discrete constants |
 | [`SignUncertainty.Discrete.Certificate`](SignUncertainty/Discrete/Certificate.lean) | Summation certificates for lower bounds on `A₋^disc(q)` |
 | [`SignUncertainty.Discrete.DFT`](SignUncertainty/Discrete/DFT.lean) | The even DFT on `ℤ/(2q+1)` |
-| [`SignUncertainty.Discrete.Poisson`](SignUncertainty/Discrete/Poisson.lean) | Periodization and the Poisson identity `D_N P_N f = P_N f̂` |
-| [`SignUncertainty.Discrete.SquareOrder`](SignUncertainty/Discrete/SquareOrder.lean) | Conjecture 3.7: `A₋^disc((ℓ² - 1)/2) = ℓ` for odd `ℓ ≥ 3` |
+| [`SignUncertainty.Discrete.Poisson`](SignUncertainty/Discrete/Poisson.lean) | The discretization `D_N` and its Fourier equivariance |
+| [`SignUncertainty.Discrete.SquareOrder`](SignUncertainty/Discrete/SquareOrder.lean) | Proposition A.1 and Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos 2023 |
 | [`SignUncertainty.Discrete.Tent`](SignUncertainty/Discrete/Tent.lean) | Negative sign: the tent witness `A₋^disc(q) ≤ ⌈√(2q+1)⌉` |
 | [`SignUncertainty.Discrete.UniformMinus.ClassLift`](SignUncertainty/Discrete/UniformMinus/ClassLift.lean) | The DFT of quotient trigonometric polynomials lifted to residue classes |
 | [`SignUncertainty.Discrete.UniformMinus.Coefficients`](SignUncertainty/Discrete/UniformMinus/Coefficients.lean) | The exponential coefficients `μ_m` of the quotient cosine polynomial |
@@ -88,7 +88,7 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`SignUncertainty.LowerBound.Staircase`](SignUncertainty/LowerBound/Staircase.lean) | The staircase interpolation and its exact identities |
 | [`SignUncertainty.LowerBound.WeakFourier`](SignUncertainty/LowerBound/WeakFourier.lean) | Fourier compatibility of the staircase in the weak sense |
 | [`SignUncertainty.LowerBound.WeakLimit`](SignUncertainty/LowerBound/WeakLimit.lean) | Weak sequential compactness in `L²(ℝ)` |
-| [`SignUncertainty.Main`](SignUncertainty/Main.lean) | The limiting assertion of Conjecture 3.4 |
+| [`SignUncertainty.Main`](SignUncertainty/Main.lean) | Theorem 1.1 of the manuscript |
 | [`SignUncertainty.NegativeSign.MinusLower`](SignUncertainty/NegativeSign/MinusLower.lean) | The smoothed Poisson argument: `r(f) r(-f̂) < 1` forces compact support |
 | [`SignUncertainty.NegativeSign.MinusPrepared`](SignUncertainty/NegativeSign/MinusPrepared.lean) | Prepared functions for the negative sign |
 | [`SignUncertainty.NegativeSign.MinusValue`](SignUncertainty/NegativeSign/MinusValue.lean) | The value `A₋(1) = 1` |
@@ -103,7 +103,7 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`SignUncertainty.PositiveSign.StepOne.Window`](SignUncertainty/PositiveSign/StepOne/Window.lean) | A numerical bound for the window integral |
 | [`SignUncertainty.PositiveSign.StrictOrigin`](SignUncertainty/PositiveSign/StrictOrigin.lean) | From negativity near the origin to Schwartz strict-origin functions |
 | [`SignUncertainty.UpperBound.Prepared`](SignUncertainty/UpperBound/Prepared.lean) | Prepared functions |
-| [`SignUncertainty.UpperBound.Upper`](SignUncertainty/UpperBound/Upper.lean) | The upper bound `limsup A_s^disc(q)/√(2q+1) ≤ A_s(1)`, for both signs |
+| [`SignUncertainty.UpperBound.Upper`](SignUncertainty/UpperBound/Upper.lean) | The discretization step of Proposition 3.1 and the case `s = +1` of Proposition 2.2 |
 
 </details>
 

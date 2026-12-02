@@ -4,15 +4,17 @@ import VersoBlueprint
 /-!
 # Sign uncertainty: continuous and discrete constants
 
-Definitions for the one-dimensional sign uncertainty principles of
-Gonçalves, Oliveira e Silva and Ramos, *New sign uncertainty principles*,
-Discrete Analysis 2023 (arXiv:2003.10771v4), equations (1.1)–(1.3) and §3.1
-(Problem 3.1, Conjecture 3.4).
+Definitions for the one-dimensional sign uncertainty principles, as in §1 of the manuscript
+*Discrete sign uncertainty constants*, (1.1)–(1.7). Numbers without a paper name refer to the
+manuscript. The constants come from Gonçalves, Oliveira e Silva and Ramos, *New sign uncertainty
+principles*, Discrete Analysis 2023 (arXiv:2003.10771v4): the continuous one from their §1, the
+discrete one from their §3.1 (their Problem 3.1 and Conjecture 3.4).
 
 * `signRadius g` is `r(g) = inf {r > 0 : g(x) ≥ 0 whenever |x| ≥ r}`.
 * `Admissible s f` is membership of `f` in the class `𝒜_s(1)`.
 * `signConst s` is `A_s(1) = inf_{f ∈ 𝒜_s(1)} √(r(f) r(s f̂))`.
-* `udft q f` is the unitary DFT (1.4) on `ℤ/(2q+1)`: `(2q+1)^{-1/2}` times Mathlib's `ZMod.dft`.
+* `udft q f` is the unitary DFT (1.4) of a real function on `ℤ/(2q+1)`: `(2q+1)^{-1/2}` times
+  Mathlib's `ZMod.dft`.
 * `DiscAdmissible s q f`, `Feasible s q k` and `discConst s q` are the class (1.5), the condition
   `k_s(f) ≤ k` of (1.6) and the constant `A_s^disc(q)` of (1.7), for functions on `ℤ/(2q+1)`.
 * `dft q v`, `DiscAdmissibleVec s q v` and `FeasibleVec s q k` are their counterparts for vectors
@@ -43,10 +45,11 @@ def EventuallyNonneg (g : ℝ → ℝ) : Prop :=
   ∃ r, ∀ x, r ≤ |x| → 0 ≤ g x
 
 /-- The real part of the Fourier transform `f̂(ξ) = ∫ f(x) e^{-2πixξ} dx` of a real function,
-where `𝓕` is Mathlib's Fourier transform, with the normalization (1.1) of the paper. For an even
-real integrable `f` it is the whole transform (`fourierC_eq_cosTransform` in `WeakFourier.lean`). -/
+where `𝓕` is Mathlib's Fourier transform, with the normalization (1.1) of the manuscript. For an
+even real integrable `f` it is the whole transform (`fourierC_eq_cosTransform` in
+`WeakFourier.lean`). -/
 noncomputable def fourierRe (f : ℝ → ℝ) (ξ : ℝ) : ℝ :=
-  (𝓕 (fun x => (f x : ℂ)) ξ).re
+  (𝓕 (fun x ↦ (f x : ℂ)) ξ).re
 
 set_option doc.verso true in
 /-- The class $`\mathscr A_s(1)` of §1, with $`d = 1`: nonzero real even functions $`f` with
@@ -64,11 +67,11 @@ structure Admissible (s : ℝ) (f : ℝ → ℝ) : Prop where
   /-- $`f \in L^1`. -/
   integrable : Integrable f
   /-- $`\hat f \in L^1`. -/
-  integrable_fourier : Integrable (𝓕 (fun x => (f x : ℂ)))
+  integrable_fourier : Integrable (fourierRe f)
   /-- $`f` is eventually nonnegative. -/
   eventuallyNonneg : EventuallyNonneg f
   /-- $`s\hat f` is eventually nonnegative. -/
-  eventuallyNonneg_fourier : EventuallyNonneg fun ξ => s * fourierRe f ξ
+  eventuallyNonneg_fourier : EventuallyNonneg (s • fourierRe f)
   /-- $`\hat f(0) \le 0`. -/
   fourier_zero_nonpos : fourierRe f 0 ≤ 0
   /-- $`s f(0) \le 0`. -/
@@ -79,19 +82,21 @@ set_option doc.verso true in
 $`\mathrm A_s(1) = \inf_{f \in \mathscr A_s(1)} \sqrt{r(f)\,r(s\hat f)}`. -/
 @[blueprint "eqn:def-Ad" (autoDeps := true)]
 noncomputable def signConst (s : ℝ) : ℝ :=
-  sInf ((fun f => √(signRadius f * signRadius fun ξ => s * fourierRe f ξ)) '' {f | Admissible s f})
+  sInf ((fun f ↦ √(signRadius f * signRadius (s • fourierRe f))) '' {f | Admissible s f})
 
 lemma signConst_nonneg (s : ℝ) : 0 ≤ signConst s := Real.sInf_nonneg <| by simp
 
 /-! ### The discrete problem -/
 
 set_option doc.verso true in
-/-- The discrete Fourier transform (1.4) on $`\mathbb Z/N\mathbb Z`, $`N = 2q + 1`,
+/-- The discrete Fourier transform (1.4) on $`\mathbb Z/N\mathbb Z`, $`N = 2q + 1`, of a real
+function $`f`,
 $$`\hat f(n) = \frac{1}{\sqrt N}\sum_{m \in \mathbb Z/N\mathbb Z} f(m)e^{-2\pi imn/N}.`
-Mathlib's {lit}`ZMod.dft` is the same sum without the factor $`N^{-1/2}`. -/
+Mathlib's {lit}`ZMod.dft` is the same sum without the factor $`N^{-1/2}`; it acts on complex
+functions, so $`f` is coerced to $`\mathbb C`. Only real functions occur here. -/
 @[blueprint "eqn:dft" (autoDeps := true)]
-noncomputable def udft (q : ℕ) (f : ZMod (2 * q + 1) → ℂ) : ZMod (2 * q + 1) → ℂ :=
-  ((√(2 * q + 1) : ℝ) : ℂ)⁻¹ • ZMod.dft f
+noncomputable def udft (q : ℕ) (f : ZMod (2 * q + 1) → ℝ) : ZMod (2 * q + 1) → ℂ :=
+  (√(2 * q + 1) : ℂ)⁻¹ • ZMod.dft fun m ↦ (f m : ℂ)
 
 set_option doc.verso true in
 /-- The class $`\mathscr A_s^{\mathrm{disc}}(q)` of (1.5): real even
@@ -106,16 +111,16 @@ structure DiscAdmissible (s : ℝ) (q : ℕ) (f : ZMod (2 * q + 1) → ℝ) : Pr
   /-- $`sf(0) \le 0`. -/
   origin : s * f 0 ≤ 0
   /-- $`\hat f(0) \le 0`. -/
-  dft_origin : (udft q (fun m => (f m : ℂ)) 0).re ≤ 0
+  dft_origin : (udft q f 0).re ≤ 0
   /-- $`f(q) \ge 1`. -/
   endpoint : 1 ≤ f q
   /-- $`s\hat f(q) \ge 1`. -/
-  dft_endpoint : 1 ≤ s * (udft q (fun m => (f m : ℂ)) q).re
+  dft_endpoint : 1 ≤ s * (udft q f q).re
 
 /-- The tail condition with cutoff `k`: `f(n) ≥ 0` and `s f̂(n) ≥ 0` for the representatives
 `n` with `k ≤ |n| ≤ q`. -/
 def TailNonneg (s : ℝ) (q k : ℕ) (f : ZMod (2 * q + 1) → ℝ) : Prop :=
-  ∀ n : ℤ, k ≤ |n| → |n| ≤ q → 0 ≤ f n ∧ 0 ≤ s * (udft q (fun m => (f m : ℂ)) n).re
+  ∀ n : ℤ, k ≤ |n| → |n| ≤ q → 0 ≤ f n ∧ 0 ≤ s * (udft q f n).re
 
 set_option doc.verso true in
 /-- The condition $`k_s(f) \le k` of (1.6): some $`f \in \mathscr A_s^{\mathrm{disc}}(q)` has
@@ -127,8 +132,8 @@ def Feasible (s : ℝ) (q k : ℕ) : Prop :=
 set_option doc.verso true in
 /-- The discrete sign uncertainty constant (1.7),
 $`\mathrm A_s^{\mathrm{disc}}(q) = \min\{k_s(f) : f \in \mathscr A_s^{\mathrm{disc}}(q)\}`. If the
-class is empty, the paper sets $`+\infty` and Lean gets $`0`. The theorems below concern $`q` for
-which the class is nonempty. -/
+class is empty, the manuscript sets $`+\infty` and Lean gets $`0`. The theorems below concern
+$`q` for which the class is nonempty. -/
 @[blueprint "eqn:def-disc-sup-const" (autoDeps := true)]
 noncomputable def discConst (s : ℝ) (q : ℕ) : ℕ :=
   sInf {k | Feasible s q k}

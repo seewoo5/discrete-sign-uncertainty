@@ -1,18 +1,25 @@
 import SignUncertainty.Discrete.Certificate
 import SignUncertainty.Discrete.Tent
 /-!
-# Conjecture 3.7: `A₋^disc((ℓ² - 1)/2) = ℓ` for odd `ℓ ≥ 3`
+# Proposition A.1 and Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos 2023
 
-Proposition A.1 of the manuscript. Let `ℓ = 2r + 1 ≥ 3` and `2q + 1 = N = ℓ²`. The explicit even
-vector `W` (`sqWeight`, the function `a` of Proposition A.1) satisfies `D_N W = W`, `W ≥ 0`,
+This file proves Proposition A.1 of the manuscript and deduces from it Conjecture 3.7 of
+Gonçalves–Oliveira e Silva–Ramos 2023, `A₋^disc((ℓ² - 1)/2) = ℓ` for odd `ℓ ≥ 3`, which is also
+the case `N = ℓ²` of Theorem 1.2. Let `ℓ = 2r + 1 ≥ 3` and `2q + 1 = N = ℓ²`. The explicit even
+vector `W` (`sqWeight`, the function `a` of Proposition A.1) satisfies `Ŵ = W`, `W ≥ 0`,
 `W(n) = 0` for `1 ≤ |n| ≤ ℓ - 2` and `W(q) > 0`. For a `-1`-eigenvector `f` that is nonnegative
 on `ℓ - 1 ≤ |n| ≤ q`, symmetry of the DFT gives `∑ W f = -∑ W f`, while the signs give
-`∑ W f ≥ W(q) f(q) > 0`. So `(ℓ - 1, q)` is not `-1`-feasible, and the tent bound gives equality.
+`∑ W f ≥ W(q) f(q) > 0`. So no vector is `-1`-feasible with cutoff `ℓ - 1`, and the upper bound
+of Proposition 4.1 gives equality.
 
 * `comb ℓ a n = 1_{n ≡ a (mod ℓ)}` is the indicator `v_a` of a coset of `ℓℤ/ℓ²ℤ`.
 * `dft_comb_cos`: the DFT of a modulated comb.
-* `sqWeight`: the function `a` of Proposition A.1. It equals `X + D_N X` for the explicit even
-  vector `X = sqX` (`sqWeight_eq`), so `D_N W = W` follows from `D_N² X = X`.
+* `sqWeight`: the function `a` of Proposition A.1. It equals `X + X̂` for the explicit even
+  vector `X = sqX` (`sqWeight_eq`), so `Ŵ = W` follows since the DFT is an involution on even
+  vectors.
+
+Gonçalves–Oliveira e Silva–Ramos 2023: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos,
+*New sign uncertainty principles*, Discrete Analysis 2023, arXiv:2003.10771v4.
 -/
 
 open Real Finset
@@ -45,8 +52,8 @@ lemma sum_residues_eq_sum_digits {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 
     (F : ℤ → ℝ) : ∑ n ∈ residues q, F n = ∑ i ∈ residues r, ∑ j ∈ residues r, F (i + ℓ * j) := by
   rw [← Finset.sum_product', eq_comm]
   have hℓ0 : (0 : ℤ) < ℓ := by lia
-  refine Finset.sum_nbij' (fun p => p.1 + ℓ * p.2) (fun n => ((n + r) % ℓ - r, (n + r) / ℓ))
-    ?_ ?_ ?_ (fun n _ => by linarith [Int.emod_add_mul_ediv (n + r) ℓ]) fun _ _ => rfl
+  refine Finset.sum_nbij' (fun p ↦ p.1 + ℓ * p.2) (fun n ↦ ((n + r) % ℓ - r, (n + r) / ℓ))
+    ?_ ?_ ?_ (fun n _ ↦ by linarith [Int.emod_add_mul_ediv (n + r) ℓ]) fun _ _ ↦ rfl
   · rintro ⟨i, j⟩ h
     simp only [Finset.mem_product, mem_residues, abs_le] at h ⊢
     obtain ⟨⟨hi1, hi2⟩, hj1, hj2⟩ := h
@@ -63,25 +70,19 @@ lemma sum_residues_eq_sum_digits {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 
       ⟨by ring, by lia, by lia⟩
     simp [h1, h2]
 
-/-- At balanced digits, the comb of a digit `a` detects the low digit: `c_a(i + ℓ j) = [i = a]`. -/
-lemma comb_digits {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) {a i : ℤ} (ha : a ∈ residues r)
-    (hi : i ∈ residues r) (j : ℤ) : comb ℓ a (i + ℓ * j) = if i = a then 1 else 0 := by
-  rw [mem_residues, abs_le] at ha hi
-  simp only [comb, add_sub_right_comm, dvd_add_left (dvd_mul_right _ _)]
-  refine if_congr ⟨fun hd => ?_, by rintro rfl; simp⟩ rfl rfl
-  exact sub_eq_zero.1 (Int.eq_zero_of_abs_lt_dvd hd (abs_lt.2 ⟨by lia, by lia⟩))
-
-/-- Summing against a comb of a digit `a` restricts the sum to the coset `a + ℓℤ`. -/
-lemma sum_comb_mul {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : q = r + ℓ * r) {a : ℤ}
-    (ha : a ∈ residues r) (G : ℤ → ℝ) :
-    ∑ n ∈ residues q, comb ℓ a n * G n = ∑ j ∈ residues r, G (a + ℓ * j) := by
-  simp +contextual [sum_residues_eq_sum_digits hℓ hq, comb_digits hℓ ha, Finset.sum_ite_irrel, ha]
-
+/-- Summing against a comb of a digit `a` restricts the sum to the coset `a + ℓℤ`: at balanced
+digits the comb detects the low digit, `c_a(i + ℓ j) = [i = a]`. -/
 lemma sum_comb_mul_mul {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : q = r + ℓ * r) {a : ℤ}
     (ha : a ∈ residues r) (G H : ℤ → ℝ) :
     ∑ n ∈ residues q, comb ℓ a n * G n * H n =
       ∑ j ∈ residues r, G (a + ℓ * j) * H (a + ℓ * j) := by
-  simpa only [mul_assoc] using sum_comb_mul hℓ hq ha fun n => G n * H n
+  have hc {i : ℤ} (hi : i ∈ residues r) (j : ℤ) :
+      comb ℓ a (i + ℓ * j) = if i = a then 1 else 0 := by
+    rw [mem_residues, abs_le] at ha hi
+    simp only [comb, add_sub_right_comm, dvd_add_left (dvd_mul_right _ _)]
+    refine if_congr ⟨fun hd ↦ ?_, by rintro rfl; simp⟩ rfl rfl
+    exact sub_eq_zero.1 (Int.eq_zero_of_abs_lt_dvd hd (abs_lt.2 ⟨by lia, by lia⟩))
+  simp +contextual [sum_residues_eq_sum_digits hℓ hq, hc, mul_assoc, Finset.sum_ite_irrel, ha]
 
 /-- Orthogonality with a phase on `ℤ/(2r+1)`: `∑_{j=-r}^{r} cos(2πcj/(2r+1) + γ)` is
 `(2r+1) cos γ` if `2r+1 ∣ c` and `0` otherwise. -/
@@ -90,7 +91,7 @@ lemma sum_residues_cos_add (r : ℕ) (c : ℤ) (γ : ℝ) :
       if (2 * r + 1 : ℤ) ∣ c then (2 * r + 1) * Real.cos γ else 0 := by
   have hsin : ∑ j ∈ residues r, Real.sin (2 * π * c * j / (2 * r + 1)) = 0 := by
     simpa [neg_div, neg_eq_self] using
-      sum_residues_neg (q := r) fun j => Real.sin (2 * π * c * j / (2 * r + 1))
+      sum_residues_neg (q := r) fun j ↦ Real.sin (2 * π * c * j / (2 * r + 1))
   simp_rw [Real.cos_add, Finset.sum_sub_distrib, ← Finset.sum_mul, hsin, zero_mul, sub_zero]
   split_ifs with hc
   · obtain ⟨t, rfl⟩ := hc
@@ -101,10 +102,6 @@ lemma sum_residues_cos_add (r : ℕ) (c : ℤ) (γ : ℝ) :
 
 /-! ### The DFT of modulated combs -/
 
-lemma dft_sub {q : ℕ} (v w : ℤ → ℝ) (k : ℤ) :
-    dft q (fun n => v n - w n) k = dft q v k - dft q w k := by
-  simp [dft, sub_mul, sum_sub_distrib, mul_sub]
-
 set_option doc.verso true in
 /-- The Fourier transform of a modulated coset indicator. For $`2q + 1 = \ell^2`, $`\ell = 2r + 1`,
 and a digit $`a`, the transform of $`v_a(n)\cos(2\pi bn/\ell^2 + \varphi)` is
@@ -113,11 +110,11 @@ v_b(m)\cos(2\pi am/\ell^2 - 2\pi ab/\ell^2 - \varphi)\bigr).` -/
 @[blueprint "prop:square-certificate.comb-fourier" (autoDeps := true)]
 lemma dft_comb_cos {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {a : ℤ}
     (ha : a ∈ residues r) (b : ℤ) (φ : ℝ) (m : ℤ) :
-    dft q (fun n => comb ℓ a n * Real.cos (2 * π * b * n / ℓ ^ 2 + φ)) m =
+    dft q (fun n ↦ comb ℓ a n * Real.cos (2 * π * b * n / ℓ ^ 2 + φ)) m =
       (comb ℓ (-b) m * Real.cos (2 * π * a * m / ℓ ^ 2 + 2 * π * a * b / ℓ ^ 2 + φ) +
         comb ℓ b m * Real.cos (2 * π * a * m / ℓ ^ 2 - 2 * π * a * b / ℓ ^ 2 - φ)) / 2 := by
   have hq' : q = r + ℓ * r := by subst hℓ; lia
-  have hN : (2 * (q : ℝ) + 1) = (ℓ : ℝ) ^ 2 := by exact_mod_cast hq
+  have hN : 2 * (q : ℝ) + 1 = ℓ ^ 2 := by exact_mod_cast hq
   have hℓ' : (ℓ : ℝ) = 2 * r + 1 := by exact_mod_cast hℓ
   have hℓ0 : (0 : ℝ) < ℓ := by rw [hℓ']; positivity
   have key (j : ℤ) : Real.cos (2 * π * b * ((a + ℓ * j : ℤ) : ℝ) / ℓ ^ 2 + φ) *
@@ -141,7 +138,7 @@ lemma dft_comb {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 
 
 lemma dft_comb_add_comb_neg {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {a : ℤ}
     (ha : a ∈ residues r) (m : ℤ) :
-    dft q (fun n => comb ℓ a n + comb ℓ (-a) n) m =
+    dft q (fun n ↦ comb ℓ a n + comb ℓ (-a) n) m =
       2 * comb ℓ 0 m * Real.cos (2 * π * a * m / ℓ ^ 2) := by
   simp [dft_add, dft_comb hℓ hq ha, dft_comb hℓ hq (neg_mem_residues ha), neg_div, ← two_mul,
     mul_assoc]
@@ -149,7 +146,7 @@ lemma dft_comb_add_comb_neg {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q
 /-- The DFT of the modulated `±r` combs in the function `u` of Proposition A.1: the two `r`-cosets
 go to the two `±1`-cosets. -/
 lemma dft_sqU {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) (m : ℤ) :
-    dft q (fun n => comb ℓ r n * Real.cos (2 * π * n / ℓ ^ 2 + π / ℓ ^ 2) +
+    dft q (fun n ↦ comb ℓ r n * Real.cos (2 * π * n / ℓ ^ 2 + π / ℓ ^ 2) +
         comb ℓ (-r) n * Real.cos (2 * π * n / ℓ ^ 2 - π / ℓ ^ 2)) m =
       comb ℓ 1 m * Real.cos (2 * π * r * m / ℓ ^ 2 - π / ℓ) +
         comb ℓ (-1) m * Real.cos (2 * π * r * m / ℓ ^ 2 + π / ℓ) := by
@@ -167,8 +164,8 @@ lemma dft_sqU {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2
 
 /-- The even vector `X = (A + B) v₀ + B (v₁ + v₋₁) + u`, where `A = cos(π/ℓ)`, `B = cos(π/ℓ²)`
 and `u(n) = v_r(n)(A - cos(π(2n+1)/ℓ²)) + v_{-r}(n)(A - cos(π(2n-1)/ℓ²))` is the function `u` of
-Proposition A.1. Since `D_N v₀ = v₀` and `D_N (v₁ + v₋₁) = 2 cos(2πn/ℓ²) v₀`, the function `a`
-of Proposition A.1 is `X + D_N X`. -/
+Proposition A.1. Since `v̂₀ = v₀` and `(v₁ + v₋₁)^ = 2 cos(2πn/ℓ²) v₀`, the function `a` of
+Proposition A.1 is `X + X̂`. -/
 noncomputable def sqX (ℓ r : ℕ) (n : ℤ) : ℝ :=
   (Real.cos (π / ℓ) + Real.cos (π / ℓ ^ 2)) * comb ℓ 0 n +
       Real.cos (π / ℓ ^ 2) * (comb ℓ 1 n + comb ℓ (-1) n) +
@@ -194,17 +191,20 @@ noncomputable def sqWeight (ℓ r : ℕ) (n : ℤ) : ℝ :=
     comb ℓ (-1) n * (Real.cos (π / ℓ ^ 2) - Real.cos (2 * π * r * n / ℓ ^ 2 + π / ℓ))
 
 set_option doc.verso true in
-/-- The form in which Proposition A.1 defines $`a`: $`a = X + \hat X` with
-$`X = (A + B)v_0 + B(v_1 + v_{-1}) + u`, where $`\hat v_0 = v_0` and
-$`\widehat{v_1 + v_{-1}}(n) = 2\cos(2\pi n/\ell^2)v_0(n)`. -/
+/-- The form in which Proposition A.1 defines $`a`,
+$`a = 2(A + B)v_0 + B(v_1 + v_{-1} + 2\cos(2\pi n/\ell^2)v_0) + u + \hat u`. Since
+$`\hat v_0 = v_0` and $`\widehat{v_1 + v_{-1}}(n) = 2\cos(2\pi n/\ell^2)v_0(n)`, this is
+$`a = X + \hat X` with $`X = (A + B)v_0 + B(v_1 + v_{-1}) + u`. -/
 @[blueprint "prop:square-certificate.decomposition" (autoDeps := true)]
 lemma sqWeight_eq {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hr : 1 ≤ r) (hq : 2 * q + 1 = ℓ ^ 2)
     (m : ℤ) : sqWeight ℓ r m = sqX ℓ r m + dft q (sqX ℓ r) m := by
-  have h0 : (0 : ℤ) ∈ residues r := by simp [mem_residues]
-  have h1 : (1 : ℤ) ∈ residues r := by simp [mem_residues, hr]
+  have h0 : 0 ∈ residues r := by simp [mem_residues]
+  have h1 : 1 ∈ residues r := by simp [mem_residues, hr]
   have hr' : (r : ℤ) ∈ residues r := by simp [mem_residues]
+  have hsub (v w : ℤ → ℝ) : dft q (fun n ↦ v n - w n) m = dft q v m - dft q w m := by
+    simp [dft, sub_mul, sum_sub_distrib, mul_sub]
   unfold sqX
-  rw [dft_add, dft_add, dft_smul, dft_smul, dft_sub, dft_smul, dft_comb hℓ hq h0,
+  rw [dft_add, dft_add, dft_smul, dft_smul, hsub, dft_smul, dft_comb hℓ hq h0,
     dft_comb_add_comb_neg hℓ hq h1, dft_comb_add_comb_neg hℓ hq hr', dft_sqU hℓ hq]
   simp [sqWeight]
   ring
@@ -275,25 +275,25 @@ lemma sqWeight_lines_nonneg {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) (hr : 1 ≤ r
   have hℓ2 : (2 : ℝ) ≤ ℓ := by exact_mod_cast (show 2 ≤ ℓ by lia)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · have := cos_pi_div_nonneg hℓ2
-    have := cos_pi_div_nonneg (show (2 : ℝ) ≤ (ℓ : ℝ) ^ 2 by nlinarith)
+    have := cos_pi_div_nonneg (show (2 : ℝ) ≤ ℓ ^ 2 by nlinarith)
     have := neg_le_iff_add_nonneg'.1 (Real.neg_one_le_cos (2 * π * r * n / ℓ ^ 2))
     have := neg_le_iff_add_nonneg'.1 (Real.neg_one_le_cos (2 * π * n / ℓ ^ 2))
     have := comb_nonneg ℓ 0 n
     positivity
-  · refine comb_mul_sub_cos_nonneg (by lia) fun ⟨j, hj⟩ => ⟨2 * j + 1, odd_two_mul_add_one j, ?_⟩
+  · refine comb_mul_sub_cos_nonneg (by lia) fun ⟨j, hj⟩ ↦ ⟨2 * j + 1, odd_two_mul_add_one j, ?_⟩
     obtain rfl := eq_add_of_sub_eq' hj
     push_cast; field_simp; rw [hℓ']; ring
-  · refine comb_mul_sub_cos_nonneg (by lia) fun ⟨j, hj⟩ =>
+  · refine comb_mul_sub_cos_nonneg (by lia) fun ⟨j, hj⟩ ↦
       ⟨2 * (j - 1) + 1, odd_two_mul_add_one _, ?_⟩
     obtain rfl := eq_add_of_sub_eq' hj
     push_cast; field_simp; rw [hℓ']; ring
   · rw [← Nat.cast_pow]
-    refine comb_mul_sub_cos_nonneg (pow_pos (by lia) 2) fun ⟨j, hj⟩ =>
+    refine comb_mul_sub_cos_nonneg (pow_pos (by lia) 2) fun ⟨j, hj⟩ ↦
       ⟨2 * (r * ℓ * j - 1) + 1, odd_two_mul_add_one _, ?_⟩
     obtain rfl := eq_add_of_sub_eq' hj
     push_cast; field_simp; rw [hℓ']; ring
   · rw [← Nat.cast_pow]
-    refine comb_mul_sub_cos_nonneg (pow_pos (by lia) 2) fun ⟨j, hj⟩ =>
+    refine comb_mul_sub_cos_nonneg (pow_pos (by lia) 2) fun ⟨j, hj⟩ ↦
       ⟨2 * (r * ℓ * j) + 1, odd_two_mul_add_one _, ?_⟩
     obtain rfl := eq_add_of_sub_eq' hj
     push_cast; field_simp; rw [hℓ']; ring
@@ -301,10 +301,6 @@ lemma sqWeight_lines_nonneg {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) (hr : 1 ≤ r
 lemma sqWeight_nonneg {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) (hr : 1 ≤ r) (n : ℤ) : 0 ≤ sqWeight ℓ r n := by
   obtain ⟨t1, t2, t3, t4, t5⟩ := sqWeight_lines_nonneg hℓ hr n
   exact add_nonneg (add_nonneg (add_nonneg (add_nonneg t1 t2) t3) t4) t5
-
-lemma sqWeight_neg (ℓ r : ℕ) (n : ℤ) : sqWeight ℓ r (-n) = sqWeight ℓ r n := by
-  simp [sqWeight, comb_neg, neg_div, Real.cos_add, Real.cos_sub]
-  ring
 
 set_option doc.verso true in
 /-- $`a(n) = 0` for $`1 \le n \le \ell - 2`. Only $`n = r`, $`n = \ell - r` and $`n = 1` lie in a
@@ -318,7 +314,7 @@ lemma sqWeight_eq_zero {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) {n : ℤ} (h1 : 1 
   rw [sqWeight, comb_of_not_dvd (a := -1) ?_, comb_mul_eq_zero (a := 1) ?_,
     comb_mul_eq_zero (a := -r) ?_, comb_mul_eq_zero (a := r) ?_, comb_of_not_dvd (a := 0) ?_]
   · ring
-  · exact fun hd => by linarith [small _ hd (by lia) (by lia)]
+  · exact fun hd ↦ by linarith [small _ hd (by lia) (by lia)]
   · intro hd
     obtain rfl : n = r := by linarith [small _ hd (by lia) (by lia)]
     rw [sub_eq_zero]; congr 1; push_cast; field_simp; exact hℓ'
@@ -328,7 +324,7 @@ lemma sqWeight_eq_zero {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) {n : ℤ} (h1 : 1 
   · intro hd
     obtain rfl : n = 1 := by linarith [small _ hd (by lia) (by lia)]
     rw [sub_eq_zero, ← Real.cos_neg]; congr 1; push_cast; field_simp; rw [hℓ']; ring
-  · exact fun hd => by linarith [small _ hd (by lia) (by lia)]
+  · exact fun hd ↦ by linarith [small _ hd (by lia) (by lia)]
 
 set_option doc.verso true in
 /-- At $`q = r + \ell r` the $`v_r` term contributes $`A - \cos\pi = 1 + A`, so
@@ -338,45 +334,50 @@ lemma sqWeight_endpoint_pos {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hr : 1 ≤
   obtain ⟨t1, -, t3, t4, t5⟩ := sqWeight_lines_nonneg hℓ hr q
   have hC := cos_pi_div_nonneg (show (2 : ℝ) ≤ ℓ by exact_mod_cast (show 2 ≤ ℓ by lia))
   have hqz : (q : ℤ) - r = ℓ * r := by subst hℓ; push_cast; lia
-  have hN : (2 * (q : ℝ) + 1) = (ℓ : ℝ) ^ 2 := by exact_mod_cast hq
+  have hN : 2 * (q : ℝ) + 1 = ℓ ^ 2 := by exact_mod_cast hq
   have hℓ0 : (ℓ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by lia)
   rw [sqWeight, comb_of_dvd ⟨r, hqz⟩, show 2 * π * ((q : ℤ) : ℝ) / ℓ ^ 2 + π / ℓ ^ 2 = π by
     push_cast; field_simp; linear_combination hN, Real.cos_pi]
   linarith
 
-/-! ### The pairing argument and Conjecture 3.7 -/
+/-! ### The pairing argument and Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos 2023 -/
 
 set_option doc.verso true in
 /-- For $`2q + 1 = \ell^2` with $`\ell \ge 3`, no $`f \in \mathscr A_-^{\mathrm{disc}}(q)` has
-$`k_-(f) \le \ell - 1`, by the pairing argument
-({bpref "prop:square-certificate.criterion"}[the pairing argument]) applied to $`a`. -/
+$`k_-(f) \le \ell - 1`, by the {bpref "prop:square-certificate.criterion"}[pairing argument]
+applied to $`a`. -/
 @[blueprint "prop:square-certificate.lower-bound" (autoDeps := true)]
 theorem not_feasible_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = ℓ ^ 2) :
     ¬ FeasibleVec (-1) q (ℓ - 1) := by
   obtain ⟨r, hr⟩ : Odd ℓ := (Nat.odd_pow_iff two_ne_zero).1 ⟨q, by lia⟩
   have hr1 : 1 ≤ r := by lia
-  refine not_feasible_of_certificate (sqWeight ℓ r) (fun _ => dft_sqWeight hr hr1 hq)
-    (fun n _ => sqWeight_nonneg hr hr1 n) (fun n h1 h2 => ?_) (sqWeight_endpoint_pos hr hr1 hq)
+  have hneg (n : ℤ) : sqWeight ℓ r (-n) = sqWeight ℓ r n := by
+    simp [sqWeight, comb_neg, neg_div, Real.cos_add, Real.cos_sub]
+    ring
+  refine not_feasible_of_certificate (sqWeight ℓ r) (fun _ ↦ dft_sqWeight hr hr1 hq)
+    (fun n _ ↦ sqWeight_nonneg hr hr1 n) (fun n h1 h2 ↦ ?_) (sqWeight_endpoint_pos hr hr1 hq)
   rcases abs_choice n with h | h
   · exact sqWeight_eq_zero hr (by lia) (by lia)
-  · exact (sqWeight_neg ℓ r n).symm.trans <| sqWeight_eq_zero hr (by lia) (by lia)
+  · exact (hneg n).symm.trans <| sqWeight_eq_zero hr (by lia) (by lia)
 
 set_option doc.verso true in
-/-- $`\mathrm A_-^{\mathrm{disc}}(q) = \ell` when $`2q + 1 = \ell^2` with $`\ell \ge 3`: the
-function $`a` gives the lower bound and Proposition 4.1 the upper bound. -/
+/-- $`\mathrm A_-^{\mathrm{disc}}(q) = \ell` when $`2q + 1 = \ell^2` with $`\ell \ge 3`, the case
+$`N = \ell^2` of Theorem 1.2: the function $`a` gives the lower bound and Proposition 4.1 the upper
+bound. -/
 @[blueprint "prop:square-certificate.value" (autoDeps := true)]
 theorem discConst_neg_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = ℓ ^ 2) :
     discConst (-1) q = ℓ := by
   have hfeas : FeasibleVec (-1) q ℓ := by
-    simpa [show 2 * (q : ℝ) + 1 = (ℓ : ℝ) ^ 2 by exact_mod_cast hq] using
+    simpa [show 2 * (q : ℝ) + 1 = ℓ ^ 2 by exact_mod_cast hq] using
       feasible_tent (show 3 ≤ q by nlinarith)
-  exact le_antisymm (discConst_le hfeas) (le_discConst hfeas fun k hk =>
-    not_lt.1 fun hlt => not_feasible_square hℓ hq (hk.mono (by lia)))
+  exact le_antisymm (discConst_le hfeas) (le_discConst hfeas fun k hk ↦
+    not_lt.1 fun hlt ↦ not_feasible_square hℓ hq (hk.mono (by lia)))
 
 set_option doc.verso true in
-/-- Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos:
-$`\mathrm A_-^{\mathrm{disc}}((\ell^2 - 1)/2) = \ell` for every odd $`\ell \ge 3`. The conjecture is
-stated for integers $`\ell \ge 3`; $`(\ell^2 - 1)/2` is an integer exactly when $`\ell` is odd. -/
+/-- Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos 2023, proved here from Proposition A.1 of
+the manuscript: $`\mathrm A_-^{\mathrm{disc}}((\ell^2 - 1)/2) = \ell` for every odd $`\ell \ge 3`.
+The conjecture is stated for integers $`\ell \ge 3`; $`(\ell^2 - 1)/2` is an integer exactly when
+$`\ell` is odd. -/
 @[blueprint "prop:square-certificate.conjecture-3-7" (autoDeps := true)]
 theorem discConst_neg_sq_sub_one_div_two {ℓ : ℕ} (hℓ : 3 ≤ ℓ) (hodd : Odd ℓ) :
     discConst (-1) ((ℓ ^ 2 - 1) / 2) = ℓ :=

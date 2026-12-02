@@ -43,7 +43,7 @@ structure Params (q g N₀ κ₀ : ℕ) (t : ℤ) : Prop where
   card_eq : 2 * q + 1 = g * N₀
   /-- $`t` is the negative inverse of $`\kappa_0` modulo $`N_0`. -/
   inv : (N₀ : ℤ) ∣ t * κ₀ + 1
-  /-- $`\kappa^2 < N` ("Why the square root appears"). -/
+  /-- $`\kappa^2 < N`; $`\lceil\sqrt N\rceil - 1` is the largest $`\kappa` with this property. -/
   sq_lt : (g * κ₀) ^ 2 < 2 * q + 1
   /-- $`\kappa \ge 2`. -/
   two_le : 2 ≤ g * κ₀
@@ -55,13 +55,10 @@ namespace QuotParams
 
 variable {N₀ κ₀ : ℕ} {t : ℤ}
 
-lemma isCoprime (hp : QuotParams N₀ κ₀ t) : IsCoprime t N₀ :=
-  hp.inv.elim fun c hc => ⟨-κ₀, c, by linear_combination -hc⟩
-
-/-- `t` is a unit modulo `N₀`. -/
+/-- `t` is a unit modulo `N₀`: `t κ₀ ≡ -1` makes `N₀` and `t` coprime. -/
 lemma dvd_of_dvd_mul (hp : QuotParams N₀ κ₀ t) {k : ℤ} (h : (N₀ : ℤ) ∣ t * k) :
     (N₀ : ℤ) ∣ k :=
-  hp.isCoprime.symm.dvd_of_dvd_mul_left h
+  hp.inv.elim fun c hc ↦ IsCoprime.dvd_of_dvd_mul_left ⟨c, -κ₀, by linear_combination -hc⟩ h
 
 /-- `m t + n ≡ 0 ⟺ m ≡ κ₀ n (mod N₀)`: the mode `e^{imθ}` lands at the frequencies `n` with
 `κ₀ n ≡ m`, as in the proof of Proposition 4.5 of the manuscript. -/
@@ -97,7 +94,7 @@ lemma quot (hp : Params q g N₀ κ₀ t) : QuotParams N₀ κ₀ t :=
     (Nat.mul_le_mul_right κ₀ hp.two_le).trans_lt hp.mul_lt⟩
 
 /-- The endpoint lies on the translated class: `q = r + g (N₀ - 1)/2` with `r = (g - 1)/2`
-(§4 of the manuscript). -/
+(§4 of the manuscript, after (4.4)). -/
 lemma q_eq (hp : Params q g N₀ κ₀ t) : q = offset g + g * ((N₀ - 1) / 2) := by
   obtain ⟨a, rfl⟩ := hp.odd_g
   obtain ⟨b, rfl⟩ := hp.odd_N₀
@@ -120,27 +117,23 @@ lemma not_dvd_sub (hp : Params q g N₀ κ₀ t) {n m : ℤ} (hn : 2 ≤ |n|) (h
 
 end Params
 
-/-- `(⌈√N⌉ - 1)² < N`: the excluded cutoff satisfies `κ² < N`. -/
-lemma sq_ceil_sqrt_sub_one_lt {N : ℕ} (hN : 0 < N) : (⌈√(N : ℝ)⌉₊ - 1) ^ 2 < N := by
-  have h : ((⌈√(N : ℝ)⌉₊ - 1 : ℕ) : ℝ) < √N := Nat.lt_ceil.1 (Nat.sub_one_lt (by positivity))
-  exact_mod_cast (Real.lt_sqrt (Nat.cast_nonneg _)).1 h
-
-/-- For `q ≥ 3`, `⌈√(2q+1)⌉ - 1 ≥ 2`. -/
-lemma two_le_ceil_sqrt_sub_one {q : ℕ} (hq : 3 ≤ q) : 2 ≤ ⌈√(2 * q + 1 : ℝ)⌉₊ - 1 := by
-  have hq' : (3 : ℝ) ≤ q := mod_cast hq
-  exact Nat.le_sub_one_of_lt <| Nat.lt_ceil.2 <| Real.lt_sqrt_of_sq_lt <| by norm_num; linarith
-
 set_option doc.verso true in
 /-- For $`q \ge 3` the data exist with $`g\kappa_0 = \lceil\sqrt{2q+1}\rceil - 1`: take
 $`g = \gcd(N, \kappa)` and $`t` from Bézout on the coprime quotient pair. -/
 @[blueprint "eqn:t-mod-inv.exists" (autoDeps := true)]
 theorem exists_params {q : ℕ} (hq : 3 ≤ q) :
-    ∃ g N₀ κ₀ t, Params q g N₀ κ₀ t ∧ g * κ₀ = ⌈√(2 * q + 1 : ℝ)⌉₊ - 1 := by
-  obtain ⟨N₀, κ₀, hcop, hN, hκ⟩ := Nat.exists_coprime (2 * q + 1) (⌈√(2 * q + 1 : ℝ)⌉₊ - 1)
+    ∃ g N₀ κ₀ t, Params q g N₀ κ₀ t ∧ g * κ₀ = ⌈√(2 * q + 1)⌉₊ - 1 := by
+  obtain ⟨N₀, κ₀, hcop, hN, hκ⟩ := Nat.exists_coprime (2 * q + 1) (⌈√(2 * q + 1)⌉₊ - 1)
   obtain ⟨u, v, huv⟩ := hcop.isCoprime
   have hgκ := (mul_comm _ _).trans hκ.symm
   refine ⟨_, N₀, κ₀, -v, ⟨hN.trans (mul_comm _ _), ⟨u, by linear_combination -huv⟩, ?_, ?_⟩, hgκ⟩
-  · rw [hgκ]; simpa using sq_ceil_sqrt_sub_one_lt (N := 2 * q + 1) (by lia)
-  · rw [hgκ]; exact two_le_ceil_sqrt_sub_one hq
+    <;> rw [hgκ]
+  · -- `κ² < N`, since `κ = ⌈√N⌉ - 1 < √N`.
+    have h : ((⌈√(2 * q + 1)⌉₊ - 1 : ℕ) : ℝ) < √(2 * q + 1) :=
+      Nat.lt_ceil.1 (Nat.sub_one_lt (by positivity))
+    exact_mod_cast (lt_sqrt (by positivity)).1 h
+  · -- `κ ≥ 2`, since `√N > 2` for `q ≥ 3`.
+    have hq' : (3 : ℝ) ≤ q := mod_cast hq
+    exact Nat.le_sub_one_of_lt <| Nat.lt_ceil.2 <| lt_sqrt_of_sq_lt <| by norm_num; linarith
 
 end SignUncertainty.UniformMinus

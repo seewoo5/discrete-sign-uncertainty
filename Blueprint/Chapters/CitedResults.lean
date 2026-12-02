@@ -15,10 +15,12 @@ The manuscript cites two results about the continuous problem, both in the proof
 # The strict-origin approximation
 
 For $`s = +1` the manuscript cites §2.2 (Lemma 4 and (2.14)) of Gonçalves, Oliveira e Silva and
-Ramos, _On regularity and mass concentration phenomena for the sign uncertainty principle_
-(arXiv:2003.10765v2). The formalization follows §2.1 (Step 1) and §2.2 (Proposition 3 and
-Lemma 4) of that paper, together with the existence of minimizers and an upper bound for
-$`\mathrm A_+(1)` that the paper cites from Gonçalves, Oliveira e Silva and Steinerberger.
+Ramos, _On regularity and mass concentration phenomena for the sign uncertainty principle_,
+J. Geom. Anal. 31 (2021) (arXiv:2003.10765v2), called Gonçalves–Oliveira e Silva–Ramos 2021
+below. The formalization follows its §2.1 (Step 1) and §2.2 (Proposition 3 and Lemma 4),
+together with the existence of minimizers and an upper bound for $`\mathrm A_+(1)` that it cites
+from Gonçalves, Oliveira e Silva and Steinerberger (2017). In this section, section, statement
+and equation numbers are those of Gonçalves–Oliveira e Silva–Ramos 2021, not of the manuscript.
 
 {blueprint_node "cite:GoncalvesOliveiraRamos2021.minimizer"}
 
@@ -83,8 +85,9 @@ negative part lies in $`[-r, r]`, so $`r \ge 1/4`. With $`\sigma = \int_0^r f_+`
 inequalities ({uses "cite:GoncalvesOliveiraRamos2021.bathtub-upper"}[],
 {uses "cite:GoncalvesOliveiraRamos2021.bathtub-lower"}[],
 {uses "cite:GoncalvesOliveiraRamos2021.bathtub-lower-ioi"}[]) give
-$`(r + \tfrac14)\,\sigma\,(r + \tfrac14 - \sigma) \ge r/8`. Lemma 2 of the source,
-$`f_+(x) \le 2\int_{r-1/4}^{r}(1 - \cos 2\pi xy)\,dy` on $`[0, r]`, and the superlevel estimate
+$`(r + \tfrac14)\,\sigma\,(r + \tfrac14 - \sigma) \ge r/8`. Lemma 2 of
+Gonçalves–Oliveira e Silva–Ramos 2021, $`f_+(x) \le 2\int_{r-1/4}^{r}(1 - \cos 2\pi xy)\,dy` on
+$`[0, r]`, and the superlevel estimate
 $`|\{f \ge 0\} \cap [0, r]| \le r - \tfrac14` give $`\sigma \le 0.121` by
 {uses "cite:GoncalvesOliveiraRamos2021.window"}[], which contradicts the previous inequality when
 $`\tfrac14 \le r \le 0.595`.
@@ -95,10 +98,11 @@ $`\tfrac14 \le r \le 0.595`.
 :::proof "cite:GoncalvesOliveiraRamos2021.strict-origin-schwartz"
 Take $`x_0 > 0` small with $`F(x_0) < 0`. The function
 $`H = F(\cdot - x_0) + F(\cdot + x_0) + 2F + (2 + 2\cos(2\pi x_0\,\cdot))F` is self-dual, with
-$`H(0) < 0` and $`H \ge 0` on $`|x| \ge r + x_0` (Proposition 3 of the source). For a smooth bump
-$`\psi \ge 0` supported in $`[-\delta, \delta]`, put $`\varphi = \psi * \psi`, $`g = H * \varphi`
-and $`u = g\hat\varphi`. Then $`h = u + \hat u` is a Schwartz self-dual function with
-$`h(0) < 0` and $`h \ge 0` on $`|x| \ge r + x_0 + 2\delta` (Lemma 4 of the source).
+$`H(0) < 0` and $`H \ge 0` on $`|x| \ge r + x_0` (Proposition 3 of
+Gonçalves–Oliveira e Silva–Ramos 2021). For a smooth bump $`\psi \ge 0` supported in
+$`[-\delta, \delta]`, put $`\varphi = \psi * \psi`, $`g = H * \varphi` and $`u = g\hat\varphi`.
+Then $`h = u + \hat u` is a Schwartz self-dual function with $`h(0) < 0` and $`h \ge 0` on
+$`|x| \ge r + x_0 + 2\delta` (Lemma 4 of Gonçalves–Oliveira e Silva–Ramos 2021).
 :::
 
 {blueprint_node "cite:GoncalvesOliveiraRamos2021.strict-origin"}

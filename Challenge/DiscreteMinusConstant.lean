@@ -8,10 +8,10 @@ The theorem below records the statement that `SignUncertainty.discConst_neg_eq_c
 
 `A₋^disc(q) = ⌈√(2q+1)⌉` for every `q ≥ 3`.
 
-This is Theorem `thm:negdiscexact` of the paper
-*Discrete sign uncertainty constants*. For `2q + 1 = ℓ²` it is Conjecture 3.7 of
+This is Theorem 1.2 (label `thm:negdiscexact`) of the paper
+*Discrete sign uncertainty constants*. For `2q + 1 = ℓ²` it was conjectured by
 Gonçalves, Oliveira e Silva and Ramos, *New sign uncertainty principles*, Discrete Analysis 2023
-(arXiv:2003.10771v4, §3.1).
+(arXiv:2003.10771v4), as their Conjecture 3.7. Equation numbers below refer to the manuscript.
 
 The definitions are copied from `SignUncertainty/Defs.lean`, and Comparator
 checks that the solution uses identical ones, so the statement can be read in this file alone.
@@ -28,10 +28,11 @@ open Real
 
 namespace SignUncertainty
 
-/-- The unitary DFT (1.4) on `ℤ/N`, `N = 2q + 1`: `f̂(n) = N^{-1/2} ∑_{m ∈ ℤ/N} f(m) e^{-2πimn/N}`.
-Mathlib's `ZMod.dft` is the same sum without the factor `N^{-1/2}`. -/
-noncomputable def udft (q : ℕ) (f : ZMod (2 * q + 1) → ℂ) : ZMod (2 * q + 1) → ℂ :=
-  ((√(2 * q + 1) : ℝ) : ℂ)⁻¹ • ZMod.dft f
+/-- The unitary DFT (1.4) of a real function on `ℤ/N`, `N = 2q + 1`:
+`f̂(n) = N^{-1/2} ∑_{m ∈ ℤ/N} f(m) e^{-2πimn/N}`. Mathlib's `ZMod.dft` is the same sum without the
+factor `N^{-1/2}`, on complex functions. -/
+noncomputable def udft (q : ℕ) (f : ZMod (2 * q + 1) → ℝ) : ZMod (2 * q + 1) → ℂ :=
+  (√(2 * q + 1) : ℂ)⁻¹ • ZMod.dft fun m ↦ (f m : ℂ)
 
 /-- The set `𝒜_s^disc(q)` of (1.5): real even functions on `ℤ/(2q+1)` with `s f(0) ≤ 0`,
 `f̂(0) ≤ 0`, `f(±q) ≥ 1` and `s f̂(±q) ≥ 1`. The transform of a real even function is real, so the
@@ -42,16 +43,16 @@ structure DiscAdmissible (s : ℝ) (q : ℕ) (f : ZMod (2 * q + 1) → ℝ) : Pr
   /-- `s f(0) ≤ 0`. -/
   origin : s * f 0 ≤ 0
   /-- `f̂(0) ≤ 0`. -/
-  dft_origin : (udft q (fun m => (f m : ℂ)) 0).re ≤ 0
+  dft_origin : (udft q f 0).re ≤ 0
   /-- `f(q) ≥ 1`. -/
   endpoint : 1 ≤ f q
   /-- `s f̂(q) ≥ 1`. -/
-  dft_endpoint : 1 ≤ s * (udft q (fun m => (f m : ℂ)) q).re
+  dft_endpoint : 1 ≤ s * (udft q f q).re
 
 /-- The tail condition with cutoff `k`: `f(n) ≥ 0` and `s f̂(n) ≥ 0` for the representatives
 `n` with `k ≤ |n| ≤ q`. -/
 def TailNonneg (s : ℝ) (q k : ℕ) (f : ZMod (2 * q + 1) → ℝ) : Prop :=
-  ∀ n : ℤ, k ≤ |n| → |n| ≤ q → 0 ≤ f n ∧ 0 ≤ s * (udft q (fun m => (f m : ℂ)) n).re
+  ∀ n : ℤ, k ≤ |n| → |n| ≤ q → 0 ≤ f n ∧ 0 ≤ s * (udft q f n).re
 
 /-- The condition `k_s(f) ≤ k` of (1.6) for some `f ∈ 𝒜_s^disc(q)`. -/
 def Feasible (s : ℝ) (q k : ℕ) : Prop :=
@@ -62,7 +63,7 @@ noncomputable def discConst (s : ℝ) (q : ℕ) : ℕ :=
   sInf {k | Feasible s q k}
 
 /-- **`A₋^disc(q) = ⌈√(2q+1)⌉` for every `q ≥ 3`.** -/
-theorem discConst_neg_eq_ceil {q : ℕ} (hq : 3 ≤ q) : discConst (-1) q = ⌈√(2 * q + 1 : ℝ)⌉₊ :=
+theorem discConst_neg_eq_ceil {q : ℕ} (hq : 3 ≤ q) : discConst (-1) q = ⌈√(2 * q + 1)⌉₊ :=
   sorry
 
 end SignUncertainty

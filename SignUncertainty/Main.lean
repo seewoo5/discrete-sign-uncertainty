@@ -3,26 +3,33 @@ import SignUncertainty.PositiveSign.Regularity
 import SignUncertainty.Discrete.Tent
 import SignUncertainty.UpperBound.Upper
 /-!
-# The limiting assertion of Conjecture 3.4
+# Theorem 1.1 of the manuscript
 
-`lim_{q → ∞} A_s^disc(q)/√(2q+1) = A_s(1)` for `s = ±1`
-(Gonçalves–Oliveira e Silva–Ramos, *New sign uncertainty principles*, Conjecture 3.4), which is
-Theorem 1.1 of the manuscript `discrete-sign-uncertainty.tex` (`tendsto_discConst_div_sqrt`). As
-in §3 of the manuscript, it combines
+Theorem 1.1 of the manuscript `discrete-sign-uncertainty.tex` (`tendsto_discConst_div_sqrt`):
+`lim_{q → ∞} A_s^disc(q)/√(2q+1) = A_s(1)` for `s = ±1`. This is the limiting assertion of
+Conjecture 3.4 of Gonçalves–Oliveira e Silva–Ramos 2023. As in §3 of the manuscript, the proof
+combines
 
 * Proposition 3.1, `limsup ≤ A_s(1)` (`eventually_discConst_div_lt`), which discretizes the
   functions of Proposition 2.2 (`preparedApprox`, `eventually_feasible_of_prepared`);
 * Proposition 3.4, `A_s(1) ≤ liminf` (`signConst_le_of_frequently`).
 
-The earlier form `tendsto_discConst_div_sqrt_of_preparedApprox`, conditional on Proposition 2.2,
-is kept.
+Proposition 2.2 for `s = +1` (`preparedApprox_plus`) rests on (2.14) of
+Gonçalves–Oliveira e Silva–Ramos 2021, in the form `StrictOriginApproximation`, which is proved
+as `strictOriginApproximation` (`PositiveSign/Regularity.lean`). For `s = -1`
+(`preparedApprox_minus`) it rests on the extremal function of `A₋(1)` and the value `A₋(1) = 1`
+(`signConst_neg_one`). That value is proved without the discrete tent bound (`feasible_tent`,
+`discConst_neg_le_ceil`), which is not used in this file. The main theorem has no hypotheses.
 
-Prepared functions exist for `s = +1` by the strict-origin approximation of the regularity
-paper (`strictOriginApproximation`, formalized in `Regularity.lean`, and `preparedApprox_plus`),
-and for `s = -1` (`preparedApprox_minus`) from the extremal function of `A₋(1)` and the value
-`A₋(1) = 1` (`signConst_neg_one`). That value is proved without the discrete tent bound
-(`feasible_tent`, `discConst_neg_le_ceil`), which is not used in this file. The main theorem has
-no hypotheses.
+The form `tendsto_discConst_div_sqrt_of_preparedApprox` of Theorem 1.1, conditional on
+Proposition 2.2, is kept. For `s = -1` it gives the value `1` of the limit
+(`tendsto_discConst_neg_one`) without the input from Gonçalves–Oliveira e Silva–Ramos 2021.
+
+* Gonçalves–Oliveira e Silva–Ramos 2023: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos,
+  *New sign uncertainty principles*, Discrete Analysis 2023, arXiv:2003.10771v4.
+* Gonçalves–Oliveira e Silva–Ramos 2021: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos,
+  *On regularity and mass concentration phenomena for the sign uncertainty principle*,
+  J. Geom. Anal. 31 (2021), arXiv:2003.10765v2.
 -/
 
 open MeasureTheory Real Finset Filter Topology
@@ -30,15 +37,16 @@ open Informal
 
 namespace SignUncertainty
 
-/-- If every `R > A_s(1)` gives eventual feasibility of `(⌈R √(2q+1)⌉, q)`, then
-`A_s^disc(q)/√(2q+1) → A_s(1)`. -/
+/-- If for every `R > A_s(1)` the pair `(⌈R √(2q+1)⌉, q)` is eventually feasible, then
+`A_s^disc(q)/√(2q+1) → A_s(1)`: the end of the proof of Proposition 3.1 of the manuscript,
+together with Proposition 3.4. -/
 theorem tendsto_discConst_of_eventually_feasible {s : ℝ} (hs : s = 1 ∨ s = -1)
     (hup : ∀ R, signConst s < R → ∀ᶠ q : ℕ in atTop, FeasibleVec s q ⌈R * √(2 * q + 1)⌉₊) :
-    Tendsto (fun q : ℕ => (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) := by
-  refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
+    Tendsto (fun q : ℕ ↦ (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) := by
+  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
   · by_contra! hcon
-    exact ha.not_ge <| signConst_le_of_frequently hs <| (((hup _ (lt_add_one _)).mono fun q hq =>
-      feasibleVec_discConst hq).and_frequently hcon).mono fun q h =>
+    exact ha.not_ge <| signConst_le_of_frequently hs <| (((hup _ (lt_add_one _)).mono fun _ ↦
+      feasibleVec_discConst).and_frequently hcon).mono fun q h ↦
       ⟨_, h.1, (div_le_iff₀ (by positivity)).1 h.2⟩
   · obtain ⟨R, hRA, hRb⟩ := exists_between hb
     filter_upwards [hup R hRA, (tendsto_nat_ceil_mul_div_atTop ((signConst_nonneg s).trans hRA.le)
@@ -48,31 +56,21 @@ theorem tendsto_discConst_of_eventually_feasible {s : ℝ} (hs : s = 1 ∨ s = -
       (sqrt_nonneg _)).trans_lt hq'
 
 set_option doc.verso true in
-/-- *Conjecture 3.4, limiting assertion, for either sign*, given prepared functions at every
-radius above $`A_s(1)`: the reverse inequality and the transfer of prepared functions. -/
+/-- Theorem 1.1 of the manuscript for one sign $`s`, assuming the conclusion of Proposition 2.2
+of the manuscript for $`s` ({lit}`PreparedApprox s`). -/
 theorem tendsto_discConst_div_sqrt_of_preparedApprox {s : ℝ} (hs : s = 1 ∨ s = -1)
     (h : PreparedApprox s) :
-    Tendsto (fun q : ℕ => (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) :=
-  tendsto_discConst_of_eventually_feasible hs fun R hR =>
-    (h R hR).elim fun _ => eventually_feasible_of_prepared hs ((signConst_nonneg s).trans_lt hR)
+    Tendsto (fun q : ℕ ↦ (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) :=
+  tendsto_discConst_of_eventually_feasible hs fun R hR ↦
+    (h R hR).elim fun _ ↦ eventually_feasible_of_prepared hs ((signConst_nonneg s).trans_lt hR)
 
-set_option doc.verso true in
-/-- *Conjecture 3.4, limiting assertion, $`s = +1`*. -/
-theorem tendsto_discConst_one_div_sqrt :
-    Tendsto (fun q : ℕ => (discConst 1 q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst 1)) :=
-  tendsto_discConst_div_sqrt_of_preparedApprox (.inl rfl)
-    (preparedApprox_plus strictOriginApproximation)
-
-set_option doc.verso true in
-/-- *Conjecture 3.4, limiting assertion, $`s = -1`*, without hypotheses. -/
-theorem tendsto_discConst_neg_one_div_sqrt :
-    Tendsto (fun q : ℕ => (discConst (-1) q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst (-1))) :=
-  tendsto_discConst_div_sqrt_of_preparedApprox (.inr rfl) preparedApprox_minus
-
-/-- For `s = -1` the limit is `A₋(1) = 1`. -/
+/-- The case `s = -1` of Theorem 1.1 of the manuscript, with the value `A₋(1) = 1`:
+`A₋^disc(q)/√(2q+1) → 1`. It uses Proposition 2.2 of the manuscript only for `s = -1`
+(`preparedApprox_minus`), and hence not the input from Gonçalves–Oliveira e Silva–Ramos 2021. -/
 theorem tendsto_discConst_neg_one :
-    Tendsto (fun q : ℕ => (discConst (-1) q : ℝ) / √(2 * q + 1)) atTop (𝓝 1) := by
-  simpa [signConst_neg_one] using tendsto_discConst_neg_one_div_sqrt
+    Tendsto (fun q : ℕ ↦ (discConst (-1) q : ℝ) / √(2 * q + 1)) atTop (𝓝 1) := by
+  simpa [signConst_neg_one] using
+    tendsto_discConst_div_sqrt_of_preparedApprox (.inr rfl) preparedApprox_minus
 
 set_option doc.verso true in
 /-- *Proposition 2.2.* For $`s \in \{+1, -1\}` and $`R > \mathrm A_s(1)` there is a continuous
@@ -83,10 +81,10 @@ theorem preparedApprox {s : ℝ} (hs : s = 1 ∨ s = -1) : PreparedApprox s :=
   hs.elim (· ▸ preparedApprox_plus strictOriginApproximation) (· ▸ preparedApprox_minus)
 
 /-- For every `R > A_s(1)` the pair `(⌈R √(2q+1)⌉, q)` is eventually feasible: the construction
-in the proof of Proposition 3.1, applied to the function of Proposition 2.2. -/
+in the proof of Proposition 3.1 of the manuscript, applied to the function of Proposition 2.2. -/
 theorem eventually_feasible_ceil {s : ℝ} (hs : s = 1 ∨ s = -1) {R : ℝ} (hR : signConst s < R) :
     ∀ᶠ q : ℕ in atTop, FeasibleVec s q ⌈R * √(2 * q + 1)⌉₊ :=
-  (preparedApprox hs R hR).elim fun _ =>
+  (preparedApprox hs R hR).elim fun _ ↦
     eventually_feasible_of_prepared hs ((signConst_nonneg s).trans_lt hR)
 
 set_option doc.verso true in
@@ -104,17 +102,17 @@ theorem eventually_discConst_div_lt {s : ℝ} (hs : s = 1 ∨ s = -1) {b : ℝ}
   exact (div_le_div_of_nonneg_right (Nat.cast_le.2 (discConst_le hq)) (sqrt_nonneg _)).trans_lt hq'
 
 set_option doc.verso true in
-/-- *Theorem 1.1*, the limiting assertion of Conjecture 3.4 of Gonçalves–Oliveira e Silva–Ramos.
-For each $`s \in \{+1, -1\}`,
+/-- *Theorem 1.1*, the limiting assertion of Conjecture 3.4 of Gonçalves–Oliveira e Silva–Ramos
+2023. For each $`s \in \{+1, -1\}`,
 $$`\lim_{q\to\infty}\frac{\mathrm A_s^{\mathrm{disc}}(q)}{\sqrt{2q+1}} = \mathrm A_s(1).` -/
 @[blueprint "thm:limit" (autoDeps := true)]
 theorem tendsto_discConst_div_sqrt {s : ℝ} (hs : s = 1 ∨ s = -1) :
-    Tendsto (fun q : ℕ => (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) := by
-  refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => eventually_discConst_div_lt hs hb⟩
+    Tendsto (fun q : ℕ ↦ (discConst s q : ℝ) / √(2 * q + 1)) atTop (𝓝 (signConst s)) := by
+  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ eventually_discConst_div_lt hs hb⟩
   by_contra! hcon
   exact ha.not_ge <| signConst_le_of_frequently hs <|
-    (((eventually_feasible_ceil hs (lt_add_one _)).mono fun q hq =>
-      feasibleVec_discConst hq).and_frequently hcon).mono fun q h =>
+    (((eventually_feasible_ceil hs (lt_add_one _)).mono fun _ ↦
+      feasibleVec_discConst).and_frequently hcon).mono fun q h ↦
       ⟨_, h.1, (div_le_iff₀ (by positivity)).1 h.2⟩
 
 end SignUncertainty

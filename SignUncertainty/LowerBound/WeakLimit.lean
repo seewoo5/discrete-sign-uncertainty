@@ -24,7 +24,7 @@ $`L^2(\mathbb R)` has a weakly convergent subsequence. -/
 @[blueprint "prop:lim-lowerbound.weak-compactness" (autoDeps := true)]
 theorem exists_weak_limit (u : ℕ → Lp ℝ 2 (volume : Measure ℝ)) {C : ℝ} (hu : ∀ j, ‖u j‖ ≤ C) :
     ∃ F : Lp ℝ 2 (volume : Measure ℝ), ∃ φ : ℕ → ℕ, StrictMono φ ∧
-      ∀ y, Tendsto (fun l => ⟪u (φ l), y⟫_ℝ) atTop (𝓝 ⟪F, y⟫_ℝ) :=
+      ∀ y, Tendsto (fun l ↦ ⟪u (φ l), y⟫_ℝ) atTop (𝓝 ⟪F, y⟫_ℝ) :=
   InnerProductSpace.exists_tendsto_inner_subseq_of_norm_le hu
 
 /-- The `L²` pairing with a concrete square-integrable function is an integral. -/

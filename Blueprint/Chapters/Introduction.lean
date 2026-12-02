@@ -14,9 +14,10 @@ section: this chapter is its §1, and the next three are §§2–4. Every node i
 manuscript's LaTeX label of the statement it formalizes. A label with a suffix after a dot, such
 as `prop:strict-sup.plus`, is a step in the proof of that statement which the formalization
 states separately. A label starting with `cite:` is a result that the manuscript cites and the
-formalization proves; these are collected in a separate chapter. Statement numbers such as
-"Proposition 3.2" in the statements refer to the manuscript as of 2026-11-22; the blueprint
-numbers its nodes differently.
+formalization proves; these are collected in a separate chapter. Statement and equation numbers
+without a paper name, such as "Proposition 3.2", refer to the draft of the manuscript as of
+2026-12-01; a number from another paper always names that paper. The blueprint numbers its nodes
+differently.
 
 # Definitions
 

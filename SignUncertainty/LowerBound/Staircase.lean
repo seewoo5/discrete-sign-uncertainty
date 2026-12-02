@@ -26,7 +26,7 @@ set_option doc.verso true in
 open intervals $`I_{N,m} = ((m - \tfrac12)/\sqrt N, (m + \tfrac12)/\sqrt N)`. -/
 @[blueprint "eqn:def-step-function" (autoDeps := true)]
 noncomputable def stair (q : ℕ) (f : ℤ → ℝ) (x : ℝ) : ℝ :=
-  ∑ n ∈ residues q, (cell q n).indicator (fun _ => f n) x
+  ∑ n ∈ residues q, (cell q n).indicator (fun _ ↦ f n) x
 
 /-- A real even `s`-eigenvector with `s f(0) ≤ 0`, normalized by `Δ ∑ |f(n)| = 1`, as in the proof
 of Proposition 3.4. -/
@@ -42,64 +42,48 @@ lemma measurableSet_cell (q : ℕ) (n : ℤ) : MeasurableSet (cell q n) :=
 lemma volume_cell (q : ℕ) (n : ℤ) : volume (cell q n) = ENNReal.ofReal (mesh q) := by
   rw [cell, Real.volume_Ioo]; ring_nf
 
-lemma cell_disjoint {n m : ℤ} (h : n ≠ m) : Disjoint (cell q n) (cell q m) := by
-  obtain h | h : (n : ℝ) + 1 ≤ m ∨ (m : ℝ) + 1 ≤ n := mod_cast h.lt_or_gt
-  all_goals exact Set.disjoint_left.2 fun x ⟨h1, h2⟩ ⟨h3, h4⟩ => by nlinarith [mesh_pos q]
-
 lemma mem_cell_iff {n : ℤ} {x : ℝ} : x ∈ cell q n ↔ |x - n * mesh q| < mesh q / 2 := by
   grind [cell, abs_sub_lt_iff]
 
-lemma neg_mem_cell_iff {n : ℤ} {x : ℝ} : -x ∈ cell q n ↔ x ∈ cell q (-n) := by
-  grind [cell]
-
 lemma stair_eq_of_mem {f : ℤ → ℝ} {n : ℤ} {x : ℝ} (hn : n ∈ residues q) (hx : x ∈ cell q n) :
-    stair q f x = f n :=
-  (Finset.sum_eq_single_of_mem n hn fun _ _ hb =>
-    Set.indicator_of_notMem ((cell_disjoint hb.symm).notMem_of_mem_left hx) _).trans
-      (Set.indicator_of_mem hx _)
+    stair q f x = f n := by
+  refine (Finset.sum_eq_single_of_mem n hn fun m _ hmn ↦ Set.indicator_of_notMem ?_ _).trans
+    (Set.indicator_of_mem hx _)
+  -- the cells are disjoint
+  obtain ⟨h1, h2⟩ := hx
+  obtain h | h : (m : ℝ) + 1 ≤ n ∨ (n : ℝ) + 1 ≤ m := mod_cast hmn.lt_or_gt
+  all_goals exact fun ⟨h3, h4⟩ ↦ by nlinarith [mesh_pos q]
 
 lemma stair_eq_zero {f : ℤ → ℝ} {x : ℝ} (hx : ∀ n ∈ residues q, x ∉ cell q n) :
     stair q f x = 0 :=
-  Finset.sum_eq_zero fun n hn => Set.indicator_of_notMem (hx n hn) _
+  Finset.sum_eq_zero fun n hn ↦ Set.indicator_of_notMem (hx n hn) _
 
 lemma stair_neg {f : ℤ → ℝ} (hf : ∀ n, f (-n) = f n) (x : ℝ) : stair q f (-x) = stair q f x :=
-  Eq.symm <| (sum_residues_neg _).symm.trans <| Finset.sum_congr rfl fun n _ =>
-    Set.indicator_eq_indicator neg_mem_cell_iff.symm (hf n)
-
-lemma measurable_stair (q : ℕ) (f : ℤ → ℝ) : Measurable (stair q f) :=
-  Finset.measurable_sum _ fun n _ => measurable_const.indicator (measurableSet_cell q n)
+  Eq.symm <| (sum_residues_neg _).symm.trans <| Finset.sum_congr rfl fun n _ ↦
+    Set.indicator_eq_indicator (by grind [cell]) (hf n)
 
 lemma memLp_stair (q : ℕ) (f : ℤ → ℝ) (p : ENNReal) : MemLp (stair q f) p :=
-  memLp_finsetSum _ fun n _ => memLp_indicator_const p (measurableSet_cell q n).nullMeasurableSet
+  memLp_finsetSum _ fun n _ ↦ memLp_indicator_const p (measurableSet_cell q n).nullMeasurableSet
     (f n) (.inr <| by simp [volume_cell])
 
 lemma integrable_stair (q : ℕ) (f : ℤ → ℝ) : Integrable (stair q f) :=
   memLp_one_iff_integrable.1 (memLp_stair q f 1)
 
-/-- `|f(n)| = |f̂(n)| ≤ Δ ∑ |f| = 1` for normalized eigenvectors (proof of Proposition 3.4). -/
-lemma EigenNormalized.abs_le_one {s : ℝ} (hs : s = 1 ∨ s = -1) {f : ℤ → ℝ}
-    (hf : EigenNormalized s q f) {n : ℤ} (hn : n ∈ residues q) : |f n| ≤ 1 := by
-  simpa [hf.eigen n hn, abs_mul, (abs_eq zero_le_one).2 hs, hf.norm] using abs_dft_le (q := q) f n
-
 /-- `|S_N f(x)| ≤ 1` for normalized eigenvectors: the sup-norm bound in the proof of
-Proposition 3.4. -/
+Proposition 3.4, from `|f(n)| = |f̂(n)| ≤ Δ ∑ |f| = 1`. -/
 lemma EigenNormalized.abs_stair_le_one {s : ℝ} (hs : s = 1 ∨ s = -1) {f : ℤ → ℝ}
     (hf : EigenNormalized s q f) (x : ℝ) : |stair q f x| ≤ 1 := by
-  grind [stair_eq_of_mem, stair_eq_zero, hf.abs_le_one hs]
+  have h (n : ℤ) (hn : n ∈ residues q) : |f n| ≤ 1 := by
+    simpa [hf.eigen n hn, abs_mul, (abs_eq zero_le_one).2 hs, hf.norm] using abs_dft_le (q := q) f n
+  grind [stair_eq_of_mem, stair_eq_zero]
 
 /-- `∫ S_N f · ψ = ∑_n f(n) ∫_{cell n} ψ`. -/
 lemma integral_stair_mul (f : ℤ → ℝ) {ψ : ℝ → ℝ} (hψ : Continuous ψ) :
     ∫ x, stair q f x * ψ x = ∑ n ∈ residues q, f n * ∫ x in cell q n, ψ x := by
-  simp_rw [stair, Finset.sum_mul, ← Set.indicator_mul_left, integral_finsetSum _ fun n _ =>
+  simp_rw [stair, Finset.sum_mul, ← Set.indicator_mul_left, integral_finsetSum _ fun n _ ↦
     (integrable_indicator_iff (measurableSet_cell q n)).2
       ((hψ.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self).const_mul _),
     integral_indicator (measurableSet_cell q _), integral_const_mul]
-
-/-- The integral over a cell as an interval integral. -/
-lemma setIntegral_cell (n : ℤ) (ψ : ℝ → ℝ) :
-    ∫ x in cell q n, ψ x = ∫ x in ((n - 1 / 2) * mesh q)..((n + 1 / 2) * mesh q), ψ x := by
-  rw [cell, intervalIntegral.integral_of_le (by nlinarith [mesh_pos q]),
-    integral_Ioc_eq_integral_Ioo]
 
 /-- `∫ S_N f = Δ ∑ f(n)`. -/
 lemma integral_stair_eq_mesh_mul_sum (f : ℤ → ℝ) :
@@ -120,21 +104,13 @@ lemma integral_stair (f : ℤ → ℝ) : ∫ x, stair q f x = dft q f 0 := by
 /-- Exterior sign (proof of Proposition 3.4): `S_N f ≥ 0` on `|x| ≥ R` if `f` is nonnegative on
 `k ≤ |n| ≤ q` for some `k ≤ R√N`. -/
 lemma stair_nonneg_of_tail {f : ℤ → ℝ} {k : ℕ} {R : ℝ}
-    (htail : ∀ n ∈ residues q, (k : ℤ) ≤ |n| → 0 ≤ f n) (hk : (k : ℝ) * mesh q ≤ R) {x : ℝ}
+    (htail : ∀ n ∈ residues q, (k : ℤ) ≤ |n| → 0 ≤ f n) (hk : k * mesh q ≤ R) {x : ℝ}
     (hx : R ≤ |x|) : 0 ≤ stair q f x :=
-  Finset.sum_nonneg fun n hn => Set.indicator_apply_nonneg fun hxn => htail n hn <|
-    not_lt.1 fun hlt => by
+  Finset.sum_nonneg fun n hn ↦ Set.indicator_apply_nonneg fun hxn ↦ htail n hn <|
+    not_lt.1 fun hlt ↦ by
       nlinarith [mem_cell_iff.1 hxn, abs_sub_abs_le_abs_sub x (n * mesh q),
         abs_mul (n : ℝ) (mesh q), abs_of_pos (mesh_pos q), mesh_pos q,
         (by exact_mod_cast hlt : (|n| : ℝ) + 1 ≤ k)]
-
-/-- `πξ ∫_a^b cos(2πxξ) dx = (sin(2πbξ) - sin(2πaξ))/2`, valid also for `ξ = 0`. -/
-lemma mul_integral_cos (ξ a b : ℝ) :
-    π * ξ * ∫ x in a..b, Real.cos (2 * π * x * ξ) =
-      (Real.sin (2 * π * b * ξ) - Real.sin (2 * π * a * ξ)) / 2 := by
-  rw [← integral_cos, ← intervalIntegral.mul_integral_comp_mul_right,
-    ← intervalIntegral.mul_integral_comp_mul_left]
-  ring
 
 set_option doc.verso true in
 /-- The Fourier transform (3.12) of the step function, multiplied out:
@@ -142,9 +118,17 @@ $$`\pi\xi\int S_N f(x)\cos(2\pi x\xi)\,dx = \sin(\pi\Delta\xi)\sum_m f(m)\cos(2\
 lemma cos_transform_stair (f : ℤ → ℝ) (ξ : ℝ) :
     π * ξ * ∫ x, stair q f x * Real.cos (2 * π * x * ξ) =
       Real.sin (π * mesh q * ξ) * ∑ n ∈ residues q, f n * Real.cos (2 * π * (n * mesh q) * ξ) := by
-  simp only [integral_stair_mul f (ψ := fun x => cos (2 * π * x * ξ)) (by fun_prop),
-    setIntegral_cell, mul_sum, mul_left_comm (π * ξ), mul_integral_cos, sin_sub_sin]
-  exact sum_congr rfl fun _ _ => by ring_nf
+  -- on a cell `(a, b)`, `πξ ∫_a^b cos(2πxξ) dx = (sin(2πbξ) - sin(2πaξ))/2`, also for `ξ = 0`
+  have hcell (n : ℤ) : π * ξ * ∫ x in cell q n, cos (2 * π * x * ξ) =
+      (sin (2 * π * ((n + 1 / 2) * mesh q) * ξ) -
+        sin (2 * π * ((n - 1 / 2) * mesh q) * ξ)) / 2 := by
+    rw [← integral_cos, ← intervalIntegral.mul_integral_comp_mul_right,
+      ← intervalIntegral.mul_integral_comp_mul_left, cell, ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le (by nlinarith [mesh_pos q])]
+    ring
+  simp only [integral_stair_mul f (ψ := fun x ↦ cos (2 * π * x * ξ)) (by fun_prop), mul_sum,
+    mul_left_comm (π * ξ), hcell, sin_sub_sin]
+  exact sum_congr rfl fun _ _ ↦ by ring_nf
 
 set_option doc.verso true in
 /-- The sampled identity (3.13), in the form used for nonvanishing:
