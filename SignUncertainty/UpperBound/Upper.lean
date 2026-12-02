@@ -2,16 +2,16 @@ import ForMathlib.Analysis.Fourier.FourierTransform
 import ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import SignUncertainty.UpperBound.Prepared
 /-!
-# The discretization step of Proposition 3.1 and the case `s = +1` of Proposition 2.2
+# The discretization step of Proposition 3.1 and the case `s = +1` of Proposition 2.4
 
 This file proves two statements of the manuscript.
 
 * `eventually_feasible_of_prepared`, for either sign, is the main step of the proof of
   Proposition 3.1 of the manuscript, `limsup_q A_s^disc(q)/√(2q+1) ≤ A_s(1)`, which is completed
   in `Main.lean` (`eventually_discConst_div_lt`). The discretization `D_N f` of (3.2) (`period`)
-  of a prepared function `f` (the properties of Proposition 2.2) is an `s`-eigenvector of the DFT
+  of a prepared function `f` (the properties of Proposition 2.4) is an `s`-eigenvector of the DFT
   by Proposition 3.2, has a strict origin sign for large `N` and is positive beyond `R√N`.
-* `preparedApprox_plus` is the case `s = +1` of Proposition 2.2 of the manuscript. As in the
+* `preparedApprox_plus` is the case `s = +1` of Proposition 2.4 of the manuscript. As in the
   manuscript, it adds a small Gaussian to a function given by Gonçalves–Oliveira e Silva–Ramos
   2021.
 
@@ -19,7 +19,7 @@ The input from Gonçalves–Oliveira e Silva–Ramos 2021 is the hypothesis
 `StrictOriginApproximation`, which follows from §2.2 of that paper (Propositions 2–3, Lemma 4
 and (2.14)). It is a statement of that paper, not of the manuscript, and is proved as
 `strictOriginApproximation` in `PositiveSign/Regularity.lean`. The case `s = -1` of
-Proposition 2.2 of the manuscript is `preparedApprox_minus` (`NegativeSign/MinusValue.lean`).
+Proposition 2.4 of the manuscript is `preparedApprox_minus` (`NegativeSign/MinusValue.lean`).
 
 Gonçalves–Oliveira e Silva–Ramos 2021: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos, *On
 regularity and mass concentration phenomena for the sign uncertainty principle*, J. Geom. Anal.
@@ -38,7 +38,7 @@ $`R > \mathrm A_+(1)` there is a real even Schwartz function $`h \in \mathscr A_
 $`\hat h = h`, $`h(0) < 0` and $`r(h) < R`. This is the equality
 $`\mathrm A_+(1) = \inf\{r(h) : h \in \tilde{\mathscr A}_+^{\mathcal S}(1)\}` of §2.2 of
 Gonçalves–Oliveira e Silva–Ramos 2021 (Propositions 2–3, Lemma 4 and (2.14) there), in the form
-used in the proof of Proposition 2.2 of the manuscript. It is proved as
+used in the proof of Proposition 2.4 of the manuscript. It is proved as
 {lit}`strictOriginApproximation` in {lit}`PositiveSign/Regularity.lean`. -/
 def StrictOriginApproximation : Prop :=
   ∀ R : ℝ, signConst 1 < R → ∃ h : 𝓢(ℝ, ℝ), Admissible 1 h ∧
@@ -53,11 +53,11 @@ lemma schwartz_real_decay (h : 𝓢(ℝ, ℝ)) : ∃ C, Decay h C := by
   exact (le_div_iff₀ (by positivity)).2 (by linarith)
 
 set_option doc.verso true in
-/-- The case $`s = +1` of Proposition 2.2 of the manuscript, given
+/-- The case $`s = +1` of Proposition 2.4 of the manuscript, given
 {lit}`StrictOriginApproximation` from Gonçalves–Oliveira e Silva–Ramos 2021. That statement
 gives a real even Schwartz function $`h_0` with $`\hat h_0 = h_0`, $`h_0(0) < 0` and
 $`r(h_0) < R`. Then $`h_0 + \varepsilon e^{-\pi x^2}` with $`\varepsilon = -h_0(0)/2` has the
-properties of Proposition 2.2. -/
+properties of Proposition 2.4. -/
 @[blueprint "prop:strict-sup.plus" (autoDeps := true)]
 theorem preparedApprox_plus (hreg : StrictOriginApproximation) : PreparedApprox 1 := by
   intro R hR
@@ -91,7 +91,7 @@ theorem preparedApprox_plus (hreg : StrictOriginApproximation) : PreparedApprox 
 
 set_option doc.verso true in
 /-- The main step of the proof of Proposition 3.1 of the manuscript. If $`h` has the properties
-of Proposition 2.2 of the manuscript for $`s` at the radius $`R > 0`, then for every large $`q`,
+of Proposition 2.4 of the manuscript for $`s` at the radius $`R > 0`, then for every large $`q`,
 with $`N = 2q + 1`, some $`f \in \mathscr A_s^{\mathrm{disc}}(q)` has
 $`k_s(f) \le \lceil R\sqrt N\rceil`. The witness is $`D_N h/(D_N h)(q)`. -/
 @[blueprint "prop:lim-upperbound.discretized" (autoDeps := true)]

@@ -7,7 +7,7 @@ import SignUncertainty.LowerBound.WeakFourier
 
 `tri x = (1 - |x|)₊` and `sincSq x = (sin πx / πx)²` form a Fourier pair: `𝓕 tri = sincSq`
 and `𝓕 sincSq = tri`. The pair gives the extremal function `sincSq - tri` of `A₋(1)`, which the
-proof of Proposition 2.2 of the manuscript perturbs for `s = -1`, and the kernel `tri` of the
+proof of Proposition 2.4 of the manuscript perturbs for `s = -1`, and the kernel `tri` of the
 smoothed Poisson argument for `A₋(1) ≥ 1`. The value `A₋(1) = 1` is stated in §1.1 of
 Gonçalves–Oliveira e Silva–Ramos 2023 (F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos,
 *New sign uncertainty principles*, Discrete Analysis 2023, arXiv:2003.10771v4), and the
@@ -92,7 +92,7 @@ lemma sincSq_gt {x : ℝ} (h0 : 0 < x) (h1 : x ≤ 1 / 10) : 1 - π ^ 2 * x ^ 2 
   nlinarith [mul_pos (sub_pos.2 hsinc) (add_pos hpos (hpos.trans hsinc))]
 
 set_option doc.verso true in
-/-- A step of the proof of Proposition 2.2 of the manuscript:
+/-- A step of the proof of Proposition 2.4 of the manuscript:
 $`\widehat{\mathrm{tri}} = \operatorname{sinc}^2`, that is,
 $`\int (1 - |x|)_+ e^{-2\pi i x\xi}\,dx = (\sin \pi\xi/\pi\xi)^2`. -/
 @[blueprint "prop:strict-sup.triangle-fourier" (autoDeps := true)]
@@ -100,7 +100,7 @@ theorem fourierC_tri (ξ : ℝ) : 𝓕 (fun x ↦ (tri x : ℂ)) ξ = sincSq ξ 
   Real.fourier_triangle ξ
 
 set_option doc.verso true in
-/-- A step of the proof of Proposition 2.2 of the manuscript:
+/-- A step of the proof of Proposition 2.4 of the manuscript:
 $`\widehat{\operatorname{sinc}^2} = \mathrm{tri}`, by Fourier inversion. -/
 @[blueprint "prop:strict-sup.sinc-fourier" (autoDeps := true)]
 theorem fourierC_sincSq (ξ : ℝ) : 𝓕 (fun x ↦ (sincSq x : ℂ)) ξ = tri ξ := by

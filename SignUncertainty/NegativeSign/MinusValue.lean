@@ -17,7 +17,7 @@ Analysis 2023, arXiv:2003.10771v4), and the manuscript cites the lower bound fro
   `f` and `f̂` vanish near infinity, and then `f = 0` (`Uniqueness.lean`).
 
 Neither half uses the discrete tent bound. With the value in hand, the extremal function also
-gives the functions of Proposition 2.2 of the manuscript for `s = -1` at every radius
+gives the functions of Proposition 2.4 of the manuscript for `s = -1` at every radius
 `R > A₋(1)` (`MinusPrepared.lean`).
 -/
 
@@ -72,7 +72,7 @@ lemma fourierRe_minusExtremal (ξ : ℝ) : fourierRe minusExtremal ξ = -minusEx
 
 set_option doc.verso true in
 /-- The function $`g(x) = (\sin \pi x/\pi x)^2 - \max(1 - |x|, 0)` of the proof of
-Proposition 2.2 of the manuscript lies in $`\mathscr A_-(1)`. -/
+Proposition 2.4 of the manuscript lies in $`\mathscr A_-(1)`. -/
 @[blueprint "prop:strict-sup.extremal" (autoDeps := true)]
 theorem admissible_minusExtremal : Admissible (-1) minusExtremal where
   ne_zero := Function.ne_iff.2 ⟨3 / 2, by
@@ -111,7 +111,7 @@ lemma goodKernel_tri : GoodKernel tri sincSq where
   fourier_decay := ⟨2, decay_sincSq⟩
 
 set_option doc.verso true in
-/-- The bound $`1 \le \mathrm A_-(1)` that the proof of Proposition 2.2 of the manuscript cites
+/-- The bound $`1 \le \mathrm A_-(1)` that the proof of Proposition 2.4 of the manuscript cites
 from §1.1 of Gonçalves–Oliveira e Silva–Ramos 2023: every $`f \in \mathscr A_-(1)` has
 $`r(f)\,r(-\hat f) \ge 1`. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2023.minus-lower" (autoDeps := true)]
@@ -129,7 +129,7 @@ theorem signConst_neg_one : signConst (-1) = 1 :=
   le_antisymm signConst_neg_le_one one_le_signConst_neg
 
 set_option doc.verso true in
-/-- The case $`s = -1` of Proposition 2.2 of the manuscript: every $`R > \mathrm A_-(1)` satisfies
+/-- The case $`s = -1` of Proposition 2.4 of the manuscript: every $`R > \mathrm A_-(1)` satisfies
 $`R > 1`, and the averaging step applies to the function
 $`g = \operatorname{sinc}^2 - \max(1 - |x|, 0)`. -/
 @[blueprint "prop:strict-sup.minus" (autoDeps := true)]

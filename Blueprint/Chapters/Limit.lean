@@ -65,7 +65,7 @@ $`\mathrm A_s(1) \le R`.
 
 {blueprint_node "eqn:def-step-function"}
 
-:::lemma_ "lem:step-function-properties" (lean := "SignUncertainty.stair_neg, SignUncertainty.stair_eq_zero, SignUncertainty.integral_abs_stair, SignUncertainty.integral_stair, SignUncertainty.cos_transform_stair, SignUncertainty.EigenNormalized.abs_le_cos_transform") (autoDeps := true)
+:::lemma_ "lem:step-function-properties" (lean := "SignUncertainty.stair_neg, SignUncertainty.stair_eq_zero, SignUncertainty.integral_abs_stair, SignUncertainty.integral_stair, SignUncertainty.cos_transform_stair") (autoDeps := true)
 *Lemma 3.5*, items (1)–(4) and (6). Let $`f : \mathbb Z/N\mathbb Z \to \mathbb R`. If $`f` is
 even, so is $`S_N f`. The function $`S_N f` vanishes outside $`[-\sqrt N/2, \sqrt N/2]`. Moreover
 $`\|S_N f\|_1 = N^{-1/2}\sum_m |f(m)|`, $`\int S_N f = N^{-1/2}\sum_m f(m) = \hat f(0)`, and
@@ -73,9 +73,8 @@ $$`\widehat{S_N f}(y) = \frac{1}{\sqrt N}\,\frac{\sin(\pi y/\sqrt N)}{\pi y/\sqr
 \sum_{|m| \le q} f(m)e^{-2\pi imy/\sqrt N},`
 so that $`\widehat{S_N f}(n/\sqrt N) = \frac{\sin(\pi n/N)}{\pi n/N}\,\hat f(n)`. Lean proves the
 transform in cosine form, multiplied by $`\pi y`, which is the Fourier transform when $`f` is
-even. For the last identity it records the consequence used later: for an $`s`-eigenfunction,
-$`|f(n)| \le \tfrac\pi2|\widehat{S_N f}(n/\sqrt N)|`. Items (5) and (7) are not formalized; (7) is
-not used in the manuscript.
+even; the value at $`n/\sqrt N` is its special case and is not stated separately. Items (5) and
+(7) are not formalized. Neither (6) nor (7) is used in the manuscript.
 :::
 
 :::proof "lem:step-function-properties"
@@ -127,13 +126,16 @@ pull the limit back.
 
 :::proof "prop:lim-lowerbound.nonzero"
 Suppose $`F_0 = 0` and fix $`I = [-T, T]` with $`T > R + 1`. Since $`F_j \ge 0` off $`I` and
-$`\int F_j \le 0`, $`0 \le \int_{I^c}|F_j| \le -\int_I F_j \to 0`. The truncated transforms
-$`\xi \mapsto \int_I F_j(x)e^{-2\pi ix\xi}\,dx` tend to zero pointwise by weak convergence and
-are $`2\pi T`-Lipschitz since $`\|F_j\|_1 = 1`, so they tend to zero uniformly on
-$`[-T - 1, T + 1]`; by the exterior bound so do the $`\hat F_j`. By
-{uses "lem:step-function-properties"}[] and $`\hat f_j = sf_j`, the values $`f_j(m)` on the
-intervals $`I_{N_j,m}` meeting $`I` tend to zero uniformly. Thus $`\int_I|F_j| \to 0`,
-contradicting $`\|F_j\|_1 = 1`.
+$`\int F_j \le 0`, $`0 \le \int_{I^c}|F_j| \le -\int_I F_j \to 0`, so $`\int_I |F_j| \to 1`. Let
+$`x \in I` lie in the interval $`I_{N_j,n}`, and let $`[y]_j` be the center of the interval
+containing $`y`. Since $`\hat f_j = sf_j`, the discrete Fourier identity gives
+$$`sF_j(x) = \hat f_j(n) = \int F_j(y)\cos(2\pi[x]_j[y]_j)\,dy.`
+On $`I` the rounding changes the integrand by at most $`2\pi(T + 1)N_j^{-1/2}|F_j(y)|`, and off
+$`I` the integral is at most $`\int_{I^c}|F_j|`. So
+$`|F_j(x)| \le |\int_I F_j(y)\cos(2\pi xy)\,dy| + \int_{I^c}|F_j| + 2\pi(T + 1)N_j^{-1/2}`, and
+the first term tends to zero by weak convergence, for each fixed $`x`. Hence $`F_j \to 0`
+pointwise on $`I`, and since $`|F_j| \le 1`, dominated convergence gives $`\int_I |F_j| \to 0`,
+a contradiction.
 :::
 
 {blueprint_node "prop:lim-lowerbound.limit"}

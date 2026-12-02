@@ -9,7 +9,7 @@ open Informal
 #doc (Manual) "Cited results proved in the formalization" =>
 
 The manuscript cites two results about the continuous problem, both in the proof of
-{bpref "prop:strict-sup"}[Proposition 2.2]. The formalization proves them; their labels start with
+{bpref "prop:strict-sup"}[Proposition 2.4]. The formalization proves them; their labels start with
 `cite:` and the bibliography key of the source.
 
 # The strict-origin approximation

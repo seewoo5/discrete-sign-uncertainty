@@ -10,7 +10,7 @@ equality `A₊(1) = Ã₊^𝒮(1)` given by the chain (2.14) in §2.2 of Gonçal
 2021, in the form `StrictOriginApproximation`: for every `R > A₊(1)` there is a real even
 self-dual Schwartz function `h ∈ 𝒜₊(1)` with `h(0) < 0` and `r(h) < R`. The manuscript cites it
 (as §2.2, Lemma 4 and (2.14) of Gonçalves–Oliveira e Silva–Ramos 2021) in the proof of its
-Proposition 2.2 for `s = +1`. The proof follows §2 of Gonçalves–Oliveira e Silva–Ramos 2021:
+Proposition 2.4 for `s = +1`. The proof follows §2 of Gonçalves–Oliveira e Silva–Ramos 2021:
 
 * a minimizer `F` exists (`exists_minimizer`, a result of §3 of Gonçalves–Oliveira e
   Silva–Steinerberger 2017), since `𝒜₊(1)` is nonempty (`exists_admissible_one`);
@@ -41,7 +41,7 @@ namespace SignUncertainty
 set_option doc.verso true in
 /-- *The strict-origin approximation of Gonçalves–Oliveira e Silva–Ramos 2021* (§2.2, Lemma 4 and
 (2.14)), not a result of the manuscript; the manuscript uses it in the case $`s = +1` of its
-Proposition 2.2. For every $`R > \mathrm A_+(1)` there is a Schwartz function
+Proposition 2.4. For every $`R > \mathrm A_+(1)` there is a Schwartz function
 $`h \in \mathscr A_+(1)` with $`\hat h = h`, $`h(0) < 0` and $`r(h) < R`. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2021.strict-origin" (autoDeps := true)]
 theorem strictOriginApproximation : StrictOriginApproximation := fun R hR ↦ by

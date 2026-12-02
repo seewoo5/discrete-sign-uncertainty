@@ -25,7 +25,7 @@ sources:
     relationship: "formalizes"
     note: >-
       Manuscript in preparation. The blueprint follows it statement by statement and carries its
-      LaTeX labels; statement numbers refer to the version of 2026-11-30.
+      LaTeX labels; statement numbers refer to the version of 2026-12-02.
     author_endorsement: "participated"
   - title: "New sign uncertainty principles"
     authors: ["Felipe Gonçalves", "Diogo Oliveira e Silva", "João Pedro Ramos"]
@@ -36,7 +36,7 @@ sources:
     note: >-
       Theorem 1.1 of the paper above is the limit in Conjecture 3.4, and Theorem 1.2 contains
       Conjecture 3.7. The bound A₋(1) ≥ 1 of Section 1.1, which the paper cites in the proof of
-      Proposition 2.2, is formalized as A₋(1) = 1, by a smoothed Poisson summation argument.
+      Proposition 2.4, is formalized as A₋(1) = 1, by a smoothed Poisson summation argument.
     author_endorsement: "not-contacted"
   - title: "On regularity and mass concentration phenomena for the sign uncertainty principle"
     authors: ["Felipe Gonçalves", "Diogo Oliveira e Silva", "João P. G. Ramos"]
@@ -45,7 +45,7 @@ sources:
     location: "Section 2.1 (Step 1) and Section 2.2 (Proposition 3, Lemma 4 and (2.14))"
     relationship: "formalizes"
     note: >-
-      The paper above cites it in the proof of Proposition 2.2, for s = +1. The formalization proves
+      The paper above cites it in the proof of Proposition 2.4, for s = +1. The formalization proves
       the cited statement, together with the existence of minimizers for A₊(1) and the bound A₊(1) ≤
       0.595, which this source cites from Gonçalves, Oliveira e Silva and Steinerberger.
     author_endorsement: "not-contacted"
@@ -86,7 +86,7 @@ automation:
 status:
   scope: >-
     Theorems 1.1–1.3 with every statement of the paper that their proofs use; the two results that
-    the paper cites in the proof of Proposition 2.2 (the strict-origin approximation for s = +1, and
+    the paper cites in the proof of Proposition 2.4 (the strict-origin approximation for s = +1, and
     A₋(1) = 1); and Proposition A.1 (the square-order certificate). Items of Proposition 2.1 and
     Lemma 3.5 that the proofs do not use, and the remarks, are not formalized.
   sorry_count: 0
@@ -198,6 +198,14 @@ alignment:
       files: ["SignUncertainty/Discrete/DFT.lean"]
       status: "proved"
     - source: "Proposition 2.2"
+      label: "prop:eigen-reduction-cont"
+      status: "not formalized"
+    - source: "Proposition 2.3"
+      label: "prop:eigen-reduction"
+      lean: ["SignUncertainty.feasible_iff_exists_eigenFeasible"]
+      files: ["SignUncertainty/Discrete/DFT.lean"]
+      status: "proved"
+    - source: "Proposition 2.4"
       label: "prop:strict-sup"
       lean:
         - "SignUncertainty.preparedApprox"
@@ -215,11 +223,6 @@ alignment:
         - "SignUncertainty/NegativeSign/Triangle.lean"
         - "SignUncertainty/UpperBound/Prepared.lean"
         - "SignUncertainty/UpperBound/Upper.lean"
-      status: "proved"
-    - source: "Proposition 2.3"
-      label: "prop:eigen-reduction"
-      lean: ["SignUncertainty.feasible_iff_exists_eigenFeasible"]
-      files: ["SignUncertainty/Discrete/DFT.lean"]
       status: "proved"
     - source: "Proposition 3.1"
       label: "prop:lim-upperbound"
@@ -268,7 +271,6 @@ alignment:
         - "SignUncertainty.integral_abs_stair"
         - "SignUncertainty.integral_stair"
         - "SignUncertainty.cos_transform_stair"
-        - "SignUncertainty.EigenNormalized.abs_le_cos_transform"
       files: ["SignUncertainty/LowerBound/Staircase.lean"]
       status: "proved"
     - source: "Definition 3.6"

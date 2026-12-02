@@ -11,10 +11,10 @@ Conjecture 3.4 of Gonçalves–Oliveira e Silva–Ramos 2023. As in §3 of the m
 combines
 
 * Proposition 3.1, `limsup ≤ A_s(1)` (`eventually_discConst_div_lt`), which discretizes the
-  functions of Proposition 2.2 (`preparedApprox`, `eventually_feasible_of_prepared`);
+  functions of Proposition 2.4 (`preparedApprox`, `eventually_feasible_of_prepared`);
 * Proposition 3.4, `A_s(1) ≤ liminf` (`signConst_le_of_frequently`).
 
-Proposition 2.2 for `s = +1` (`preparedApprox_plus`) rests on (2.14) of
+Proposition 2.4 for `s = +1` (`preparedApprox_plus`) rests on (2.14) of
 Gonçalves–Oliveira e Silva–Ramos 2021, in the form `StrictOriginApproximation`, which is proved
 as `strictOriginApproximation` (`PositiveSign/Regularity.lean`). For `s = -1`
 (`preparedApprox_minus`) it rests on the extremal function of `A₋(1)` and the value `A₋(1) = 1`
@@ -22,7 +22,7 @@ as `strictOriginApproximation` (`PositiveSign/Regularity.lean`). For `s = -1`
 `discConst_neg_le_ceil`), which is not used in this file. The main theorem has no hypotheses.
 
 The form `tendsto_discConst_div_sqrt_of_preparedApprox` of Theorem 1.1, conditional on
-Proposition 2.2, is kept. For `s = -1` it gives the value `1` of the limit
+Proposition 2.4, is kept. For `s = -1` it gives the value `1` of the limit
 (`tendsto_discConst_neg_one`) without the input from Gonçalves–Oliveira e Silva–Ramos 2021.
 
 * Gonçalves–Oliveira e Silva–Ramos 2023: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos,
@@ -56,7 +56,7 @@ theorem tendsto_discConst_of_eventually_feasible {s : ℝ} (hs : s = 1 ∨ s = -
       (sqrt_nonneg _)).trans_lt hq'
 
 set_option doc.verso true in
-/-- Theorem 1.1 of the manuscript for one sign $`s`, assuming the conclusion of Proposition 2.2
+/-- Theorem 1.1 of the manuscript for one sign $`s`, assuming the conclusion of Proposition 2.4
 of the manuscript for $`s` ({lit}`PreparedApprox s`). -/
 theorem tendsto_discConst_div_sqrt_of_preparedApprox {s : ℝ} (hs : s = 1 ∨ s = -1)
     (h : PreparedApprox s) :
@@ -65,7 +65,7 @@ theorem tendsto_discConst_div_sqrt_of_preparedApprox {s : ℝ} (hs : s = 1 ∨ s
     (h R hR).elim fun _ ↦ eventually_feasible_of_prepared hs ((signConst_nonneg s).trans_lt hR)
 
 /-- The case `s = -1` of Theorem 1.1 of the manuscript, with the value `A₋(1) = 1`:
-`A₋^disc(q)/√(2q+1) → 1`. It uses Proposition 2.2 of the manuscript only for `s = -1`
+`A₋^disc(q)/√(2q+1) → 1`. It uses Proposition 2.4 of the manuscript only for `s = -1`
 (`preparedApprox_minus`), and hence not the input from Gonçalves–Oliveira e Silva–Ramos 2021. -/
 theorem tendsto_discConst_neg_one :
     Tendsto (fun q : ℕ ↦ (discConst (-1) q : ℝ) / √(2 * q + 1)) atTop (𝓝 1) := by
@@ -73,7 +73,7 @@ theorem tendsto_discConst_neg_one :
     tendsto_discConst_div_sqrt_of_preparedApprox (.inr rfl) preparedApprox_minus
 
 set_option doc.verso true in
-/-- *Proposition 2.2.* For $`s \in \{+1, -1\}` and $`R > \mathrm A_s(1)` there is a continuous
+/-- *Proposition 2.4.* For $`s \in \{+1, -1\}` and $`R > \mathrm A_s(1)` there is a continuous
 real even $`h` with $`|h(x)| = O((1+x^2)^{-1})` such that $`\hat h = sh`, $`sh(0) < 0` and
 $`h(x) > 0` for all $`|x| \ge R`. -/
 @[blueprint "prop:strict-sup" (autoDeps := true)]
@@ -81,7 +81,7 @@ theorem preparedApprox {s : ℝ} (hs : s = 1 ∨ s = -1) : PreparedApprox s :=
   hs.elim (· ▸ preparedApprox_plus strictOriginApproximation) (· ▸ preparedApprox_minus)
 
 /-- For every `R > A_s(1)` the pair `(⌈R √(2q+1)⌉, q)` is eventually feasible: the construction
-in the proof of Proposition 3.1 of the manuscript, applied to the function of Proposition 2.2. -/
+in the proof of Proposition 3.1 of the manuscript, applied to the function of Proposition 2.4. -/
 theorem eventually_feasible_ceil {s : ℝ} (hs : s = 1 ∨ s = -1) {R : ℝ} (hR : signConst s < R) :
     ∀ᶠ q : ℕ in atTop, FeasibleVec s q ⌈R * √(2 * q + 1)⌉₊ :=
   (preparedApprox hs R hR).elim fun _ ↦

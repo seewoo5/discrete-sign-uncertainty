@@ -27,6 +27,25 @@ sums.
 
 # Sign uncertainty principle
 
+:::proposition "prop:eigen-reduction-cont"
+*Proposition 2.2*, cited from Theorem 1.8 of Gonçalves–Oliveira e Silva–Ramos 2023. For
+$`s \in \{+1, -1\}` and $`d \ge 1`,
+$$`\mathrm A_s(d) = \min\{r(g) : g \in \mathscr A_s(d) \setminus \{0\},\ \hat g = sg\},`
+and the minimum is attained by a radial function $`g` with $`g(0) = 0`. The manuscript uses only
+the inequality $`\mathrm A_s(1) \le r(g)` for an $`s`-eigenfunction $`g \in \mathscr A_s(1)`. The
+formalization does not state the proposition; it proves the parts for $`d = 1` listed below.
+:::
+
+:::proof "prop:eigen-reduction-cont"
+The manuscript cites the proposition. For $`d = 1` the formalization proves the inequality,
+{uses "prop:lim-lowerbound.eigenfunction-radius"}[], and that the minimum is attained. For
+$`s = +1` a self-dual minimizer exists, {uses "cite:GoncalvesOliveiraRamos2021.minimizer"}[];
+the formalization does not show that one with $`g(0) = 0` exists. For $`s = -1` the function
+$`g = \operatorname{sinc}^2 - \max\{1 - |x|, 0\}`, with $`g(0) = 0`, lies in
+$`\mathscr A_-(1)`, {uses "prop:strict-sup.extremal"}[], and $`r(g) = 1 = \mathrm A_-(1)`,
+{uses "cite:GoncalvesOliveiraRamos2023.minus-value"}[].
+:::
+
 {blueprint_node "prop:strict-sup"}
 
 :::proof "prop:strict-sup"
@@ -77,12 +96,13 @@ triangle vanishes on $`|x| \ge 1`, so $`g \ge 0` there; also $`g(0) = 0`, and $`
 
 :::proof "prop:strict-sup.averaging"
 As in the proof of Proposition 3 of Gonçalves–Oliveira e Silva–Ramos 2021, average translates.
+Take $`a = \min\{1/10, (R - 1)/2\}`, so that $`0 < a \le \min\{R - 1, 1/10\}` and $`g(a) > 0`.
 The Fourier transform interchanges the pair of translates $`g(x - a) + g(x + a)` and the cosine
 multiple $`2\cos(2\pi ax)g(x)`, with a minus sign, so $`\hat H = -H`. Since $`g(0) = 0`,
-$`H(0) = 2g(a) > 0`, and every summand is nonnegative when $`|x| \ge 1 + a`. The Gaussian
-transform gives $`\hat\psi = -\psi`; moreover $`\psi(0) = -1`, and $`\psi > 0` on $`|x| \ge 1`
-because $`e^{15\pi x^2/4} > 2` there. With $`a < R - 1`, the function $`H + g(a)\psi` takes the
-value $`g(a) > 0` at the origin and is positive on $`|x| \ge R`.
+$`H(0) = 2g(a) > 0`, and every summand is nonnegative when $`|x| \ge 1 + a`, in particular when
+$`|x| \ge R`. The Gaussian transform gives $`\hat\psi = -\psi`; moreover $`\psi(0) = -1`, and
+$`\psi > 0` on $`|x| \ge 1` because $`e^{15\pi x^2/4} > 2` there. Hence the function
+$`H + g(a)\psi` takes the value $`g(a) > 0` at the origin and is positive on $`|x| \ge R`.
 :::
 
 {blueprint_node "prop:strict-sup.minus"}
@@ -90,8 +110,9 @@ value $`g(a) > 0` at the origin and is positive on $`|x| \ge R`.
 :::proof "prop:strict-sup.minus"
 By {uses "cite:GoncalvesOliveiraRamos2023.minus-lower"}[], $`R > \mathrm A_-(1) \ge 1`. Apply
 {uses "prop:strict-sup.averaging"}[] to the function $`g` of {uses "prop:strict-sup.extremal"}[]:
-$`g(0) = 0`, $`g \ge 0` on $`|x| \ge 1`, and $`g(x) = x - \tfrac{\pi^2}{3}x^2 + O(x^4) > 0` for
-small $`x > 0`.
+$`g(0) = 0`, $`g \ge 0` on $`|x| \ge 1`, and $`g > 0` on $`(0, 1/10]`: for $`0 < x \le 1/10`,
+$`\sin y/y > 1 - y^2/6 > 0` at $`y = \pi x \in (0, 1)` gives
+$`g(x) > (1 - \pi^2x^2/6)^2 - (1 - x) > x(1 - \pi^2x/2) > 0`.
 :::
 
 {blueprint_node "prop:eigen-reduction"}

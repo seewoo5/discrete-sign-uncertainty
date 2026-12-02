@@ -9,8 +9,9 @@ import ForMathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 `t κ₀ ≡ -1 (mod N₀)`, `L(x) = ∏_{j=1}^{κ₀-1} (x - cos(2πtj/N₀)) / (1 - cos(2πtj/N₀))`, as in
 (4.3). By the proof of Lemma 3.5 of Bachoc–Pêcher–Thiéry, the roots of `L` are the numbers
 `cos(2π⌊jN₀/κ₀⌋/N₀)`, `1 ≤ j < κ₀`, so `L` is the polynomial `L₀` of (9) of Bachoc–Pêcher–Thiéry
-for `(k, d) = (N₀, κ₀)`. This identification is not needed here, because the two positivity
-properties are proved directly.
+for `(k, d) = (N₀, κ₀)`. The formalization does not need this identification: it follows their
+proofs of (14), below, and of Lemma 3.6, in `Coefficients.lean`, which apply to the roots in the
+form `cos(2πts/N₀)` directly.
 
 * `cosPoly_cos_eq_zero` (Lemma 4.3(1)): `L(cos(2πtk/N₀)) = 0` for `1 ≤ |k| < κ₀`.
 * `cosPoly_nonneg` (Lemma 4.3(2), first part): `L ≥ 0` at every vertex cosine `cos(2πs/N₀)`,

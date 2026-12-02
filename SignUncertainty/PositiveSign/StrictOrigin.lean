@@ -9,7 +9,7 @@ combined in `strict_origin_schwartz`; these are results of that paper, not of th
 Together with Step 1 of §2.1 of Gonçalves–Oliveira e Silva–Ramos 2021 they give the
 strict-origin approximation (2.14) of Gonçalves–Oliveira e Silva–Ramos 2021
 (`strictOriginApproximation` in `Regularity.lean`), which the manuscript cites in the proof of
-Proposition 2.2 for `s = +1`.
+Proposition 2.4 for `s = +1`.
 
 Let `F ∈ 𝒜₊(1)` be self-dual with `F ≥ 0` on `|x| ≥ r`, taking negative values arbitrarily close
 to `0⁺`.

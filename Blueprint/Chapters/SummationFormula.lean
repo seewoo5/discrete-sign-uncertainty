@@ -55,8 +55,11 @@ $`t\kappa_0 \equiv -1 \pmod{N_0}`.
 
 The manuscript identifies $`L` with the polynomial $`L_0` of Bachoc, Pêcher and Thiéry, by the
 proof of their Lemma 3.5, and cites them for parts (2) and (3) of Lemma 4.3. The formalization
-proves (2) and (3) directly for the product (4.3), so it needs neither the floor indices
-$`\lfloor jN_0/\kappa_0\rfloor` nor the identification.
+follows their proofs of (14) and of Lemma 3.6, with $`(k, d) = (N_0, \kappa_0)`. Both apply to the
+product (4.3) as it stands: their proof of Lemma 3.6 writes the roots as
+$`T_s(x) = \cos(s\theta)` with $`x = \cos\theta`, $`\theta = 2\pi t/N_0`, their (15), and the roots
+of $`j` and $`\kappa_0 - j` are adjacent vertex cosines in either form. So the formalization needs
+neither the floor indices $`\lfloor jN_0/\kappa_0\rfloor` nor the identification.
 
 {blueprint_node "eqn:BPT-Lpoly"}
 
@@ -72,7 +75,7 @@ In the formalization the sum in (3) runs over $`|m| \le \kappa_0`, with $`\mu_{\
 :::proof "lem:bpt-polynomial"
 (1) The factor with $`j = |k|` vanishes, since cosine is even.
 
-(2) The first assertion is equation (14) of Bachoc–Pêcher–Thiéry, proved directly. The
+(2) The first assertion is equation (14) of Bachoc–Pêcher–Thiéry, proved by their argument. The
 denominators $`1 - \cos(2\pi tj/N_0)` are nonnegative, so it suffices to treat the numerator.
 Pair the roots of $`j` and $`\kappa_0 - j`: since $`t\kappa_0 \equiv -1`,
 $`\cos(2\pi t(\kappa_0 - j)/N_0) = \cos(2\pi(tj + 1)/N_0)`, so the two roots are the cosines of
@@ -88,21 +91,28 @@ nonnegative by the first assertion.
 
 (3) The manuscript cites equation (11) and Lemma 3.6 of Bachoc–Pêcher–Thiéry, with
 $`\mu_0 = \lambda_0` and $`\mu_{\pm m} = \lambda_m/2` for the Chebyshev coefficients
-$`\lambda_m`. The formalization proves it as follows.
-Put $`\zeta = e^{-2\pi it/N_0}` and $`Q(z) = \prod_{j=1}^{\kappa_0 - 1}(1 - \zeta^j z) =
-\sum_a \gamma_a z^a`. The factorization
-$`2e^{i\theta}(\cos\theta - \cos\varphi) =
-(1 - e^{i\varphi}e^{i\theta})(1 - e^{-i\varphi}e^{i\theta})`
-gives
-$$`P(1)\,L(\cos\theta) = e^{-i(\kappa_0 - 1)\theta}\,Q(e^{i\theta})\,\overline{Q}(e^{i\theta})`
-with $`P(1) = 2^{\kappa_0 - 1}\prod_{j=1}^{\kappa_0 - 1}(1 - \cos(2\pi tj/N_0)) > 0`,
-so $`\mu_m = P(1)^{-1}\sum_{a + b = m + \kappa_0 - 1}\gamma_a\overline{\gamma_b}`, which is real
-and vanishes for $`|m| \ge \kappa_0`. For the signs, the functional equation
-$`(1 - \zeta z)Q(\zeta z) = (1 - \zeta^{\kappa_0}z)Q(z)` gives
-$`\gamma_m/\gamma_{m-1} = e^{i\pi/N_0}\sin(\pi(\rho_m - 1)/N_0)/\sin(\pi\rho_m/N_0)` with
-$`\rho_m = (-tm \bmod N_0)`, so $`\gamma_a = e^{i\pi a/N_0}c_a` with $`c_a \ge 0`. Hence
-$`\operatorname{Re}(\gamma_a\overline{\gamma_b}) = c_ac_b\cos(\pi(a - b)/N_0) \ge 0`, since
-$`|a - b| < \kappa_0 < N_0/2`.
+$`\lambda_m`. The formalization follows their proof of Lemma 3.6, with $`\theta = 2\pi t/N_0` and
+$`X = e^{i\theta}`, so that the roots of $`L` are $`\cos(s\theta) = \cos\theta_s`.
+With $`2y = Y + 1/Y`, their (17) reads
+$$`\prod_{s=1}^{\kappa_0 - 1}(Y - X^s)(Y - X^{-s})
+= Y^{\kappa_0 - 1}\sum_{|\ell| < \kappa_0}Q'_\ell Y^\ell,`
+and $`L(\cos\varphi) = \sum_m \mu_m e^{im\varphi}` with $`\mu_m = Q'_m/P(1)`, where
+$`P(1) = 2^{\kappa_0 - 1}\prod_{s=1}^{\kappa_0 - 1}(1 - \cos(s\theta)) > 0`. Multiplying (17) by
+$`Y - 1` gives $`P(Y) = \prod_{|s| < \kappa_0}(Y - X^s) = \sum_j C_jY^j` with
+$`C_j = Q'_{j - \kappa_0} - Q'_{j - \kappa_0 + 1}`, their (19)–(20). Substituting $`XY` for $`Y`
+shifts the roots, and comparing coefficients gives their (21)–(22):
+$$`(X^j - 1)C_j = (X^{j - \kappa_0} - X^{\kappa_0})C_{j-1},\qquad
+C_j\sin(j\theta/2) = \sin((j/2 - \kappa_0)\theta)\,C_{j-1}.`
+For $`1 \le j < 2\kappa_0` with $`j \ne \kappa_0`, the two sines have the same sign, by their
+computation: with $`t\kappa_0 + 1 = N_0v` and $`jv = \kappa_0n + e`, $`0 < e < \kappa_0`,
+$`j\theta/2 = n\pi + \pi(eN_0 - j)/(\kappa_0N_0)` and
+$`(j/2 - \kappa_0)\theta = (n - 2v)\pi + \pi(eN_0 - j + 2\kappa_0)/(\kappa_0N_0)`, and both
+fractions lie in $`(0, 1)`. At $`j = \kappa_0` the ratio of the sines is $`-1`. Since
+$`C_0 = -1`, induction on $`j` gives $`C_j < 0` for $`j < \kappa_0` and $`C_j > 0` for
+$`\kappa_0 \le j < 2\kappa_0`. Hence
+$`Q'_0 \ge Q'_1 \ge \dots \ge Q'_{\kappa_0 - 1} \ge 0`, their (18), and
+$`Q'_0 \ge Q'_{-1} \ge \dots \ge Q'_{-(\kappa_0 - 1)} \ge 0`, which they get from the symmetry
+$`Q'_{-\ell} = Q'_\ell`. So $`\mu_m \ge 0`.
 :::
 
 # The construction

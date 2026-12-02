@@ -169,7 +169,12 @@ lemma integral_mul_indicator {h g : ℝ → ℝ} {T : Set ℝ} (hT : MeasurableS
 
 set_option doc.verso true in
 /-- A step of the proof of Proposition 3.4: a weak limit $`F_0` of the step functions $`F_j` is not
-zero. -/
+zero. Suppose $`F_0 = 0` and let $`I = [-T, T]` with $`T > R`. The mass of $`F_j` outside $`I`
+tends to zero. For $`x \in I`, the discrete Fourier identity
+$`sF_j(x) = \int S_{N_j}f_j(y)\cos(2\pi[x]_j[y]_j)\,dy` and the rounding error give
+$`|F_j(x)| \le |\int_I F_j(y)\cos(2\pi xy)\,dy| + \int_{I^c}|F_j| + 2\pi(T + 1)/\sqrt{N_j}`, which
+tends to zero by weak convergence. Since $`|F_j| \le 1`, dominated convergence gives
+$`\int_I |F_j| \to 0`, contradicting $`\|F_j\|_1 = 1`. -/
 @[blueprint "prop:lim-lowerbound.nonzero" (autoDeps := true)]
 theorem LimitData.not_ae_eq_zero_of_weakTo (hs : s = 1 ∨ s = -1) (hD : LimitData s R qs fs)
     (hw : WeakTo (fun l ↦ stair (qs l) (fs l)) F) : ¬ (F =ᵐ[volume] 0) := by
@@ -180,7 +185,6 @@ theorem LimitData.not_ae_eq_zero_of_weakTo (hs : s = 1 ∨ s = -1) (hD : LimitDa
     fun g hg ↦ integral_eq_zero_of_ae (f := fun x ↦ F x * g x)
       (hF0.mono fun x hx ↦ by simp [hx]) ▸ hw g hg
   set B : ℝ := |R| + 1
-  have hB1 : 1 ≤ B := le_add_of_nonneg_left (abs_nonneg R)
   set S : Set ℝ := Set.Icc (-B) B with hSdef
   have hSm : MeasurableSet S := measurableSet_Icc
   -- the exterior mass `e_l = ∫_{Sᶜ} |u_l| = ∫_{Sᶜ} u_l ≤ -∫_S u_l` tends to `0`
@@ -193,56 +197,30 @@ theorem LimitData.not_ae_eq_zero_of_weakTo (hs : s = 1 ∨ s = -1) (hD : LimitDa
       abs_of_nonneg (hD.tail l x ((le_abs_self R).trans <|
         (le_add_of_nonneg_right zero_le_one).trans (not_le.1 (abs_le.not.2 hx)).le))
     linarith [integral_add_compl hSm (hui l), hD.integral_nonpos l]
-  -- `b_l(ξ) = ∫_S u_l(x) cos(2πxξ) → 0` pointwise, uniformly Lipschitz in `ξ`
-  set b : ℕ → ℝ → ℝ := fun l ξ ↦ ∫ x in S, u l x * Real.cos (2 * π * x * ξ) with hb_def
-  have hi : ∀ l ζ, Integrable fun x ↦ u l x * Real.cos (2 * π * x * ζ) := fun l ζ ↦
-    (hui l).mul_bdd (c := 1) (by fun_prop) (.of_forall fun x ↦ Real.abs_cos_le_one _)
-  have hb : ∀ ξ, Tendsto (fun l ↦ b l ξ) atTop (𝓝 0) := fun ξ ↦ by
-    simpa [integral_mul_indicator hSm] using hw0 _ (memLp_two_of_bound_of_finite hSm
-      measure_Icc_lt_top.ne (by fun_prop) fun x ↦ Real.abs_cos_le_one (2 * π * x * ξ))
-  have hblip : ∀ l ξ η, |b l ξ - b l η| ≤ 2 * π * B * |ξ - η| := fun l ξ η ↦ by
-    rw [hb_def, ← integral_sub (hi l ξ).integrableOn (hi l η).integrableOn]
-    refine (norm_integral_le_of_norm_le (G := ℝ)
-      ((hui l).abs.integrableOn.mul_const (2 * π * B * |ξ - η|))
-      (ae_restrict_of_forall_mem hSm fun x hx ↦ ?_)).trans ?_
-    · rw [← mul_sub, norm_mul]
-      refine mul_le_mul_of_nonneg_left ((Real.abs_cos_sub_cos_le _ _).trans ?_) (abs_nonneg _)
-      rw [← mul_sub, abs_mul, abs_mul, abs_of_pos Real.two_pi_pos]
-      gcongr
-      exact abs_le.2 hx
-    · rw [integral_mul_const]
-      exact mul_le_of_le_one_left (by positivity) <| (setIntegral_le_integral (hui l).abs
-        (.of_forall fun x ↦ abs_nonneg _)).trans_eq (hD.integral_abs l)
-  set ε : ℝ := 1 / (2 * π * B + 1)
-  have hε : 0 < ε := by positivity
-  obtain ⟨l, hl1, hl2⟩ := ((eventually_forall_abs_le_of_lipschitz (by positivity) hblip hb
-    (isCompact_Icc (a := -(B + 1)) (b := B + 1)) hε).and (he.eventually (gt_mem_nhds hε))).exists
-  -- by the sampled identity (3.13), `|u_l| ≤ π ε` on `S`
-  have hcos : ∀ ξ, |∫ x, u l x * Real.cos (2 * π * x * ξ)| ≤ |b l ξ| + e l := fun ξ ↦ by
-    rw [← integral_add_compl hSm (hi l ξ)]
-    refine (abs_add_le _ _).trans (add_le_add_right (norm_integral_le_of_norm_le (G := ℝ)
-      (hui l).abs.integrableOn (.of_forall fun x ↦ ?_)) _)
-    rw [norm_mul]
-    exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
-  have hpt : ∀ x ∈ S, |u l x| ≤ π / 2 * (ε + ε) := fun x hx ↦ by
-    change |stair (qs l) (fs l) x| ≤ _
-    obtain ⟨n, hn, hxn⟩ | hc := em (∃ n ∈ residues (qs l), x ∈ cell (qs l) n)
-    · rw [stair_eq_of_mem hn hxn]
-      refine ((hD.eigen l).abs_le_cos_transform hs hn).trans (mul_le_mul_of_nonneg_left
-        ((hcos _).trans (add_le_add (hl1 _ ?_) hl2.le)) (by positivity))
-      obtain ⟨h1, h2⟩ := abs_sub_lt_iff.1 (mem_cell_iff.1 hxn)
-      have : mesh (qs l) ≤ 1 := inv_le_one_of_one_le₀ (by simp [Real.one_le_sqrt])
-      exact Set.mem_Icc.2 ⟨by linarith [hx.1], by linarith [hx.2]⟩
-    · rw [stair_eq_zero fun n hn hxn ↦ hc ⟨n, hn, hxn⟩, abs_zero]
-      positivity
-  have hSint : ∫ x in S, |u l x| ≤ π / 2 * (ε + ε) * (2 * B) := by
-    have := (le_abs_self _).trans (norm_setIntegral_le_of_norm_le_const (μ := volume)
-      (f := fun x ↦ |u l x|) measure_Icc_lt_top fun x hx ↦ (abs_abs (u l x)).trans_le (hpt x hx))
-    rwa [Real.volume_real_Icc_of_le (by linarith), sub_neg_eq_add, ← two_mul B] at this
-  have htotal : (∫ x in S, |u l x|) + e l = 1 :=
+  have htotal (l : ℕ) : (∫ x in S, |u l x|) + e l = 1 :=
     (integral_add_compl hSm (hui l).abs).trans (hD.integral_abs l)
-  have hεB : (2 * π * B + 1) * ε = 1 := mul_one_div_cancel (by positivity)
-  linarith
+  -- `b_l(x) = ∫_S u_l(y) cos(2πxy) dy → 0` for every `x`, by weak convergence
+  set b : ℕ → ℝ → ℝ := fun l x ↦ ∫ y in S, u l y * Real.cos (2 * π * x * y)
+  have hb (x : ℝ) : Tendsto (fun l ↦ b l x) atTop (𝓝 0) := by
+    simpa [integral_mul_indicator hSm] using hw0 _ (memLp_two_of_bound_of_finite hSm
+      measure_Icc_lt_top.ne (by fun_prop) fun y ↦ Real.abs_cos_le_one (2 * π * x * y))
+  -- hence `u_l(x) → 0` on `S`, and `∫_S |u_l| → 0` by dominated convergence with the bound `1`
+  have hmesh : Tendsto (fun l ↦ mesh (qs l)) atTop (𝓝 0) :=
+    (tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right _ 1
+      ((tendsto_natCast_atTop_atTop.comp hD.tendsto).const_mul_atTop two_pos)))).congr fun l ↦ by
+        simp [mesh, Function.comp_def]
+  have hlim (x : ℝ) (hx : x ∈ S) : Tendsto (fun l ↦ |u l x|) atTop (𝓝 0) := by
+    refine squeeze_zero (fun l ↦ abs_nonneg _) (fun l ↦ (hD.eigen l).abs_stair_le hs hx) ?_
+    simpa using ((hb x).abs.add he).add (hmesh.const_mul (2 * π * (B + 1)))
+  have : IsFiniteMeasure (volume.restrict S) := isFiniteMeasure_restrict.2 measure_Icc_lt_top.ne
+  have hdom : Tendsto (fun l ↦ ∫ x in S, |u l x|) atTop (𝓝 0) := by
+    simpa using tendsto_integral_of_dominated_convergence (μ := volume.restrict S)
+      (fun _ ↦ (1 : ℝ)) (fun l ↦ (hui l).abs.aestronglyMeasurable.restrict) (integrable_const 1)
+      (fun l ↦ .of_forall fun x ↦ by
+        simpa using (hD.eigen l).abs_stair_le_one hs x)
+      (ae_restrict_of_forall_mem hSm hlim)
+  have h1 := tendsto_nhds_unique (hdom.add he) (tendsto_const_nhds.congr fun l ↦ (htotal l).symm)
+  norm_num at h1
 
 /-- Fubini for the cosine transform: `∫ g · ĥ = ∫ h · ĝ`. -/
 lemma integral_mul_cosTransform_comm {g h : ℝ → ℝ} (hg : Integrable g) (hh : Integrable h) :

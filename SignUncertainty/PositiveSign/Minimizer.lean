@@ -9,7 +9,7 @@ This file proves a result of §3 of Gonçalves–Oliveira e Silva–Steinerberge
 manuscript: `A₊(1)` is attained by a self-dual function. Gonçalves–Oliveira e Silva–Ramos 2021
 cite it in Step 1 of their §2.1. The formalization uses it to prove the strict-origin
 approximation (2.14) of Gonçalves–Oliveira e Silva–Ramos 2021 (`strictOriginApproximation` in
-`Regularity.lean`), which the manuscript cites in the proof of Proposition 2.2 for `s = +1`.
+`Regularity.lean`), which the manuscript cites in the proof of Proposition 2.4 for `s = +1`.
 
 * Gonçalves–Oliveira e Silva–Steinerberger 2017: F. Gonçalves, D. Oliveira e Silva,
   S. Steinerberger, *Hermite polynomials, linear flows on the torus, and an uncertainty principle

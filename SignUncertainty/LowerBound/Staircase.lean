@@ -2,7 +2,9 @@ import SignUncertainty.Discrete.DFT
 /-!
 # The staircase interpolation and its exact identities
 
-The step function (3.8) and Lemma 3.5 of the manuscript.
+The step function (3.8) and Lemma 3.5 of the manuscript, and the discrete Fourier identity with its
+rounding error that the proof of Proposition 3.4 uses to show that the limit is not zero
+(`dft_eq_integral_stair`, `EigenNormalized.abs_stair_le`).
 
 For a vector `f` on the centered residues and `Δ = (2q+1)^{-1/2}`, the zero-extended
 staircase is `S_N f = ∑_{|n| ≤ q} f(n) 1_{cell n}`, where `cell n` is the open interval
@@ -130,25 +132,100 @@ lemma cos_transform_stair (f : ℤ → ℝ) (ξ : ℝ) :
     mul_left_comm (π * ξ), hcell, sin_sub_sin]
   exact sum_congr rfl fun _ _ ↦ by ring_nf
 
-set_option doc.verso true in
-/-- The sampled identity (3.13), in the form used for nonvanishing:
-$`|f(m)| \le (\pi/2)\,\bigl|\int S_N f(x)\cos(2\pi xm\Delta)\,dx\bigr|` for normalized
-eigenvectors and $`|m| \le q`. -/
-lemma EigenNormalized.abs_le_cos_transform {s : ℝ} (hs : s = 1 ∨ s = -1) {f : ℤ → ℝ}
-    (hf : EigenNormalized s q f) {m : ℤ} (hm : m ∈ residues q) :
-    |f m| ≤ π / 2 * |∫ x, stair q f x * Real.cos (2 * π * x * (m * mesh q))| := by
-  have habs : |s| = 1 := (abs_eq zero_le_one).2 hs
-  rcases eq_or_ne m 0 with rfl | hm0
-  · simp [integral_stair, hf.eigen 0 hm, habs, le_mul_of_one_le_left, one_le_pi_div_two]
-  have key : π * m / (2 * q + 1) * ∫ x, stair q f x * Real.cos (2 * π * x * (m * mesh q)) =
-      Real.sin (π * m / (2 * q + 1)) * (s * f m) := by
-    simp_rw [← hf.eigen m hm, dft, div_eq_mul_inv, ← mesh_sq]
-    linear_combination (norm := ring_nf) mesh q * cos_transform_stair f (m * mesh q)
-  have hJ := Real.mul_abs_le_abs_sin (x := π * m / (2 * q + 1)) <| by
-    simp (disch := positivity) only [abs_div, abs_mul, abs_of_nonneg, div_le_iff₀]
-    nlinarith [pi_pos, (by exact_mod_cast mem_residues.1 hm : |(m : ℝ)| ≤ q)]
-  have h := congrArg abs key
-  simp only [abs_mul, habs, one_mul, div_mul_eq_mul_div 2 π, div_le_iff₀ pi_pos] at h hJ
-  nlinarith [abs_nonneg (f m), pi_pos, (by positivity : 0 < |π * m / (2 * q + 1)|)]
+/-- The discrete Fourier identity used in the proof of Proposition 3.4: $`\hat f(n)` is the
+integral of the step function with values $`f(m)\cos(2\pi(n\Delta)(m\Delta))`. For $`x` in the
+interval of $`n` this is $`\hat f(n) = \int S_N f(y)\cos(2\pi[x][y])\,dy`, where $`[y]` is the
+center of the interval containing $`y`. -/
+lemma dft_eq_integral_stair (f : ℤ → ℝ) (n : ℤ) :
+    dft q f n =
+      ∫ y, stair q (fun m ↦ f m * Real.cos (2 * π * (n * mesh q) * (m * mesh q))) y := by
+  rw [integral_stair_eq_mesh_mul_sum, dft]
+  refine congrArg _ (sum_congr rfl fun m _ ↦ congrArg _ (congrArg _ ?_))
+  rw [div_eq_mul_inv, ← mesh_sq]
+  ring
+
+/-- The step function with values `f(m) cos(a (mΔ))` is bounded by `|S_N f|`. -/
+lemma abs_stair_mul_cos_le (f : ℤ → ℝ) (a y : ℝ) :
+    |stair q (fun m ↦ f m * Real.cos (a * (m * mesh q))) y| ≤ |stair q f y| := by
+  obtain ⟨m, hm, hym⟩ | hc := em (∃ m ∈ residues q, y ∈ cell q m)
+  · rw [stair_eq_of_mem hm hym, stair_eq_of_mem hm hym, abs_mul]
+    exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
+  · simp [stair_eq_zero fun m hm hym ↦ hc ⟨m, hm, hym⟩]
+
+/-- The rounding error in the proof of Proposition 3.4: if `x` lies in the interval of `n`, and
+`|x|, |y| ≤ B`, then replacing `[x][y]` by `xy` changes the integrand of `dft_eq_integral_stair` by
+at most `2π(B + 1)Δ |S_N f(y)|`. -/
+lemma abs_stair_mul_cos_sub_le (f : ℤ → ℝ) {n : ℤ} {x y B : ℝ} (hxn : x ∈ cell q n)
+    (hx : |x| ≤ B) (hy : |y| ≤ B) :
+    |stair q (fun m ↦ f m * Real.cos (2 * π * (n * mesh q) * (m * mesh q))) y -
+        stair q f y * Real.cos (2 * π * x * y)| ≤
+      |stair q f y| * (2 * π * (B + 1) * mesh q) := by
+  have hΔ := mesh_pos q
+  have hΔ1 : mesh q ≤ 1 := inv_le_one_of_one_le₀ (by simp [Real.one_le_sqrt])
+  obtain ⟨m, hm, hym⟩ | hc := em (∃ m ∈ residues q, y ∈ cell q m)
+  · rw [stair_eq_of_mem hm hym, stair_eq_of_mem hm hym, ← mul_sub, abs_mul]
+    refine mul_le_mul_of_nonneg_left ((Real.abs_cos_sub_cos_le _ _).trans ?_) (abs_nonneg _)
+    obtain ⟨h1, h2⟩ := abs_sub_lt_iff.1 (mem_cell_iff.1 hxn)
+    obtain ⟨h3, h4⟩ := abs_sub_lt_iff.1 (mem_cell_iff.1 hym)
+    obtain ⟨h5, h6⟩ := abs_le.1 hx
+    obtain ⟨h7, h8⟩ := abs_le.1 hy
+    have key : |n * mesh q * (m * mesh q) - x * y| ≤ (B + 1) * mesh q := by
+      rw [abs_le]
+      constructor <;> nlinarith
+    calc |2 * π * (n * mesh q) * (m * mesh q) - 2 * π * x * y|
+        = 2 * π * |n * mesh q * (m * mesh q) - x * y| := by
+          rw [show 2 * π * (n * mesh q) * (m * mesh q) - 2 * π * x * y =
+            2 * π * (n * mesh q * (m * mesh q) - x * y) by ring, abs_mul,
+            abs_of_pos Real.two_pi_pos]
+      _ ≤ 2 * π * ((B + 1) * mesh q) := by gcongr
+      _ = 2 * π * (B + 1) * mesh q := by ring
+  · simp [stair_eq_zero fun m hm hym ↦ hc ⟨m, hm, hym⟩]
+
+/-- The pointwise bound in the proof of Proposition 3.4: for a normalized eigenvector and
+`x ∈ I = [-B, B]`,
+`|S_N f(x)| ≤ |∫_I S_N f(y) cos(2πxy) dy| + ∫_{Iᶜ} |S_N f| + 2π(B + 1)Δ`. It combines
+`dft_eq_integral_stair`, `f̂ = sf` and the rounding error. -/
+lemma EigenNormalized.abs_stair_le {s : ℝ} (hs : s = 1 ∨ s = -1) {f : ℤ → ℝ}
+    (hf : EigenNormalized s q f) {B x : ℝ} (hx : x ∈ Set.Icc (-B) B) :
+    |stair q f x| ≤ |∫ y in Set.Icc (-B) B, stair q f y * Real.cos (2 * π * x * y)| +
+      (∫ y in (Set.Icc (-B) B)ᶜ, |stair q f y|) + 2 * π * (B + 1) * mesh q := by
+  set I : Set ℝ := Set.Icc (-B) B
+  have hI : MeasurableSet I := measurableSet_Icc
+  have hext : 0 ≤ ∫ y in Iᶜ, |stair q f y| := setIntegral_nonneg hI.compl fun _ _ ↦ abs_nonneg _
+  have hB : 0 ≤ B := by linarith [hx.1, hx.2]
+  obtain ⟨n, hn, hxn⟩ | hc := em (∃ n ∈ residues q, x ∈ cell q n)
+  swap
+  · rw [stair_eq_zero fun n hn hxn ↦ hc ⟨n, hn, hxn⟩, abs_zero]
+    have := mesh_pos q
+    positivity
+  set g : ℤ → ℝ := fun m ↦ f m * Real.cos (2 * π * (n * mesh q) * (m * mesh q))
+  have hgi : Integrable (stair q g) := integrable_stair _ _
+  have hfi : Integrable (stair q f) := integrable_stair _ _
+  have hci : Integrable fun y ↦ stair q f y * Real.cos (2 * π * x * y) :=
+    hfi.mul_bdd (c := 1) (by fun_prop) (.of_forall fun y ↦ Real.abs_cos_le_one _)
+  -- `|S_N f(x)| = |s f(n)| = |f̂(n)| = |∫ S_N g|`
+  have hid : |stair q f x| = |∫ y, stair q g y| := by
+    rw [stair_eq_of_mem hn hxn, ← dft_eq_integral_stair, hf.eigen n hn, abs_mul,
+      (abs_eq zero_le_one).2 hs, one_mul]
+  -- the exterior part and the rounding error on `I`
+  have hout : |∫ y in Iᶜ, stair q g y| ≤ ∫ y in Iᶜ, |stair q f y| :=
+    abs_integral_le_integral_abs.trans (setIntegral_mono hgi.abs.integrableOn hfi.abs.integrableOn
+      fun y ↦ by simpa [g, mul_assoc] using abs_stair_mul_cos_le f (2 * π * (n * mesh q)) y)
+  have hin : |(∫ y in I, stair q g y) - ∫ y in I, stair q f y * Real.cos (2 * π * x * y)| ≤
+      2 * π * (B + 1) * mesh q := by
+    rw [← integral_sub hgi.integrableOn hci.integrableOn]
+    refine abs_integral_le_integral_abs.trans <| (setIntegral_mono_on
+      (hgi.integrableOn.sub hci.integrableOn).abs (hfi.abs.integrableOn.mul_const _) hI
+      fun y hy ↦ abs_stair_mul_cos_sub_le f hxn (abs_le.2 hx) (abs_le.2 hy)).trans ?_
+    rw [integral_mul_const]
+    refine mul_le_of_le_one_left (by have := mesh_pos q; positivity) ?_
+    exact (setIntegral_le_integral hfi.abs (.of_forall fun _ ↦ abs_nonneg _)).trans_eq
+      ((integral_abs_stair f).trans hf.norm)
+  rw [hid, ← integral_add_compl hI hgi]
+  have h1 := abs_add_le ((∫ y in I, stair q g y) - ∫ y in I, stair q f y * Real.cos (2 * π * x * y))
+    (∫ y in I, stair q f y * Real.cos (2 * π * x * y))
+  have h2 := abs_add_le (∫ y in I, stair q g y) (∫ y in Iᶜ, stair q g y)
+  simp only [sub_add_cancel] at h1
+  linarith
 
 end SignUncertainty

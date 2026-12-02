@@ -4,9 +4,9 @@ import SignUncertainty.LowerBound.WeakFourier
 # Prepared functions for the negative sign
 
 Let `g` be a real even `-1`-eigenfunction with `g(0) = 0`, `g ≥ 0` on `|x| ≥ 1`, and `g > 0` just
-to the right of `0`; the extremal function `sincSq - tri` of `A₋(1)` is one. For small `a > 0`,
-since `ĝ = -g`, the function `G = g(· - a) + g(· + a) + 2g` has Fourier transform
-`-(2 + 2 cos(2πa·)) g`, and `(2 + 2 cos(2πa·)) g` has Fourier transform `-G`. So
+to the right of `0` (on `(0, 1/10]`); the extremal function `sincSq - tri` of `A₋(1)` is one. For
+`0 < a ≤ 1/10`, since `ĝ = -g`, the function `G = g(· - a) + g(· + a) + 2g` has Fourier
+transform `-(2 + 2 cos(2πa·)) g`, and `(2 + 2 cos(2πa·)) g` has Fourier transform `-G`. So
 
 `H = G + (2 + 2 cos(2πa·)) g`
 
@@ -19,7 +19,7 @@ minimizer; no Schwartz regularization is needed for the `O((1+x²)⁻¹)` decay 
 Strict positivity of the tail comes from the Gaussian `-1`-eigenfunction
 `ψ = e^{-πx²/4} - 2e^{-4πx²}`, which has `ψ(0) = -1` and `ψ > 0` on `|x| ≥ 1`. The prepared
 function is `H + g(a) ψ`, with value `g(a) > 0` at the origin. This is the proof of
-Proposition 2.2 of the manuscript for `s = -1`; for `s = +1` it adds a Gaussian to a
+Proposition 2.4 of the manuscript for `s = -1`; for `s = +1` it adds a Gaussian to a
 strict-origin function.
 -/
 
@@ -162,12 +162,13 @@ private lemma exists_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x,
     (mul_nonneg (by linarith) (htail _ (by linarith)))
 
 set_option doc.verso true in
-/-- The averaging step of the proof of Proposition 2.2 of the manuscript for $`s = -1`. Let $`g` be
+/-- The averaging step of the proof of Proposition 2.4 of the manuscript for $`s = -1`. Let $`g` be
 continuous, even and $`O((1+x^2)^{-1})`, with $`\hat g = -g`, $`g(0) = 0`, $`g \ge 0` on
-$`|x| \ge 1`, and $`g > 0` on $`(0, 1/10]`. For $`R > 1` and a small $`a > 0`, put
+$`|x| \ge 1`, and $`g > 0` on $`(0, 1/10]`. For $`R > 1` and $`0 < a \le \min\{R - 1, 1/10\}`,
+put
 $`H(x) = g(x - a) + g(x + a) + (4 + 2\cos 2\pi ax)\,g(x)` and
 $`\psi(x) = e^{-\pi x^2/4} - 2e^{-4\pi x^2}`. Then $`H + g(a)\psi` has the properties of
-Proposition 2.2 at the radius $`R`. -/
+Proposition 2.4 at the radius $`R`. -/
 @[blueprint "prop:strict-sup.averaging" (autoDeps := true)]
 theorem exists_prepared_of_extremal {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
     {C : ℝ} (hd : Decay g C) (hF : ∀ ξ, cosTransform g ξ = -g ξ) (h0 : g 0 = 0)

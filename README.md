@@ -103,7 +103,7 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`SignUncertainty.PositiveSign.StepOne.Window`](SignUncertainty/PositiveSign/StepOne/Window.lean) | A numerical bound for the window integral |
 | [`SignUncertainty.PositiveSign.StrictOrigin`](SignUncertainty/PositiveSign/StrictOrigin.lean) | From negativity near the origin to Schwartz strict-origin functions |
 | [`SignUncertainty.UpperBound.Prepared`](SignUncertainty/UpperBound/Prepared.lean) | Prepared functions |
-| [`SignUncertainty.UpperBound.Upper`](SignUncertainty/UpperBound/Upper.lean) | The discretization step of Proposition 3.1 and the case `s = +1` of Proposition 2.2 |
+| [`SignUncertainty.UpperBound.Upper`](SignUncertainty/UpperBound/Upper.lean) | The discretization step of Proposition 3.1 and the case `s = +1` of Proposition 2.4 |
 
 </details>
 

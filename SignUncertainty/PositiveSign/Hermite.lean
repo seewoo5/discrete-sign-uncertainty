@@ -11,7 +11,7 @@ Silva–Steinerberger 2017, a result of that paper, not of the manuscript. Gonç
 Silva–Ramos 2021 use this bound in Step 1 of their §2.1. The formalization uses it, through that
 step (`exists_neg_near_origin`), to prove the strict-origin approximation (2.14) of
 Gonçalves–Oliveira e Silva–Ramos 2021 (`strictOriginApproximation` in `Regularity.lean`), which
-the manuscript cites in the proof of Proposition 2.2 for `s = +1`.
+the manuscript cites in the proof of Proposition 2.4 for `s = +1`.
 
 The eigenfunction below was found for the formalization; it need not be the test function of
 Gonçalves–Oliveira e Silva–Steinerberger 2017. It is a combination of the four Hermite functions
