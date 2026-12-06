@@ -15,16 +15,16 @@ Let `F ∈ 𝒜₊(1)` be self-dual with `F ≥ 0` on `|x| ≥ r`, taking negati
 to `0⁺`.
 
 * (The proof of Proposition 3 of Gonçalves–Oliveira e Silva–Ramos 2021, which states
-  `Ã₊(1) ≤ A₊(1)`.) For `x₀ > 0` small with `F(x₀) < 0`, `G = F(· - x₀) + F(· + x₀) + 2F` has
-  `Ĝ = (2 + 2 cos(2πx₀·)) F`. That proof dilates `G` and then adds its Fourier transform; here no
-  dilation is needed: `H = G + Ĝ` is self-dual with `H(0) ≤ 2F(x₀) < 0` and `H ≥ 0` on
-  `|x| ≥ r + x₀`.
+  `Ã₊(1) ≤ A₊(1)`.) For `a > 0` small with `F(a) < 0`, `G = F(· - a) + F(· + a) + 2F` has
+  `Ĝ = (2 + 2 cos(2πa·)) F`. That proof dilates `G` and then adds its Fourier transform; here no
+  dilation is needed: `H = G + Ĝ` is self-dual with `H(0) ≤ 2F(a) < 0` and `H ≥ 0` on
+  `|x| ≥ r + a`.
 * (Lemma 4 of Gonçalves–Oliveira e Silva–Ramos 2021.) With `φ_δ = ψ_δ * ψ_δ` for a smooth bump
   `ψ_δ ≥ 0` supported in `[-δ, δ]`, `g = H * φ_δ` and `u = g φ̂_δ`, the Schwartz function
-  `h = u + û` is self-dual, `h(0) < 0`, and `h ≥ 0` on `|x| ≥ r + x₀ + 2δ`.
+  `h = u + û` is self-dual, `h(0) < 0`, and `h ≥ 0` on `|x| ≥ r + a + 2δ`.
 
 In the formalization (`strictOrigin_averaged`, `strictOrigin_kernel`, `strictOrigin_regularize`)
-the averaged function is `H = F(· - x₀) + F(· + x₀) + 4F + 2 cos(2πx₀·) F`, the bump has radius
+the averaged function is `H = F(· - a) + F(· + a) + 4F + 2 cos(2πa·) F`, the bump has radius
 `ε/2 = δ`, and `u` is the Schwartz map `g • φ̂` (`g` has bounded derivatives of all orders). The
 transform `û(ξ) = ∫ φ(t) H(ξ + t) φ̂(ξ + t) dt` comes from the convolution theorem
 `ĝ = Ĥ φ̂ = H φ̂` and the multiplication formula `𝓕(g φ̂)(ξ) = ∫ φ(t) ĝ(ξ + t) dt`; the real
@@ -66,18 +66,18 @@ private lemma strictOrigin_integrable_mul_cos {h : ℝ → ℝ} (hh : Integrable
 
 /-- The construction in the proof of Proposition 3 of Gonçalves–Oliveira e Silva–Ramos 2021
 (translate averaging, `s = +1`), without its dilation: from a continuous even integrable
-self-dual `g` with `g(0) ≤ 0`, `g(a) < 0` and `g ≥ 0` on `|x| ≥ r`, the function
-`H = g(· - a) + g(· + a) + 4g + 2 cos(2πa·) g` is self-dual with `H(0) = 2g(a) + 6g(0) < 0`
+self-dual `F` with `F(0) ≤ 0`, `F(a) < 0` and `F ≥ 0` on `|x| ≥ r`, the function
+`H = F(· - a) + F(· + a) + 4F + 2 cos(2πa·) F` is self-dual with `H(0) = 2F(a) + 6F(0) < 0`
 and `H ≥ 0` on `|x| ≥ r + a`. -/
-private lemma strictOrigin_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
-    (hgi : Integrable g) (hgF : ∀ ξ, 𝓕 (fun x ↦ (g x : ℂ)) ξ = g ξ) (h0 : g 0 ≤ 0) {r : ℝ}
-    (htail : ∀ x, r ≤ |x| → 0 ≤ g x) {a : ℝ} (ha0 : 0 < a) (ha : g a < 0) :
+private lemma strictOrigin_averaged {F : ℝ → ℝ} (hc : Continuous F) (he : ∀ x, F (-x) = F x)
+    (hgi : Integrable F) (hgF : ∀ ξ, 𝓕 (fun x ↦ (F x : ℂ)) ξ = F ξ) (h0 : F 0 ≤ 0) {r : ℝ}
+    (htail : ∀ x, r ≤ |x| → 0 ≤ F x) {a : ℝ} (ha0 : 0 < a) (ha : F a < 0) :
     ∃ H : ℝ → ℝ, Continuous H ∧ (∀ x, H (-x) = H x) ∧ Integrable H ∧
       (∀ ξ, 𝓕 (fun x ↦ (H x : ℂ)) ξ = H ξ) ∧ H 0 < 0 ∧ ∀ x, r + a ≤ |x| → 0 ≤ H x := by
-  have hF : ∀ ξ, ∫ x, g x * Real.cos (2 * π * x * ξ) = g ξ := fun ξ ↦ Complex.ofReal_injective <|
+  have hF : ∀ ξ, ∫ x, F x * Real.cos (2 * π * x * ξ) = F ξ := fun ξ ↦ Complex.ofReal_injective <|
     (Real.fourier_real_ofReal_eq_integral_mul_cos he hgi ξ).symm.trans (hgF ξ)
   obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ, ∀ x, f x =
-      g (x - a) + g (x + a) + 4 * g x + 2 * Real.cos (2 * π * a * x) * g x :=
+      F (x - a) + F (x + a) + 4 * F x + 2 * Real.cos (2 * π * a * x) * F x :=
     ⟨_, fun _ ↦ rfl⟩
   have hfe : ∀ x, f (-x) = f x := fun x ↦ by
     simp only [hf, ← neg_add', show -x + a = -(x - a) by ring, he, mul_neg, Real.cos_neg]
@@ -89,18 +89,18 @@ private lemma strictOrigin_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : 
   have hfF : ∀ ξ, 𝓕 (fun x ↦ (f x : ℂ)) ξ = f ξ := by
     intro ξ
     rw [Real.fourier_real_ofReal_eq_integral_mul_cos hfe hfi, Complex.ofReal_inj]
-    have hI : ∀ η, Integrable fun x ↦ g x * Real.cos (2 * π * x * η) := fun η ↦
+    have hI : ∀ η, Integrable fun x ↦ F x * Real.cos (2 * π * x * η) := fun η ↦
       strictOrigin_integrable_mul_cos hgi (by fun_prop)
-    have i1 : Integrable fun x ↦ g (x - a) * Real.cos (2 * π * x * ξ) :=
+    have i1 : Integrable fun x ↦ F (x - a) * Real.cos (2 * π * x * ξ) :=
       strictOrigin_integrable_mul_cos (hgi.comp_sub_right a) (by fun_prop)
-    have i2 : Integrable fun x ↦ g (x + a) * Real.cos (2 * π * x * ξ) :=
+    have i2 : Integrable fun x ↦ F (x + a) * Real.cos (2 * π * x * ξ) :=
       strictOrigin_integrable_mul_cos (hgi.comp_add_right a) (by fun_prop)
-    have h12 : (∫ x, g (x - a) * Real.cos (2 * π * x * ξ)) +
-        ∫ x, g (x + a) * Real.cos (2 * π * x * ξ) = 2 * Real.cos (2 * π * a * ξ) * g ξ := by
+    have h12 : (∫ x, F (x - a) * Real.cos (2 * π * x * ξ)) +
+        ∫ x, F (x + a) * Real.cos (2 * π * x * ξ) = 2 * Real.cos (2 * π * a * ξ) * F ξ := by
       have e1 := integral_sub_right_eq_self (μ := volume)
-        (fun y ↦ g y * Real.cos (2 * π * (y + a) * ξ)) a
+        (fun y ↦ F y * Real.cos (2 * π * (y + a) * ξ)) a
       have e2 := integral_add_right_eq_self (μ := volume)
-        (fun y ↦ g y * Real.cos (2 * π * (y - a) * ξ)) a
+        (fun y ↦ F y * Real.cos (2 * π * (y - a) * ξ)) a
       simp only [sub_add_cancel, add_sub_cancel_right] at e1 e2
       rw [e1, e2, ← integral_add, ← hF, ← integral_const_mul]
       · congr 1 with y
@@ -109,9 +109,9 @@ private lemma strictOrigin_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : 
           Real.cos_sub]
         ring
       all_goals exact strictOrigin_integrable_mul_cos hgi (by fun_prop)
-    have hf' : ∀ x, f x * Real.cos (2 * π * x * ξ) = g (x - a) * Real.cos (2 * π * x * ξ) +
-        g (x + a) * Real.cos (2 * π * x * ξ) + 4 * (g x * Real.cos (2 * π * x * ξ)) +
-        (g x * Real.cos (2 * π * x * (ξ - a)) + g x * Real.cos (2 * π * x * (ξ + a))) := fun x ↦ by
+    have hf' : ∀ x, f x * Real.cos (2 * π * x * ξ) = F (x - a) * Real.cos (2 * π * x * ξ) +
+        F (x + a) * Real.cos (2 * π * x * ξ) + 4 * (F x * Real.cos (2 * π * x * ξ)) +
+        (F x * Real.cos (2 * π * x * (ξ - a)) + F x * Real.cos (2 * π * x * (ξ + a))) := fun x ↦ by
       rw [hf, show 2 * π * x * (ξ - a) = 2 * π * x * ξ - 2 * π * a * x by ring,
         show 2 * π * x * (ξ + a) = 2 * π * x * ξ + 2 * π * a * x by ring, Real.cos_sub,
         Real.cos_add]
@@ -123,7 +123,7 @@ private lemma strictOrigin_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : 
   refine ⟨f, by rw [funext hf]; fun_prop, hfe, hfi, hfF, ?_, fun x hx ↦ ?_⟩
   · rw [hf, zero_sub, zero_add, he, mul_zero, Real.cos_zero]
     linarith
-  · have h3 : 0 ≤ g x := htail x (by linarith)
+  · have h3 : 0 ≤ F x := htail x (by linarith)
     rw [hf]
     linarith [htail _ (show r ≤ |x - a| by linarith [abs_sub_abs_le_abs_sub x a, abs_of_pos ha0]),
       htail _ (show r ≤ |x + a| by linarith [abs_sub_abs_le_abs_add x a, abs_of_pos ha0]),
@@ -133,7 +133,7 @@ private lemma strictOrigin_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : 
 /-! ### Schwartz regularization: Lemma 4 of Gonçalves–Oliveira e Silva–Ramos 2021 -/
 
 /-- The smoothing kernel `φ = ψ * ψ` for a bump `ψ` supported in `(-ε/2, ε/2)`: smooth, even,
-nonnegative, supported in `(-ε, ε)`, positive at `0`, with Fourier transform `ψ̂² ≥ 0`. -/
+nonnegative, supported in `(-ε, ε)`, positive at `0`, with Fourier transform `Φ = ψ̂² ≥ 0`. -/
 private lemma strictOrigin_kernel {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ (∀ x, φ (-x) = φ x) ∧
       (∀ x, 0 ≤ φ x) ∧ (∀ x, φ x ≠ 0 → |x| < ε) ∧ 0 < φ 0 ∧

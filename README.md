@@ -73,7 +73,7 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`SignUncertainty`](SignUncertainty.lean) | Imports `SignUncertainty.Main`, `SignUncertainty.Discrete.SquareOrder` and `SignUncertainty.Discrete.UniformMinus.Main`. |
 | [`SignUncertainty.Defs`](SignUncertainty/Defs.lean) | Sign uncertainty: continuous and discrete constants |
 | [`SignUncertainty.Discrete.Certificate`](SignUncertainty/Discrete/Certificate.lean) | Summation certificates for lower bounds on `A₋^disc(q)` |
-| [`SignUncertainty.Discrete.DFT`](SignUncertainty/Discrete/DFT.lean) | The even DFT on `ℤ/(2q+1)` |
+| [`SignUncertainty.Discrete.DFT`](SignUncertainty/Discrete/DFT.lean) | The cosine form of the DFT on `ℤ/(2q+1)` |
 | [`SignUncertainty.Discrete.Poisson`](SignUncertainty/Discrete/Poisson.lean) | The discretization `D_N` and its Fourier equivariance |
 | [`SignUncertainty.Discrete.SquareOrder`](SignUncertainty/Discrete/SquareOrder.lean) | Proposition A.1 and Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos 2023 |
 | [`SignUncertainty.Discrete.Tent`](SignUncertainty/Discrete/Tent.lean) | Negative sign: the tent witness `A₋^disc(q) ≤ ⌈√(2q+1)⌉` |
@@ -87,10 +87,9 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`SignUncertainty.LowerBound.Compactness`](SignUncertainty/LowerBound/Compactness.lean) | Compactness and the nonzero limit: `A_s(1) ≤ liminf A_s^disc(q)/√(2q+1)` |
 | [`SignUncertainty.LowerBound.Staircase`](SignUncertainty/LowerBound/Staircase.lean) | The staircase interpolation and its exact identities |
 | [`SignUncertainty.LowerBound.WeakFourier`](SignUncertainty/LowerBound/WeakFourier.lean) | Fourier compatibility of the staircase in the weak sense |
-| [`SignUncertainty.LowerBound.WeakLimit`](SignUncertainty/LowerBound/WeakLimit.lean) | Weak sequential compactness in `L²(ℝ)` |
 | [`SignUncertainty.Main`](SignUncertainty/Main.lean) | Theorem 1.1 of the manuscript |
 | [`SignUncertainty.NegativeSign.MinusLower`](SignUncertainty/NegativeSign/MinusLower.lean) | The smoothed Poisson argument: `r(f) r(-f̂) < 1` forces compact support |
-| [`SignUncertainty.NegativeSign.MinusPrepared`](SignUncertainty/NegativeSign/MinusPrepared.lean) | Prepared functions for the negative sign |
+| [`SignUncertainty.NegativeSign.MinusStrict`](SignUncertainty/NegativeSign/MinusStrict.lean) | Strict functions for the negative sign |
 | [`SignUncertainty.NegativeSign.MinusValue`](SignUncertainty/NegativeSign/MinusValue.lean) | The value `A₋(1) = 1` |
 | [`SignUncertainty.NegativeSign.Triangle`](SignUncertainty/NegativeSign/Triangle.lean) | The triangle and its Fourier transform |
 | [`SignUncertainty.NegativeSign.Uniqueness`](SignUncertainty/NegativeSign/Uniqueness.lean) | A function and its Fourier transform cannot both vanish near infinity |
@@ -102,7 +101,7 @@ about the continuous constants $\mathrm{A}_\pm(1)$ that the paper cites.
 | [`SignUncertainty.PositiveSign.StepOne.Origin`](SignUncertainty/PositiveSign/StepOne/Origin.lean) | Negativity near the origin |
 | [`SignUncertainty.PositiveSign.StepOne.Window`](SignUncertainty/PositiveSign/StepOne/Window.lean) | A numerical bound for the window integral |
 | [`SignUncertainty.PositiveSign.StrictOrigin`](SignUncertainty/PositiveSign/StrictOrigin.lean) | From negativity near the origin to Schwartz strict-origin functions |
-| [`SignUncertainty.UpperBound.Prepared`](SignUncertainty/UpperBound/Prepared.lean) | Prepared functions |
+| [`SignUncertainty.UpperBound.Strict`](SignUncertainty/UpperBound/Strict.lean) | Strict functions |
 | [`SignUncertainty.UpperBound.Upper`](SignUncertainty/UpperBound/Upper.lean) | The discretization step of Proposition 3.1 and the case `s = +1` of Proposition 2.4 |
 
 </details>

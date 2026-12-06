@@ -6,16 +6,17 @@ The pairing argument of the proofs of Theorems 1.2 and 1.3 of the manuscript (en
 also turns the certificate of Proposition A.1 into the square-order bound, isolated as two
 reusable criteria.
 
-* `not_feasible_of_certificate`: a weight `W` with `D_N W = W`, `W ≥ 0`, `W(n) = 0` for
-  `1 ≤ |n| < k` and `W(q) > 0` shows that `(k, q)` is not `-1`-feasible. For a `-1`-eigenvector
+* `not_feasible_of_certificate`: a weight `W` with `Ŵ = W`, `W ≥ 0`, `W(n) = 0` for
+  `1 ≤ |n| < k` and `W(q) > 0` shows that `(k, q)` is not `-1`-feasible. For a `-1`-eigenfunction
   `f` that is nonnegative on `k ≤ |n| ≤ q`, symmetry of the DFT gives `∑ W f = -∑ W f`, while
   every term of `∑ W f` is nonnegative and the endpoint term is positive.
-* `not_feasible_of_seed`: the certificate `W = b + D_N b` built from an even seed `b` with
-  `b, D_N b ≥ 0`, both vanishing on the gap, and `b(q) > 0`.
+* `not_feasible_of_seed`: the certificate `W = b + b̂` built from an even seed `b` with
+  `b, b̂ ≥ 0`, both vanishing on the gap, and `b(q) > 0`.
 * `exists_summation_formula_of_certificate`, `exists_summation_formula_of_seed`: an even
   certificate gives the summation formula `f(0) + 2 ∑_{m=k}^{q} a(m) f(m) =
   f̂(0) + 2 ∑_{m=k}^{q} a(m) f̂(m)` for even `f`, with `a(m) = W(m)/W(0) ≥ 0` and `a(q) > 0`
-  (the manuscript's form of the formula).
+  (the manuscript's form of the formula). The manuscript calls the certificate `a` and the
+  coefficients `a/a(0)`; here they are `W` and `a`.
 -/
 
 open Real Finset
@@ -24,14 +25,14 @@ open Informal
 namespace SignUncertainty
 
 set_option doc.verso true in
-/-- The pairing argument applied to the certificate of Proposition A.1: a $`w` with
-$`\hat w = w`, $`w \ge 0`, $`w(n) = 0` for $`1 \le |n| < k` and $`w(q) > 0` shows that no
+/-- The pairing argument applied to the certificate of Proposition A.1: a $`W` with
+$`\hat W = W`, $`W \ge 0`, $`W(n) = 0` for $`1 \le |n| < k` and $`W(q) > 0` shows that no
 $`f \in \mathscr A_-^{\mathrm{disc}}(q)` has $`k_-(f) \le k`. -/
 @[blueprint "prop:square-certificate.criterion" (autoDeps := true)]
 theorem not_feasible_of_certificate {q k : ℕ} (W : ℤ → ℝ)
     (heigen : ∀ n ∈ residues q, dft q W n = W n) (hnonneg : ∀ n ∈ residues q, 0 ≤ W n)
     (hzero : ∀ n : ℤ, 1 ≤ |n| → |n| < k → W n = 0) (hpos : 0 < W q) :
-    ¬ FeasibleVec (-1) q k := by
+    ¬ Feasible (-1) q k := by
   rw [feasible_iff_exists_eigenFeasible (Or.inr rfl)]
   rintro ⟨f, hf⟩
   have hsum := sum_mul_dft (q := q) W f
@@ -45,15 +46,15 @@ theorem not_feasible_of_certificate {q k : ℕ} (W : ℤ → ℝ)
   linarith [sum_pos' hterm ⟨q, by simp [mem_residues], mul_pos hpos hf.endpoint⟩]
 
 set_option doc.verso true in
-/-- *The seed criterion.* For an even seed $`b` with $`b \ge 0` and $`D_N b \ge 0` on the
-residues, both vanishing for $`1 \le |n| < k`, and $`b(q) > 0`, the weight $`a = b + D_N b` is a
+/-- *The seed criterion.* For an even seed $`b` with $`b \ge 0` and $`\hat b \ge 0` on the
+residues, both vanishing for $`1 \le |n| < k`, and $`b(q) > 0`, the weight $`b + \hat b` is a
 certificate, as in the last step of the proof of Proposition 4.5, so $`(k, q)` is not
 $`(-1)`-feasible. -/
 theorem not_feasible_of_seed {q k : ℕ} (b : ℤ → ℝ) (heven : ∀ n, b (-n) = b n)
     (hb : ∀ n ∈ residues q, 0 ≤ b n) (hdb : ∀ n ∈ residues q, 0 ≤ dft q b n)
     (hzero : ∀ n : ℤ, 1 ≤ |n| → |n| < k → b n = 0)
     (hdzero : ∀ n : ℤ, 1 ≤ |n| → |n| < k → dft q b n = 0) (hpos : 0 < b q) :
-    ¬ FeasibleVec (-1) q k :=
+    ¬ Feasible (-1) q k :=
   not_feasible_of_certificate (fun n ↦ b n + dft q b n)
     (fun n hn ↦ by rw [dft_add, dft_dft heven hn, add_comm])
     (fun n hn ↦ add_nonneg (hb n hn) (hdb n hn))
@@ -61,9 +62,9 @@ theorem not_feasible_of_seed {q k : ℕ} (b : ℤ → ℝ) (heven : ∀ n, b (-n
     (add_pos_of_pos_of_nonneg hpos (hdb q (by simp [mem_residues])))
 
 set_option doc.verso true in
-/-- The step of the proof of Theorem 1.3: an even $`w` with $`\hat w = w`, $`w \ge 0`, $`w(n) = 0`
-for $`1 \le |n| < k` and $`w(q) > 0` gives the summation formula with sums over $`k \le m \le q`
-and the coefficients $`a(m) = w(m)/w(0)`, by Proposition 2.1(1) and pairing $`m` with $`-m`. -/
+/-- The step of the proof of Theorem 1.3: an even $`W` with $`\hat W = W`, $`W \ge 0`, $`W(n) = 0`
+for $`1 \le |n| < k` and $`W(q) > 0` gives the summation formula with sums over $`k \le m \le q`
+and the coefficients $`a(m) = W(m)/W(0)`, by Proposition 2.1(1) and pairing $`m` with $`-m`. -/
 @[blueprint "thm:summation-neg-one-general.certificate" (autoDeps := true)]
 theorem exists_summation_formula_of_certificate {q k : ℕ} (hk : 1 ≤ k) (W : ℤ → ℝ)
     (heven : ∀ n, W (-n) = W n) (heigen : ∀ n ∈ residues q, dft q W n = W n)
@@ -93,7 +94,7 @@ theorem exists_summation_formula_of_certificate {q k : ℕ} (hk : 1 ≤ k) (W : 
   field_simp
   linarith
 
-/-- **The summation formula of a seed**: the weight `a = b + D_N b` of `not_feasible_of_seed`
+/-- **The summation formula of a seed**: the weight `b + b̂` of `not_feasible_of_seed`
 satisfies the hypotheses of `exists_summation_formula_of_certificate`, as in the proof of
 Theorem 1.3 of the manuscript. -/
 theorem exists_summation_formula_of_seed {q k : ℕ} (hk : 1 ≤ k) (b : ℤ → ℝ)
@@ -119,7 +120,7 @@ theorem not_feasible_of_summation_formula {q k : ℕ} (a : ℕ → ℝ)
     (hnonneg : ∀ m ∈ Icc k q, 0 ≤ a m) (hpos : 0 < a q)
     (hsum : ∀ f : ℤ → ℝ, (∀ n, f (-n) = f n) →
       f 0 + 2 * ∑ m ∈ Icc k q, a m * f m = dft q f 0 + 2 * ∑ m ∈ Icc k q, a m * dft q f m) :
-    ¬ FeasibleVec (-1) q k := by
+    ¬ Feasible (-1) q k := by
   rw [feasible_iff_exists_eigenFeasible (Or.inr rfl)]
   rintro ⟨f, hf⟩
   have hd : ∑ m ∈ Icc k q, a m * dft q f m = -∑ m ∈ Icc k q, a m * f m := by

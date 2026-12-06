@@ -3,91 +3,106 @@ import SignUncertainty.Discrete.DFT
 # Negative sign: the tent witness `A₋^disc(q) ≤ ⌈√(2q+1)⌉`
 
 Proposition 4.1 of the manuscript. Let `N = 2q+1` and `ℓ = ⌈√N⌉`. As in its proof, the witness
-is built from the integer tent `T(n) = (ℓ - |n|)₊`, the autocorrelation of the indicator of
-`{0, …, ℓ-1}`. So `T̂` is `N^{-1/2}` times a Fejér sum, hence nonnegative. The vector
-`v = T̂ - T` is an even `-1`-eigenvector with `v(0) = ℓ²/√N - ℓ ≥ 0`, with `v = T̂ ≥ 0` on
-`ℓ ≤ |n| ≤ q`, where `T` vanishes, and with `v(q) > 0` because `N ∤ ℓq`.
+is built from the tent `f₀(n) = max(ℓ - |n|, 0)`, whose transform is
+`f̂₀(n) = N^{-1/2} |∑_{j=0}^{ℓ-1} e^{2πijn/N}|² ≥ 0`: expanding the square gives
+`∑_{0 ≤ a, b ≤ ℓ-1} e^{2πi(a-b)n/N}`, and `f₀(m)` is the number of pairs `(a, b)` with
+`a - b = m`. The function `f = f̂₀ - f₀` is an even `-1`-eigenfunction with
+`f(0) = ℓ²/√N - ℓ ≥ 0`, with `f = f̂₀ ≥ 0` on `ℓ ≤ |n| ≤ q`, where `f₀` vanishes, and with
+`f(q) > 0` because `N ∤ ℓq`.
 -/
 
 open MeasureTheory Real Finset Filter Topology
 open Informal
+open scoped ComplexConjugate
 
 namespace SignUncertainty
 
-/-! ### Fejér kernels as autocorrelations -/
+/-! ### The tent and its transform -/
 
-/-- The autocorrelation `#{(a, b) ∈ {0, …, j-1}² : a - b = n}` of the indicator of
-`{0, …, j-1}`; it equals `(j - |n|)₊` (an unnormalized Fejér kernel). -/
-private noncomputable def autocorr (j : ℕ) (n : ℤ) : ℝ :=
-  ∑ a ∈ range j, ∑ b ∈ range j, if (a : ℤ) - b = n then 1 else 0
+/-- The tent `f₀(n) = max(ℓ - |n|, 0)`. -/
+private noncomputable def tent (ℓ : ℕ) (n : ℤ) : ℝ :=
+  max (ℓ - |(n : ℝ)|) 0
 
-/-- The Fejér sum `|∑_{a<j} e^{iax}|² = (∑_{a<j} cos(ax))² + (∑_{a<j} sin(ax))²`. -/
-private noncomputable def fejer (j : ℕ) (x : ℝ) : ℝ :=
-  (∑ a ∈ range j, Real.cos (x * a)) ^ 2 + (∑ a ∈ range j, Real.sin (x * a)) ^ 2
+private lemma tent_neg (ℓ : ℕ) (n : ℤ) : tent ℓ (-n) = tent ℓ n := by simp [tent]
 
-private lemma autocorr_neg (j : ℕ) (n : ℤ) : autocorr j (-n) = autocorr j n := by
-  simpa only [autocorr, ← neg_eq_iff_eq_neg, neg_sub] using sum_comm
-
-/-- `autocorr j n = (j - |n|)₊`. -/
-private lemma autocorr_eq (j : ℕ) (n : ℤ) : autocorr j n = max 0 (j - |(n : ℝ)|) := by
-  have hnat (p : ℕ) : autocorr j p = ((j - p : ℕ) : ℝ) := by
+/-- `f₀(m)` is the number of pairs `(a, b)` with `0 ≤ a, b ≤ ℓ - 1` and `a - b = m`. -/
+private lemma tent_eq_sum (ℓ : ℕ) (m : ℤ) :
+    tent ℓ m = ∑ a ∈ range ℓ, ∑ b ∈ range ℓ, if (a : ℤ) - b = m then 1 else 0 := by
+  have hnat (p : ℕ) :
+      ∑ a ∈ range ℓ, ∑ b ∈ range ℓ, (if (a : ℤ) - b = p then 1 else 0 : ℝ) = ((ℓ - p : ℕ) : ℝ) := by
     have h (x y : ℕ) : (x : ℤ) - y = p ↔ x = y + p := by lia
-    rw [autocorr, sum_comm]
+    rw [sum_comm]
     simp [h, ← Nat.lt_sub_iff_add_lt, ← Nat.Iio_eq_range]
-  obtain ⟨p, rfl | rfl⟩ := Int.eq_nat_or_neg n <;> rcases le_total p j with h | h <;>
-    simp [autocorr_neg, hnat, h]
+  have hneg (p : ℕ) : ∑ a ∈ range ℓ, ∑ b ∈ range ℓ, (if (a : ℤ) - b = -p then 1 else 0 : ℝ) =
+      ∑ a ∈ range ℓ, ∑ b ∈ range ℓ, (if (a : ℤ) - b = p then 1 else 0 : ℝ) := by
+    simpa only [← neg_eq_iff_eq_neg, neg_sub] using sum_comm
+  obtain ⟨p, rfl | rfl⟩ := Int.eq_nat_or_neg m <;> rw [tent] <;>
+    [rw [hnat]; rw [hneg, hnat]] <;> rcases le_total p ℓ with h | h <;> simp [h]
 
-/-- The DFT of an autocorrelation is `N^{-1/2}` times a (nonnegative) Fejér sum. -/
-private lemma dft_autocorr {q j : ℕ} (hj : j ≤ q + 1) (k : ℤ) :
-    dft q (autocorr j) k = mesh q * fejer j (2 * π * k / (2 * q + 1)) := by
-  -- Pairing with `c` on the residues gives the double sum of `c(a - b)`, as `|a - b| ≤ q`.
-  have hpair (c : ℤ → ℝ) :
-      ∑ n ∈ residues q, autocorr j n * c n = ∑ a ∈ range j, ∑ b ∈ range j, c ((a : ℤ) - b) := by
-    simp only [autocorr, sum_mul, sum_comm (s := residues q), sum_boole_mul]
-    exact sum_congr rfl fun a ha ↦ sum_congr rfl fun b hb ↦ ite_eq_left <| by grind [residues]
-  -- The Fejér identity `∑_{a,b<j} cos(x(a - b)) = |∑_{a<j} e^{iax}|²`.
-  have hfejer (x : ℝ) :
-      ∑ a ∈ range j, ∑ b ∈ range j, Real.cos (x * ((a - b : ℤ) : ℝ)) = fejer j x := by
-    simp [fejer, mul_sub, Real.cos_sub, sum_add_distrib, ← sum_mul_sum, sq]
-  simp [dft, hpair, ← hfejer, mul_div_right_comm, mul_right_comm]
+/-- Expanding the square: `|∑_{j=0}^{ℓ-1} e^{ijx}|² = ∑_{0 ≤ a, b ≤ ℓ-1} cos((a - b)x)`. -/
+private lemma norm_sum_exp_sq (ℓ : ℕ) (x : ℝ) :
+    ‖∑ j ∈ range ℓ, Complex.exp (j * x * Complex.I)‖ ^ 2 =
+      ∑ a ∈ range ℓ, ∑ b ∈ range ℓ, Real.cos (((a : ℤ) - b : ℤ) * x) := by
+  set z := ∑ j ∈ range ℓ, Complex.exp (j * x * Complex.I)
+  rw [← Complex.normSq_eq_norm_sq, ← Complex.ofReal_re (Complex.normSq z), ← Complex.mul_conj,
+    map_sum, sum_mul_sum, Complex.re_sum]
+  refine sum_congr rfl fun a _ ↦ ?_
+  rw [Complex.re_sum]
+  refine sum_congr rfl fun b _ ↦ ?_
+  rw [← Complex.exp_conj, ← Complex.exp_add, Complex.exp_re]
+  simp [sub_mul, ← sub_eq_add_neg]
 
-/-- `|∑_{a<j} e^{iax}|² > 0` unless `e^{ijx} = 1`, by the geometric sum. -/
-private lemma fejer_pos {j : ℕ} {x : ℝ} (h : ∀ k : ℤ, j * x ≠ 2 * π * k) : 0 < fejer j x := by
-  have hz : ∑ a ∈ range j, Complex.exp (x * Complex.I) ^ a ≠ 0 := fun hz ↦ by
+/-- `f̂₀(n) = N^{-1/2} |∑_{j=0}^{ℓ-1} e^{2πijn/N}|²`: expand the square and group the terms by the
+value of `m = a - b`. -/
+private lemma dft_tent {q ℓ : ℕ} (hℓ : ℓ ≤ q + 1) (n : ℤ) :
+    dft q (tent ℓ) n = mesh q *
+      ‖∑ j ∈ range ℓ, Complex.exp (j * (2 * π * n / (2 * q + 1) : ℝ) * Complex.I)‖ ^ 2 := by
+  rw [norm_sum_exp_sq, dft]
+  congr 1
+  simp only [tent_eq_sum, sum_mul, sum_comm (s := residues q), boole_mul]
+  refine sum_congr rfl fun a ha ↦ sum_congr rfl fun b hb ↦ ?_
+  rw [sum_ite_eq, ite_eq_left (by grind [residues])]
+  ring_nf
+
+/-- `|∑_{j=0}^{ℓ-1} e^{ijx}|² > 0` unless `e^{iℓx} = 1`, by the geometric sum. -/
+private lemma norm_sum_exp_pos {ℓ : ℕ} {x : ℝ} (h : ∀ k : ℤ, ℓ * x ≠ 2 * π * k) :
+    0 < ‖∑ j ∈ range ℓ, Complex.exp (j * x * Complex.I)‖ ^ 2 := by
+  have hz : ∑ j ∈ range ℓ, Complex.exp (x * Complex.I) ^ j ≠ 0 := fun hz ↦ by
     obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.1 <| by
       rw [Complex.exp_nat_mul, ← sub_eq_zero, ← geom_sum_mul, hz, zero_mul]
     exact h k (by simpa [mul_comm] using congr_arg Complex.im hk)
-  simpa [fejer, Complex.normSq_apply, ← Complex.exp_nat_mul, Complex.exp_re, Complex.exp_im, sq,
-    mul_comm] using Complex.normSq_pos.2 hz
+  have : ∑ j ∈ range ℓ, Complex.exp (j * x * Complex.I) ≠ 0 := by
+    simpa [← Complex.exp_nat_mul, mul_assoc] using hz
+  exact pow_pos (norm_pos_iff.2 this) 2
 
 set_option doc.verso true in
 /-- The proof of Proposition 4.1. With $`N = 2q + 1`, $`\ell = \lceil\sqrt N\rceil` and
 $`f_0(n) = \max(\ell - |n|, 0)`, the function $`f = \hat f_0 - f_0` satisfies the conditions of
 Proposition 2.3(2) for $`s = -1` and $`k = \ell`, if $`q \ge 3`. -/
 @[blueprint "prop:neg-upper.tent" (autoDeps := true)]
-theorem feasible_tent {q : ℕ} (hq : 3 ≤ q) : FeasibleVec (-1) q ⌈√(2 * q + 1)⌉₊ := by
+theorem feasible_tent {q : ℕ} (hq : 3 ≤ q) : Feasible (-1) q ⌈√(2 * q + 1)⌉₊ := by
   have hℓ : √(2 * q + 1) ≤ ⌈√(2 * q + 1)⌉₊ := Nat.le_ceil _
   have hℓ0 : 0 < ⌈√(2 * q + 1)⌉₊ := Nat.ceil_pos.2 (by positivity)
   have hℓq : ⌈√(2 * q + 1)⌉₊ ≤ q :=
     Nat.ceil_le.2 <| Real.sqrt_le_iff.2 ⟨by positivity, by rify at hq; nlinarith⟩
   generalize ⌈√(2 * q + 1)⌉₊ = ℓ at *
-  have hdft := dft_autocorr (q := q) (by lia : ℓ ≤ q + 1)
-  have hzero (n : ℤ) (hn : ℓ ≤ |n|) : autocorr ℓ n = 0 := by
-    rw [autocorr_eq, max_eq_left (sub_nonpos.2 (by exact_mod_cast hn))]
+  have hdft := dft_tent (q := q) (by lia : ℓ ≤ q + 1)
+  have hzero (n : ℤ) (hn : ℓ ≤ |n|) : tent ℓ n = 0 :=
+    max_eq_right (sub_nonpos.2 (by exact_mod_cast hn))
   refine (feasible_iff_exists_eigenFeasible (Or.inr rfl)).2
-    ⟨fun n ↦ dft q (autocorr ℓ) n + -1 * autocorr ℓ n, fun n ↦ by simp [dft_neg, autocorr_neg],
-      fun n hn ↦ by rw [dft_add, dft_smul, dft_dft (autocorr_neg ℓ) hn]; ring, ?_, ?_,
+    ⟨fun n ↦ dft q (tent ℓ) n + -1 * tent ℓ n, fun n ↦ by simp [dft_neg, tent_neg],
+      fun n hn ↦ by rw [dft_add, dft_smul, dft_dft (tent_neg ℓ) hn]; ring, ?_, ?_,
       fun n hn _ ↦ by
-        simp only [hzero n hn, hdft, mul_zero, add_zero]
-        exact mul_nonneg (mesh_pos q).le (add_nonneg (sq_nonneg _) (sq_nonneg _))⟩
-  · -- `v(0) = ℓ²/√N - ℓ ≥ 0`, since `ℓ ≥ √N`.
+        rw [hzero n hn, hdft, mul_zero, add_zero]
+        exact mul_nonneg (mesh_pos q).le (sq_nonneg _)⟩
+  · -- `f(0) = ℓ²/√N - ℓ ≥ 0`, since `ℓ ≥ √N`.
     have h1 : 1 ≤ mesh q * ℓ :=
       (mesh_mul_sqrt q).symm.le.trans (mul_le_mul_of_nonneg_left hℓ (mesh_pos q).le)
-    simp [hdft, autocorr_eq, fejer]
+    simp [hdft, tent]
     nlinarith [Nat.cast_nonneg (α := ℝ) ℓ]
-  · -- `v(q) = T̂(q) > 0`: otherwise `N ∣ ℓq`, impossible as `gcd(q, N) = 1` and `0 < ℓ < N`.
+  · -- `f(q) = f̂₀(q) > 0`: otherwise `N ∣ ℓq`, impossible as `gcd(q, N) = 1` and `0 < ℓ < N`.
     simp only [hzero q (by simpa using hℓq), hdft, Int.cast_natCast, mul_zero, add_zero]
-    refine mul_pos (mesh_pos q) (fejer_pos fun k hk ↦ ?_)
+    refine mul_pos (mesh_pos q) (norm_sum_exp_pos fun k hk ↦ ?_)
     have : ℓ * q = (2 * q + 1) * k := by field_simp at hk; exact_mod_cast hk
     have := Int.le_of_dvd (by lia) <| IsCoprime.dvd_of_dvd_mul_right ⟨1, -2, by ring⟩ ⟨k, this⟩
     lia

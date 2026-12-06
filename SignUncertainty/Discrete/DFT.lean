@@ -1,19 +1,24 @@
 import SignUncertainty.Defs
 /-!
-# The even DFT on `ℤ/(2q+1)`
+# The cosine form of the DFT on `ℤ/(2q+1)`
+
+The definitions (1.4)–(1.7) concern functions on `ℤ/(2q+1)` and Mathlib's `ZMod.dft`, which is
+complex-valued. The proofs write a function by its values `v(n)` at the representatives
+`-q, …, q`, as a vector `v : ℤ → ℝ`, and use the cosine form `dft q v` of the transform (1.4).
+Since the functions of the proofs are given by formulas in `n` (the tent of Proposition 4.1, the
+discretization `D_N h` of (3.2), the step function (3.8), the seed of §4), and since all their
+transforms are real, this avoids a cast to `ℤ/(2q+1)` and a real part at each step. For even `v`,
+`dft q v` is `udft` of the function that `v` defines (`udft_eq_dft`).
 
 Finite facts used throughout:
 
 * `dft` is symmetric for the bilinear pairing (`sum_mul_dft`);
 * on even vectors it is an involution (`dft_dft`);
 * `|v̂(k)| ≤ (2q+1)^{-1/2} ∑ |v(n)|` (`abs_dft_le`);
-* the eigenvector reduction, Proposition 2.3 of the manuscript: a vector in the class (1.5)
-  with `k_s ≤ k` exists if and only if a real even `s`-eigenvector with the same sign conditions
+* the eigenfunction reduction, Proposition 2.3 of the manuscript: some `f` in the class (1.5)
+  has `k_s(f) ≤ k` if and only if a real even `s`-eigenfunction with the same sign conditions
   exists (`feasible_iff_exists_eigenFeasible`); the discrete problem (1.5)–(1.7) is Problem 3.1
-  of Gonçalves–Oliveira e Silva–Ramos 2023;
-* the link with the definitions (1.4)–(1.6) on `ℤ/(2q+1)`: for even `v` the cosine form `dft` is
-  `udft` (`udft_eq_dft`), vectors give the same feasibility (`feasible_iff_feasibleVec`), and
-  `discConst` is the least `k` for which some vector is feasible (`discConst_eq`).
+  of Gonçalves–Oliveira e Silva–Ramos 2023.
 
 Gonçalves–Oliveira e Silva–Ramos 2023: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos,
 *New sign uncertainty principles*, Discrete Analysis 2023, arXiv:2003.10771v4.
@@ -24,6 +29,24 @@ open Informal
 open scoped FourierTransform
 
 namespace SignUncertainty
+
+/-- The centered residues `{-q, …, q}` representing `ℤ/(2q+1)`. -/
+def residues (q : ℕ) : Finset ℤ :=
+  Icc (-(q : ℤ)) q
+
+/-- The mesh `Δ = (2q+1)^{-1/2}`. -/
+noncomputable def mesh (q : ℕ) : ℝ :=
+  (√(2 * q + 1))⁻¹
+
+set_option doc.verso true in
+/-- The cosine form of the transform (1.4), for vectors $`v : \mathbb Z \to \mathbb R` read at the
+representatives $`-q, \ldots, q`:
+$$`\hat v(k) = \frac{1}{\sqrt N}\sum_{n=-q}^{q} v(n)\cos(2\pi nk/N).`
+For even $`v` it is the transform {uses "eqn:dft"}[] of the function that $`v` defines on
+$`\mathbb Z/N\mathbb Z` ({lit}`udft_eq_dft`). -/
+@[blueprint "eqn:dft.cosine" (autoDeps := true)]
+noncomputable def dft (q : ℕ) (v : ℤ → ℝ) (k : ℤ) : ℝ :=
+  mesh q * ∑ n ∈ residues q, v n * Real.cos (2 * π * n * k / (2 * q + 1))
 
 variable {q : ℕ}
 
@@ -105,43 +128,7 @@ lemma dft_dft {v : ℤ → ℝ} (hv : ∀ n, v (-n) = v n) {m : ℤ} (hm : m ∈
     sum_cos_mul_cos _ hm, mul_add, mul_ite, mul_zero, sum_add_distrib, sum_ite_eq']
   grind [mesh_sq, neg_mem_residues]
 
-/-- The right-hand side of Proposition 2.3: `f` is a real even `s`-eigenvector of `dft` with
-`s f(0) ≤ 0`, `f(q) > 0` and `f(n) ≥ 0` for `k ≤ |n| ≤ q`. Positive rescaling turns `f(q) > 0`
-into `f(q) ≥ 1`. -/
-structure EigenFeasible (s : ℝ) (q k : ℕ) (f : ℤ → ℝ) : Prop where
-  even : ∀ n, f (-n) = f n
-  eigen : ∀ n ∈ residues q, dft q f n = s * f n
-  origin : s * f 0 ≤ 0
-  endpoint : 0 < f q
-  tail : ∀ n : ℤ, k ≤ |n| → |n| ≤ q → 0 ≤ f n
-
-set_option doc.verso true in
-/-- *Proposition 2.3* (eigenfunction reduction). For $`s = \pm 1` and $`k \ge 0`, some
-$`f \in \mathscr A_s^{\mathrm{disc}}(q)` has $`k_s(f) \le k` if and only if some real even $`f`
-has $`\hat f = sf`, $`sf(0) \le 0`, $`f(q) > 0`, and $`f(n) \ge 0` for $`k \le |n| \le q`. -/
-@[blueprint "prop:eigen-reduction" (autoDeps := true)]
-theorem feasible_iff_exists_eigenFeasible {s : ℝ} (hs : s = 1 ∨ s = -1) {k : ℕ} :
-    FeasibleVec s q k ↔ ∃ f, EigenFeasible s q k f := by
-  have hss := mul_self_eq_one_iff.2 hs
-  refine ⟨fun ⟨v, hv, ht⟩ ↦ ⟨fun n ↦ 2⁻¹ * (v n + s * dft q v n),
-    fun n ↦ by rw [hv.even, dft_neg], fun n hn ↦ by
-      rw [dft_smul, dft_add, dft_smul, dft_dft hv.even hn]; linear_combination -dft q v n / 2 * hss,
-    by nlinarith [hv.origin, hv.dft_origin], by linarith [hv.endpoint, hv.dft_endpoint],
-    fun n hn hnq ↦ mul_nonneg (by norm_num) ((ht n hn hnq).elim add_nonneg)⟩, fun ⟨f, hf⟩ ↦ ?_⟩
-  obtain ⟨c, hc, h1⟩ : ∃ c, 0 < c ∧ c * f q = 1 :=
-    ⟨_, inv_pos.2 hf.endpoint, inv_mul_cancel₀ hf.endpoint.ne'⟩
-  have he n (hn : n ∈ residues q) : s * dft q (fun n ↦ c * f n) n = c * f n := by
-    rw [dft_smul, hf.eigen n hn]; linear_combination c * f n * hss
-  refine ⟨fun n ↦ c * f n, ⟨fun n ↦ by rw [hf.even], by nlinarith [hf.origin], ?_, h1.ge,
-    ((he q (by simp [residues])).trans h1).ge⟩, fun n hn hnq ↦ ?_⟩
-  · rw [dft_smul, hf.eigen 0 (by simp [residues])]; nlinarith [hf.origin]
-  · simpa [he n (mem_residues.2 hnq)] using mul_nonneg hc.le (hf.tail n hn hnq)
-
-lemma FeasibleVec.mono {s : ℝ} {k k' : ℕ} (h : FeasibleVec s q k) (hk : k ≤ k') :
-    FeasibleVec s q k' :=
-  h.imp fun _ ↦ .imp_right fun ht n hn ↦ ht n (hn.trans' (mod_cast hk))
-
-/-! ### Functions on `ℤ/(2q+1)` and vectors on `ℤ` -/
+/-! ### Functions on `ℤ/(2q+1)` and their vectors of values -/
 
 /-- The representatives `-q, …, q` form a complete residue system modulo `2q + 1`. -/
 lemma sum_residues_eq_sum_zmod {M : Type*} [AddCommMonoid M] (G : ZMod (2 * q + 1) → M) :
@@ -190,55 +177,80 @@ lemma udft_re_eq_dft {f : ZMod (2 * q + 1) → ℝ} (hf : ∀ j, f (-j) = f j) (
   simp only [ZMod.coe_valMinAbs] at h
   rw [h, Complex.ofReal_re]
 
+/-! ### The eigenfunction reduction -/
+
+/-- The right-hand side of Proposition 2.3, for the vector `f` of values at the representatives:
+`f` is a real even `s`-eigenfunction of `dft` with `s f(0) ≤ 0`, `f(q) > 0` and `f(n) ≥ 0` for
+`k ≤ |n| ≤ q`. Positive rescaling turns `f(q) > 0` into `f(q) ≥ 1`. -/
+structure EigenFeasible (s : ℝ) (q k : ℕ) (f : ℤ → ℝ) : Prop where
+  even : ∀ n, f (-n) = f n
+  eigen : ∀ n ∈ residues q, dft q f n = s * f n
+  origin : s * f 0 ≤ 0
+  endpoint : 0 < f q
+  tail : ∀ n : ℤ, k ≤ |n| → |n| ≤ q → 0 ≤ f n
+
 set_option doc.verso true in
-/-- The definitions {uses "eqn:defAdiscsp"}[(1.5)] and {uses "eqn:def-disc-last-sign-change"}[(1.6)]
-on $`\mathbb Z/N\mathbb Z` and their form for vectors give the same feasibility. A function $`f`
-gives the vector $`n \mapsto f(n)`, and a vector $`v` gives the function that takes the value
-$`v(n)` at the class of each representative $`n`. -/
-@[blueprint "eqn:def-disc-last-sign-change.equiv" (autoDeps := true)]
-theorem feasible_iff_feasibleVec {s : ℝ} {k : ℕ} : Feasible s q k ↔ FeasibleVec s q k := by
+/-- *Proposition 2.3* (eigenfunction reduction). For $`s = \pm 1` and $`k \ge 0`, some
+$`f \in \mathscr A_s^{\mathrm{disc}}(q)` has $`k_s(f) \le k` if and only if some real even $`f`
+has $`\hat f = sf`, $`sf(0) \le 0`, $`f(q) > 0`, and $`f(n) \ge 0` for $`k \le |n| \le q`. Lean
+writes the second $`f` by its values at the representatives $`-q, \ldots, q`. -/
+@[blueprint "prop:eigen-reduction" (autoDeps := true)]
+theorem feasible_iff_exists_eigenFeasible {s : ℝ} (hs : s = 1 ∨ s = -1) {k : ℕ} :
+    Feasible s q k ↔ ∃ f, EigenFeasible s q k f := by
+  have hss := mul_self_eq_one_iff.2 hs
   constructor
-  · rintro ⟨f, hf, ht⟩
+  · -- `(f + s f̂)/2` is an `s`-eigenfunction with the same sign conditions.
+    rintro ⟨f, hf, ht⟩
     have hre := udft_re_eq_dft hf.even
-    refine ⟨fun n ↦ f n, ⟨fun n ↦ by simp [hf.even], by simpa using hf.origin,
-      by simpa [← hre] using hf.dft_origin, by simpa using hf.endpoint,
-      by simpa [← hre] using hf.dft_endpoint⟩, fun n hn hnq ↦ by simpa [← hre] using ht n hn hnq⟩
-  · rintro ⟨v, hv, ht⟩
-    have he (j : ZMod (2 * q + 1)) : v (-j).valMinAbs = v j.valMinAbs := by
-      rw [ZMod.valMinAbs_neg_of_ne_half (a := j) (by omega), hv.even]
-    have hq : (q : ℤ) ∈ residues q := by simp [mem_residues]
-    have h0 := udft_eq_dft (q := q) hv.even 0
-    have hq' := udft_eq_dft (q := q) hv.even q
+    have hv (n : ℤ) : f ((-n : ℤ) : ZMod (2 * q + 1)) = f n := by simp [hf.even]
+    have h0 : s * f ((0 : ℤ) : ZMod (2 * q + 1)) ≤ 0 := by simpa using hf.origin
+    have hd0 : dft q (fun n ↦ f n) 0 ≤ 0 := by simpa [← hre] using hf.dft_origin
+    have hq : 1 ≤ f ((q : ℤ) : ZMod (2 * q + 1)) := by simpa using hf.endpoint
+    have hdq : 1 ≤ s * dft q (fun n ↦ f n) q := by simpa [← hre] using hf.dft_endpoint
+    refine ⟨fun n ↦ 2⁻¹ * (f n + s * dft q (fun n ↦ f n) n), ⟨fun n ↦ by rw [hv, dft_neg],
+      fun n hn ↦ ?_, ?_, by linarith, fun n hn hnq ↦ mul_nonneg (by norm_num)
+        (add_nonneg (ht n hn hnq).1 (by simpa [← hre] using (ht n hn hnq).2))⟩⟩
+    · rw [dft_smul, dft_add, dft_smul, dft_dft hv hn]
+      linear_combination -dft q (fun n ↦ f n) n / 2 * hss
+    · linear_combination (exp := 1) 2⁻¹ * h0 + 2⁻¹ * hd0 + 2⁻¹ * dft q (fun n ↦ f n) 0 * hss
+  · -- Rescale so that `f(q) = 1`, and take the function on `ℤ/(2q+1)` with values `f(n)`.
+    rintro ⟨f, hf⟩
+    obtain ⟨c, hc, h1⟩ : ∃ c, 0 < c ∧ c * f q = 1 :=
+      ⟨_, inv_pos.2 hf.endpoint, inv_mul_cancel₀ hf.endpoint.ne'⟩
+    have hv (n : ℤ) : c * f (-n) = c * f n := by rw [hf.even]
+    have hval {n : ℤ} (hn : |n| ≤ q) : f ((n : ZMod (2 * q + 1)).valMinAbs) = f n := by
+      rw [valMinAbs_intCast (mem_residues.2 hn)]
+    have hre {n : ℤ} (hn : |n| ≤ q) :
+        (udft q (fun j ↦ c * f j.valMinAbs) n).re = c * (s * f n) := by
+      rw [udft_eq_dft (v := fun n ↦ c * f n) hv, Complex.ofReal_re, dft_smul,
+        hf.eigen n (mem_residues.2 hn)]
+    have hq : |(q : ℤ)| ≤ q := by simp
+    have h0 := hre (n := 0) (by simp)
+    have hq' := hre hq
     rw [Int.cast_zero] at h0
     rw [Int.cast_natCast] at hq'
-    refine ⟨fun j ↦ v j.valMinAbs, ⟨he, ?_, ?_, ?_, ?_⟩, fun n hn hnq ↦ ?_⟩
-    · simpa using hv.origin
-    · rw [h0, Complex.ofReal_re]
-      exact hv.dft_origin
-    · rw [← Int.cast_natCast, valMinAbs_intCast hq]
-      exact hv.endpoint
-    · rw [hq', Complex.ofReal_re]
-      exact hv.dft_endpoint
-    · dsimp only
-      rw [udft_eq_dft hv.even n, Complex.ofReal_re, valMinAbs_intCast (mem_residues.2 hnq)]
-      exact ht n hn hnq
+    refine ⟨fun j ↦ c * f j.valMinAbs, ⟨fun j ↦ ?_, ?_, ?_, ?_, ?_⟩, fun n hn hnq ↦ ?_⟩
+    · rw [ZMod.valMinAbs_neg_of_ne_half (by omega), hf.even]
+    · simpa using mul_nonpos_of_nonneg_of_nonpos hc.le hf.origin |>.trans_eq' (by ring)
+    · rw [h0]; nlinarith [hf.origin]
+    · rw [← Int.cast_natCast, hval hq]
+      exact h1.ge
+    · rw [hq', show s * (c * (s * f q)) = c * f q * (s * s) by ring, hss, mul_one, h1]
+    · refine ⟨by simpa [hval hnq] using mul_nonneg hc.le (hf.tail n hn hnq), ?_⟩
+      rw [hre hnq, show s * (c * (s * f n)) = c * f n * (s * s) by ring, hss, mul_one]
+      exact mul_nonneg hc.le (hf.tail n hn hnq)
 
-/-- `discConst` is the least `k` for which some vector is feasible. -/
-lemma discConst_eq {s : ℝ} : discConst s q = sInf {k | FeasibleVec s q k} := by
-  simp only [discConst, feasible_iff_feasibleVec]
+lemma Feasible.mono {s : ℝ} {k k' : ℕ} (h : Feasible s q k) (hk : k ≤ k') : Feasible s q k' :=
+  h.imp fun _ ↦ .imp_right fun ht n hn ↦ ht n (hn.trans' (mod_cast hk))
 
-lemma discConst_le {s : ℝ} {k : ℕ} (h : FeasibleVec s q k) : discConst s q ≤ k := by
-  rw [discConst_eq]
-  exact Nat.sInf_le h
+lemma discConst_le {s : ℝ} {k : ℕ} (h : Feasible s q k) : discConst s q ≤ k :=
+  Nat.sInf_le h
 
-lemma le_discConst {s : ℝ} {k₀ m : ℕ} (h₀ : FeasibleVec s q k₀)
-    (h : ∀ k, FeasibleVec s q k → m ≤ k) : m ≤ discConst s q := by
-  rw [discConst_eq]
-  exact le_csInf ⟨k₀, h₀⟩ h
+lemma le_discConst {s : ℝ} {k₀ m : ℕ} (h₀ : Feasible s q k₀)
+    (h : ∀ k, Feasible s q k → m ≤ k) : m ≤ discConst s q :=
+  le_csInf ⟨k₀, h₀⟩ h
 
-lemma feasibleVec_discConst {s : ℝ} {k : ℕ} (h : FeasibleVec s q k) :
-    FeasibleVec s q (discConst s q) := by
-  rw [discConst_eq]
-  exact Nat.sInf_mem (s := {k | FeasibleVec s q k}) ⟨k, h⟩
+lemma feasible_discConst {s : ℝ} {k : ℕ} (h : Feasible s q k) : Feasible s q (discConst s q) :=
+  Nat.sInf_mem (s := {k | Feasible s q k}) ⟨k, h⟩
 
 end SignUncertainty

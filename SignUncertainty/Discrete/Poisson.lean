@@ -2,10 +2,10 @@ import SignUncertainty.Discrete.DFT
 /-!
 # The discretization `D_N` and its Fourier equivariance
 
-For a function `φ` on `ℝ` and `N = 2q+1`, the discretization (3.2) of the manuscript is
-`(D_N φ)(n) = ∑_{j ∈ ℤ} φ((n + jN)/√N)` (`period`). Poisson summation gives the Fourier
-equivariance `(D_N φ)^ = D_N φ̂` of Proposition 3.2 (`dft_period`), proved here for real even `φ`
-whose Fourier transform is a real function `ψ`, both continuous with `O((1+x²)⁻¹)` decay.
+For a function `h` on `ℝ` and `N = 2q+1`, the discretization (3.2) of the manuscript is
+`(D_N h)(n) = ∑_{j ∈ ℤ} h((n + jN)/√N)` (`period`). Poisson summation gives the Fourier
+equivariance `(D_N h)^ = D_N ĥ` of Proposition 3.2 (`dft_period`), proved here for real even `h`
+whose Fourier transform is a real function `ψ = ĥ`, both continuous with `O((1+x²)⁻¹)` decay.
 Lemma 3.3 (`abs_period_sub_le`) compares `D_N φ(n)` with the sample `φ(n/√N)`.
 -/
 
@@ -21,8 +21,8 @@ set_option doc.verso true in
 /-- The discretization (3.2) of a function $`h` on $`\mathbb R`,
 $`(D_N h)(n) = \sum_{j \in \mathbb Z} h((n + jN)/\sqrt N)`. -/
 @[blueprint "eqn:def-discretization" (autoDeps := true)]
-noncomputable def period (q : ℕ) (φ : ℝ → ℝ) (n : ℤ) : ℝ :=
-  ∑' j : ℤ, φ ((n + j * (2 * q + 1)) * mesh q)
+noncomputable def period (q : ℕ) (h : ℝ → ℝ) (n : ℤ) : ℝ :=
+  ∑' j : ℤ, h ((n + j * (2 * q + 1)) * mesh q)
 
 /-- The decay bound `|φ(x)| ≤ C/(1+x²)`. -/
 def Decay (φ : ℝ → ℝ) (C : ℝ) : Prop :=
@@ -144,14 +144,15 @@ lemma tsum_eq_sum_residues {f : ℤ → ℝ} (hf : Summable f) :
 set_option doc.verso true in
 /-- *Proposition 3.2.* Let $`h` be continuous with $`|h(x)| + |\hat h(x)| \le C/(1+x^2)`. Then
 $`\widehat{D_N h} = D_N \hat h`. Lean assumes $`h` real and even, because its discrete Fourier
-transform is the cosine form, and states the decay as two bounds $`|h(x)| \le C/(1+x^2)` and
-$`|\hat h(x)| \le C'/(1+x^2)`, which is equivalent. -/
+transform is the cosine form, writes $`\psi` for the real function $`\hat h`, and states the
+decay as two bounds $`|h(x)| \le C/(1+x^2)` and $`|\psi(x)| \le C'/(1+x^2)`, which is
+equivalent. -/
 @[blueprint "prop:discretize-fourier-equiv" (autoDeps := true)]
-theorem dft_period {φ ψ : ℝ → ℝ} (h : PoissonPair φ ψ) (q : ℕ) (k : ℤ) :
-    dft q (period q φ) k = period q ψ k := by
-  obtain ⟨-, hφ, -, hF, ⟨C, hC⟩, C', hC'⟩ := h
+theorem dft_period {h ψ : ℝ → ℝ} (hh : PoissonPair h ψ) (q : ℕ) (k : ℤ) :
+    dft q (period q h) k = period q ψ k := by
+  obtain ⟨-, hcont, -, hF, ⟨C, hC⟩, C', hC'⟩ := hh
   have hΔ := mesh_pos q
-  set G : ℝ → ℂ := fun x ↦ ((mesh q * φ (x * mesh q) : ℝ) : ℂ) *
+  set G : ℝ → ℂ := fun x ↦ ((mesh q * h (x * mesh q) : ℝ) : ℂ) *
     Complex.exp (↑(-2 * π * x * k / (2 * q + 1)) * Complex.I) with hG
   have hGO : G =O[cocompact ℝ] fun x ↦ |x| ^ (-2 : ℝ) :=
     isBigO_rpow_of_le (C := mesh q * C) (a := 0) hΔ.ne' fun x ↦ by

@@ -10,16 +10,15 @@ manuscript. The constants come from Gonçalves, Oliveira e Silva and Ramos, *New
 principles*, Discrete Analysis 2023 (arXiv:2003.10771v4): the continuous one from their §1, the
 discrete one from their §3.1 (their Problem 3.1 and Conjecture 3.4).
 
-* `signRadius g` is `r(g) = inf {r > 0 : g(x) ≥ 0 whenever |x| ≥ r}`.
+* `signRadius f` is `r(f) = inf {r > 0 : f(x) ≥ 0 whenever |x| ≥ r}`.
 * `Admissible s f` is membership of `f` in the class `𝒜_s(1)`.
 * `signConst s` is `A_s(1) = inf_{f ∈ 𝒜_s(1)} √(r(f) r(s f̂))`.
 * `udft q f` is the unitary DFT (1.4) of a real function on `ℤ/(2q+1)`: `(2q+1)^{-1/2}` times
   Mathlib's `ZMod.dft`.
 * `DiscAdmissible s q f`, `Feasible s q k` and `discConst s q` are the class (1.5), the condition
   `k_s(f) ≤ k` of (1.6) and the constant `A_s^disc(q)` of (1.7), for functions on `ℤ/(2q+1)`.
-* `dft q v`, `DiscAdmissibleVec s q v` and `FeasibleVec s q k` are their counterparts for vectors
-  `v : ℤ → ℝ` read at the representatives `-q, …, q`, with the cosine form of the transform. The
-  proofs use these; `feasible_iff_feasibleVec` (`Discrete/DFT.lean`) shows that they agree.
+
+The proofs compute with the cosine form `dft` of the transform (`Discrete/DFT.lean`).
 
 The sign `s ∈ {+1, -1}` is a real number; results assume `s = 1 ∨ s = -1`.
 -/
@@ -37,8 +36,8 @@ set_option doc.verso true in
 $`r(f) = \inf\{r \ge 0 : f(x) \ge 0 \text{ whenever } |x| \ge r\}`. Lean takes the infimum over
 $`r > 0`, which gives the same value. -/
 @[blueprint "eqn:rf" (autoDeps := true)]
-noncomputable def signRadius (g : ℝ → ℝ) : ℝ :=
-  sInf {r | 0 < r ∧ ∀ x, r ≤ |x| → 0 ≤ g x}
+noncomputable def signRadius (f : ℝ → ℝ) : ℝ :=
+  sInf {r | 0 < r ∧ ∀ x, r ≤ |x| → 0 ≤ f x}
 
 /-- `g` is eventually nonnegative: `g(x) ≥ 0` for all sufficiently large `|x|`. -/
 def EventuallyNonneg (g : ℝ → ℝ) : Prop :=
@@ -137,56 +136,5 @@ $`q` for which the class is nonempty. -/
 @[blueprint "eqn:def-disc-sup-const" (autoDeps := true)]
 noncomputable def discConst (s : ℝ) (q : ℕ) : ℕ :=
   sInf {k | Feasible s q k}
-
-/-! ### Vectors on `ℤ`
-
-The proofs represent a function on `ℤ/(2q+1)` by a vector `v : ℤ → ℝ`, of which only the values
-at the representatives `-q, …, q` enter, and use the cosine form `dft` of the transform. For even
-vectors it agrees with `udft` (`udft_eq_dft`), and `feasible_iff_feasibleVec` shows that vectors
-give the same feasibility as the definitions above. -/
-
-/-- The centered residues `{-q, …, q}` representing `ℤ/(2q+1)`. -/
-def residues (q : ℕ) : Finset ℤ :=
-  Finset.Icc (-(q : ℤ)) q
-
-/-- The mesh `Δ = (2q+1)^{-1/2}`. -/
-noncomputable def mesh (q : ℕ) : ℝ :=
-  (√(2 * q + 1))⁻¹
-
-set_option doc.verso true in
-/-- The cosine form of the transform (1.4), for vectors $`v : \mathbb Z \to \mathbb R` read at the
-representatives $`-q, \ldots, q`:
-$$`\hat v(n) = \frac{1}{\sqrt N}\sum_{m=-q}^{q} v(m)\cos(2\pi mn/N).`
-For even $`v` it is the transform {uses "eqn:dft"}[] of the function that $`v` defines on
-$`\mathbb Z/N\mathbb Z` ({lit}`udft_eq_dft`). -/
-@[blueprint "eqn:dft.cosine" (autoDeps := true)]
-noncomputable def dft (q : ℕ) (v : ℤ → ℝ) (k : ℤ) : ℝ :=
-  mesh q * ∑ n ∈ residues q, v n * Real.cos (2 * π * n * k / (2 * q + 1))
-
-/-- The class (1.5) for vectors: `v` even, `s v(0) ≤ 0`, `v̂(0) ≤ 0`, `v(q) ≥ 1` and
-`s v̂(q) ≥ 1`, with the cosine form `dft`. -/
-structure DiscAdmissibleVec (s : ℝ) (q : ℕ) (v : ℤ → ℝ) : Prop where
-  /-- `v` is even. -/
-  even : ∀ n, v (-n) = v n
-  /-- `s v(0) ≤ 0`. -/
-  origin : s * v 0 ≤ 0
-  /-- `v̂(0) ≤ 0`. -/
-  dft_origin : dft q v 0 ≤ 0
-  /-- `v(q) ≥ 1`. -/
-  endpoint : 1 ≤ v q
-  /-- `s v̂(q) ≥ 1`. -/
-  dft_endpoint : 1 ≤ s * dft q v q
-
-/-- The tail condition for vectors: `v(n) ≥ 0` and `s v̂(n) ≥ 0` for `k ≤ |n| ≤ q`. -/
-def TailNonnegVec (s : ℝ) (q k : ℕ) (v : ℤ → ℝ) : Prop :=
-  ∀ n : ℤ, k ≤ |n| → |n| ≤ q → 0 ≤ v n ∧ 0 ≤ s * dft q v n
-
-set_option doc.verso true in
-/-- The condition {uses "eqn:def-disc-last-sign-change"}[(1.6)] for vectors: some vector in the
-class (1.5) has $`v(n) \ge 0` and $`s\hat v(n) \ge 0` for all $`k \le |n| \le q`, with the cosine
-form of the transform. -/
-@[blueprint "eqn:def-disc-last-sign-change.vectors" (autoDeps := true)]
-def FeasibleVec (s : ℝ) (q k : ℕ) : Prop :=
-  ∃ v : ℤ → ℝ, DiscAdmissibleVec s q v ∧ TailNonnegVec s q k v
 
 end SignUncertainty

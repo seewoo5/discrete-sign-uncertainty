@@ -6,10 +6,10 @@ The step function (3.8) and Lemma 3.5 of the manuscript, and the discrete Fourie
 rounding error that the proof of Proposition 3.4 uses to show that the limit is not zero
 (`dft_eq_integral_stair`, `EigenNormalized.abs_stair_le`).
 
-For a vector `f` on the centered residues and `Δ = (2q+1)^{-1/2}`, the zero-extended
-staircase is `S_N f = ∑_{|n| ≤ q} f(n) 1_{cell n}`, where `cell n` is the open interval
-`((n - 1/2)Δ, (n + 1/2)Δ)`, as in (3.8). Open cells make `S_N f` exactly even for even `f`; the
-choice at cell boundaries does not matter otherwise.
+For a function `f` on the centered residues and `Δ = (2q+1)^{-1/2}`, the zero-extended
+staircase is `S_N f = ∑_{|m| ≤ q} f(m) 1_{cell m}`, where `cell m` is the open interval
+`I_{N,m} = ((m - 1/2)Δ, (m + 1/2)Δ)`, as in (3.8). Open cells make `S_N f` exactly even for even
+`f`; the choice at cell boundaries does not matter otherwise.
 -/
 
 open MeasureTheory Real Finset Filter Topology
@@ -28,9 +28,9 @@ set_option doc.verso true in
 open intervals $`I_{N,m} = ((m - \tfrac12)/\sqrt N, (m + \tfrac12)/\sqrt N)`. -/
 @[blueprint "eqn:def-step-function" (autoDeps := true)]
 noncomputable def stair (q : ℕ) (f : ℤ → ℝ) (x : ℝ) : ℝ :=
-  ∑ n ∈ residues q, (cell q n).indicator (fun _ ↦ f n) x
+  ∑ m ∈ residues q, (cell q m).indicator (fun _ ↦ f m) x
 
-/-- A real even `s`-eigenvector with `s f(0) ≤ 0`, normalized by `Δ ∑ |f(n)| = 1`, as in the proof
+/-- A real even `s`-eigenfunction with `s f(0) ≤ 0`, normalized by `Δ ∑ |f(n)| = 1`, as in the proof
 of Proposition 3.4. -/
 structure EigenNormalized (s : ℝ) (q : ℕ) (f : ℤ → ℝ) : Prop where
   even : ∀ n, f (-n) = f n
@@ -71,7 +71,7 @@ lemma memLp_stair (q : ℕ) (f : ℤ → ℝ) (p : ENNReal) : MemLp (stair q f) 
 lemma integrable_stair (q : ℕ) (f : ℤ → ℝ) : Integrable (stair q f) :=
   memLp_one_iff_integrable.1 (memLp_stair q f 1)
 
-/-- `|S_N f(x)| ≤ 1` for normalized eigenvectors: the sup-norm bound in the proof of
+/-- `|S_N f(x)| ≤ 1` for normalized eigenfunctions: the sup-norm bound in the proof of
 Proposition 3.4, from `|f(n)| = |f̂(n)| ≤ Δ ∑ |f| = 1`. -/
 lemma EigenNormalized.abs_stair_le_one {s : ℝ} (hs : s = 1 ∨ s = -1) {f : ℤ → ℝ}
     (hf : EigenNormalized s q f) (x : ℝ) : |stair q f x| ≤ 1 := by
@@ -95,7 +95,7 @@ lemma integral_stair_eq_mesh_mul_sum (f : ℤ → ℝ) :
 
 set_option doc.verso true in
 /-- $`\lVert S_N f\rVert_1 = \Delta\sum_m |f(m)|`, which is (3.9). -/
-lemma integral_abs_stair (f : ℤ → ℝ) : ∫ x, |stair q f x| = mesh q * ∑ n ∈ residues q, |f n| := by
+lemma integral_abs_stair (f : ℤ → ℝ) : ∫ x, |stair q f x| = mesh q * ∑ m ∈ residues q, |f m| := by
   grind [stair_eq_of_mem, stair_eq_zero, =_ integral_stair_eq_mesh_mul_sum]
 
 set_option doc.verso true in
@@ -119,7 +119,7 @@ set_option doc.verso true in
 $$`\pi\xi\int S_N f(x)\cos(2\pi x\xi)\,dx = \sin(\pi\Delta\xi)\sum_m f(m)\cos(2\pi m\Delta\xi).` -/
 lemma cos_transform_stair (f : ℤ → ℝ) (ξ : ℝ) :
     π * ξ * ∫ x, stair q f x * Real.cos (2 * π * x * ξ) =
-      Real.sin (π * mesh q * ξ) * ∑ n ∈ residues q, f n * Real.cos (2 * π * (n * mesh q) * ξ) := by
+      Real.sin (π * mesh q * ξ) * ∑ m ∈ residues q, f m * Real.cos (2 * π * (m * mesh q) * ξ) := by
   -- on a cell `(a, b)`, `πξ ∫_a^b cos(2πxξ) dx = (sin(2πbξ) - sin(2πaξ))/2`, also for `ξ = 0`
   have hcell (n : ℤ) : π * ξ * ∫ x in cell q n, cos (2 * π * x * ξ) =
       (sin (2 * π * ((n + 1 / 2) * mesh q) * ξ) -
@@ -181,7 +181,7 @@ lemma abs_stair_mul_cos_sub_le (f : ℤ → ℝ) {n : ℤ} {x y B : ℝ} (hxn : 
       _ = 2 * π * (B + 1) * mesh q := by ring
   · simp [stair_eq_zero fun m hm hym ↦ hc ⟨m, hm, hym⟩]
 
-/-- The pointwise bound in the proof of Proposition 3.4: for a normalized eigenvector and
+/-- The pointwise bound in the proof of Proposition 3.4: for a normalized eigenfunction and
 `x ∈ I = [-B, B]`,
 `|S_N f(x)| ≤ |∫_I S_N f(y) cos(2πxy) dy| + ∫_{Iᶜ} |S_N f| + 2π(B + 1)Δ`. It combines
 `dft_eq_integral_stair`, `f̂ = sf` and the rounding error. -/

@@ -179,7 +179,7 @@ lemma dft_seed_nonneg (hp : Params q g N₀ κ₀ t) (n : ℤ) : 0 ≤ dft q (se
     (sum_nonneg fun m _ ↦ ite_nonneg (fourierCoeff_nonneg hp n m) le_rfl)
 
 set_option doc.verso true in
-/-- *Fourier zeros*: $`\hat b(n) = 0` for $`1 \le |n| < \kappa`. -/
+/-- *Fourier zeros*: $`\hat b(n) = 0` for $`1 \le |n| < \kappa = g\kappa_0`. -/
 lemma dft_seed_eq_zero (hp : Params q g N₀ κ₀ t) {n : ℤ} (hn : 1 ≤ |n|)
     (hn' : |n| < (g * κ₀ : ℕ)) : dft q (seed q g N₀ κ₀ t) n = 0 := by
   wlog h0 : 0 < n generalizing n

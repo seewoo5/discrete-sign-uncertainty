@@ -112,7 +112,8 @@ set_option doc.verso true in
 $`F(\theta) = \sum_{|m| \le M} c_m e^{im\theta}` be a trigonometric polynomial, and let
 $`v(n) = \mathbf 1_{g \mid n - u}\,F(\theta_{(n - u)/g})`. Then
 $$`\hat v(n) = \frac{N_0}{\sqrt N}\,e^{-2\pi i un/N} \sum_{|m| \le M,\ N_0 \mid mt + n} c_m.`
-The formalization writes $`\theta_{(n-u)/g} = -2\pi t(n - u)/N` and uses the complex DFT, since
+The formalization writes $`v(s)` for the function being transformed, so that $`n` is the variable
+of $`\hat v`, writes $`\theta_{(s-u)/g} = -2\pi t(s - u)/N`, and uses the complex DFT, since
 $`v` is not even. -/
 @[blueprint "lem:class-lift" (autoDeps := true)]
 lemma cdft_comb_trig {g N₀ : ℕ} (hN : 2 * q + 1 = g * N₀) (t u : ℤ) {F : ℝ → ℂ} {c : ℤ → ℂ}

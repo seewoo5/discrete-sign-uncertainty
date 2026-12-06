@@ -42,15 +42,11 @@ $`-q, \ldots, q`.
 {blueprint_node "eqn:def-disc-sup-const"}
 
 The definitions above use functions on $`\mathbb Z/N\mathbb Z` and Mathlib's discrete Fourier
-transform. The proofs instead use vectors $`v : \mathbb Z \to \mathbb R`, read at the
-representatives $`-q, \ldots, q`, and the cosine form of the transform. The two descriptions give
-the same feasibility, hence the same constant.
+transform, which is complex-valued. The proofs write a function by its values
+$`v : \mathbb Z \to \mathbb R` at the representatives $`-q, \ldots, q` and use the cosine form
+of the transform, which is real; for even functions the two agree.
 
 {blueprint_node "eqn:dft.cosine"}
-
-{blueprint_node "eqn:def-disc-last-sign-change.vectors"}
-
-{blueprint_node "eqn:def-disc-last-sign-change.equiv"}
 
 # Main results
 

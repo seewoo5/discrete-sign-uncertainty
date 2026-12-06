@@ -5,7 +5,7 @@ import SignUncertainty.LowerBound.Staircase
 # Fourier compatibility of the staircase in the weak sense
 
 Definition 3.6, Lemmas 3.7 and 3.8, and Proposition 3.9 of the manuscript. For a fixed good
-function `φ`, uniformly over normalized `s`-eigenvectors `f`,
+function `φ`, uniformly over normalized `s`-eigenfunctions `f`,
 `⟨S_N f, φ̂⟩ - s ⟨S_N f, φ⟩ → 0` as `N → ∞`. The proof compares both pairings with
 `N^{-1/2} ∑_{|m| ≤ q} f(m) (D_N ·)(m)`, where `D_N` is the discretization (3.2). It uses
 Proposition 3.2 (the discrete Fourier transform of `D_N φ` is `D_N φ̂`) and the symmetry of the
@@ -30,14 +30,15 @@ lemma fourierC_eq_cosTransform {g : ℝ → ℝ} (he : ∀ x, g (-x) = g x) (hi 
   Real.fourier_real_ofReal_eq_integral_mul_cos he hi ξ
 
 set_option doc.verso true in
-/-- *Definition 3.6*, for the pair $`(\phi, \hat\phi)`. A good function $`\phi` is real, even and
-continuous; $`\phi` and $`\hat\phi` are $`O((1+x^2)^{-1})`, and both are Lipschitz. The manuscript
-asks for integrability instead of continuity; each follows from the other conditions. -/
+/-- *Definition 3.6*, for the pair $`(\phi, \psi)` with $`\psi = \hat\phi`. A good function
+$`\phi` is real, even and continuous; $`\phi` and $`\psi` are $`O((1+x^2)^{-1})`, and both are
+Lipschitz. The manuscript asks for integrability instead of continuity; each follows from the other
+conditions. -/
 @[blueprint "def:good" (autoDeps := true)]
 structure GoodPair (φ ψ : ℝ → ℝ) : Prop extends PoissonPair φ ψ where
   /-- $`\phi` is Lipschitz. -/
   lipschitz_left : ∃ K, ∀ x y, |φ x - φ y| ≤ K * |x - y|
-  /-- $`\hat\phi` is Lipschitz. -/
+  /-- $`\psi = \hat\phi` is Lipschitz. -/
   lipschitz_right : ∃ K, ∀ x y, |ψ x - ψ y| ≤ K * |x - y|
 
 /-- Decay and Lipschitz bounds for a complex Schwartz function on `ℝ`. -/
@@ -57,16 +58,16 @@ set_option doc.verso true in
 /-- *Lemma 3.7.* A compactly supported, smooth, real and even function $`\phi` is good. Lean writes
 $`\hat\phi` as the cosine transform of $`\phi`. -/
 @[blueprint "lem:schwartz-good" (autoDeps := true)]
-theorem goodPair_of_smooth {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (hc : HasCompactSupport g)
-    (he : ∀ x, g (-x) = g x) : GoodPair g (cosTransform g) := by
-  have hi : Integrable g := hg.continuous.integrable_of_hasCompactSupport hc
+theorem goodPair_of_smooth {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
+    (he : ∀ x, φ (-x) = φ x) : GoodPair φ (cosTransform φ) := by
+  have hi : Integrable φ := hφ.continuous.integrable_of_hasCompactSupport hc
   set G : SchwartzMap ℝ ℂ :=
-    (hc.comp_left Complex.ofReal_zero).toSchwartzMap (Complex.ofRealCLM.contDiff.comp hg)
-  have hG : ∀ x, G x = (g x : ℂ) := fun _ ↦ rfl
-  have hFG : ∀ ξ, 𝓕 G ξ = cosTransform g ξ := fourierC_eq_cosTransform he hi
+    (hc.comp_left Complex.ofReal_zero).toSchwartzMap (Complex.ofRealCLM.contDiff.comp hφ)
+  have hG : ∀ x, G x = (φ x : ℂ) := fun _ ↦ rfl
+  have hFG : ∀ ξ, 𝓕 G ξ = cosTransform φ ξ := fourierC_eq_cosTransform he hi
   obtain ⟨⟨C1, hC1⟩, K1, hK1⟩ := schwartz_decay_lipschitz G
   obtain ⟨⟨C2, hC2⟩, K2, hK2⟩ := schwartz_decay_lipschitz (𝓕 G)
-  refine ⟨⟨he, hg.continuous, ?_, fourierC_eq_cosTransform he hi, ⟨C1, fun x ↦ ?_⟩,
+  refine ⟨⟨he, hφ.continuous, ?_, fourierC_eq_cosTransform he hi, ⟨C1, fun x ↦ ?_⟩,
     ⟨C2, fun x ↦ ?_⟩⟩, ⟨K1, fun x y ↦ ?_⟩, ⟨K2, fun x y ↦ ?_⟩⟩
   · exact (Complex.continuous_re.comp (𝓕 G).continuous).congr fun ξ ↦ by simp [hFG]
   · simpa [hG] using hC1 x
@@ -81,16 +82,16 @@ $$`\Bigl|\int_{\mathbb R}(S_N f)\phi - \frac{1}{\sqrt N}\sum_{|m| \le q} f(m)\,
 Lean proves it with $`K/(2\sqrt N)` in place of $`K/(4\sqrt N)`; only the order $`N^{-1/2}` is
 used. -/
 @[blueprint "lem:step-lipschitz-error" (autoDeps := true)]
-lemma abs_integral_stair_mul_sub (f : ℤ → ℝ) {ψ : ℝ → ℝ} {K : ℝ} (hK0 : 0 ≤ K)
-    (hψ : Continuous ψ) (hK : ∀ x y, |ψ x - ψ y| ≤ K * |x - y|) :
-    |(∫ x, stair q f x * ψ x) - mesh q * ∑ n ∈ residues q, f n * ψ (n * mesh q)| ≤
-      K * mesh q / 2 * (mesh q * ∑ n ∈ residues q, |f n|) := by
-  rw [integral_stair_mul (q := q) f hψ, Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum,
+lemma abs_integral_stair_mul_sub (f : ℤ → ℝ) {φ : ℝ → ℝ} {K : ℝ} (hK0 : 0 ≤ K)
+    (hφ : Continuous φ) (hK : ∀ x y, |φ x - φ y| ≤ K * |x - y|) :
+    |(∫ x, stair q f x * φ x) - mesh q * ∑ m ∈ residues q, f m * φ (m * mesh q)| ≤
+      K * mesh q / 2 * (mesh q * ∑ m ∈ residues q, |f m|) := by
+  rw [integral_stair_mul (q := q) f hφ, Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum,
     Finset.mul_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n _ ↦ ?_)
-  have hint : IntegrableOn ψ (cell q n) := hψ.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
+  have hint : IntegrableOn φ (cell q n) := hφ.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
   have hb := norm_setIntegral_le_of_norm_le_const (μ := volume) (s := cell q n)
-    (f := fun x ↦ ψ x - ψ (n * mesh q)) (C := K * (mesh q / 2)) (by simp [volume_cell])
+    (f := fun x ↦ φ x - φ (n * mesh q)) (C := K * (mesh q / 2)) (by simp [volume_cell])
     fun x hx ↦ (hK x _).trans <| mul_le_mul_of_nonneg_left (mem_cell_iff.1 hx).le hK0
   rw [integral_sub hint (integrableOn_const (by simp [volume_cell])), setIntegral_const,
     Measure.real, volume_cell, ENNReal.toReal_ofReal (mesh_pos q).le, smul_eq_mul] at hb
@@ -99,20 +100,20 @@ lemma abs_integral_stair_mul_sub (f : ℤ → ℝ) {ψ : ℝ → ℝ} {K : ℝ} 
 
 /-- Replacing the samples `φ(m/√N)` by the discretization `D_N φ(m)` costs `O(C/N)`, by
 Lemma 3.3. -/
-lemma abs_sum_mul_sub_period (f : ℤ → ℝ) {ψ : ℝ → ℝ} {C : ℝ} (hψ : Decay ψ C) :
-    |mesh q * ∑ n ∈ residues q, f n * ψ (n * mesh q) -
-        mesh q * ∑ n ∈ residues q, f n * period q ψ n| ≤
-      4 * C * zetaZ / (2 * q + 1) * (mesh q * ∑ n ∈ residues q, |f n|) := by
+lemma abs_sum_mul_sub_period (f : ℤ → ℝ) {φ : ℝ → ℝ} {C : ℝ} (hφ : Decay φ C) :
+    |mesh q * ∑ m ∈ residues q, f m * φ (m * mesh q) -
+        mesh q * ∑ m ∈ residues q, f m * period q φ m| ≤
+      4 * C * zetaZ / (2 * q + 1) * (mesh q * ∑ m ∈ residues q, |f m|) := by
   rw [← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n hn ↦ ?_)
   rw [← mul_sub, abs_mul, abs_mul, abs_of_pos (mesh_pos q), abs_sub_comm]
-  exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (abs_period_sub_le hψ hn)
+  exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (abs_period_sub_le hφ hn)
     (abs_nonneg _)) (mesh_pos q).le).trans_eq (by ring)
 
 set_option doc.verso true in
-/-- *Proposition 3.9*, in the form used later. For a good $`\phi` there are numbers $`E(q) \to 0`
-such that
-$$`\Bigl|\int (S_N f)\hat\phi - s\int (S_N f)\phi\Bigr| \le E(q)`
+/-- *Proposition 3.9*, in the form used later. For a good pair $`(\phi, \psi)`, $`\psi = \hat\phi`,
+there are numbers $`E(q) \to 0` such that
+$$`\Bigl|\int (S_N f)\psi - s\int (S_N f)\phi\Bigr| \le E(q)`
 for every even $`f` with $`\hat f = sf`, $`sf(0) \le 0` and $`\|S_N f\|_1 = 1`. The manuscript
 gives the explicit bound $`(A(C_1 + C_2)/N + (K_1 + K_2)/(4\sqrt N))\|S_N f\|_1`. -/
 @[blueprint "prop:step-weak-approx-eigenvector" (autoDeps := true)]

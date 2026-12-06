@@ -115,17 +115,19 @@ fidelity:
   divergences: >-
     The definitions (1.4)–(1.7) are stated as in the paper, for functions on ℤ/Nℤ, with the
     transform N^{-1/2} times Mathlib's ZMod.dft; for real even functions the transform is real, and
-    Lean states the conditions on its real part. The proofs work with vectors ℤ → ℝ read at the
-    representatives −q, …, q and with the cosine form of the transform, and feasible_iff_feasibleVec
-    shows that the two descriptions give the same feasibility. The constants are infima, which are 0
-    for an empty set where the paper has +∞; the theorems concern the cases where the sets are
-    nonempty. The class 𝒜_s(1) consists of continuous representatives. Proposition 3.1 is stated as
-    "eventually A_s^disc(q)/√(2q+1) < b, for every b > A_s(1)". In Proposition 3.2 Lean assumes h
-    real and even, and states the decay as two separate bounds, which is equivalent. Lemma 3.3 is
-    proved with the constant 4∑_{j≠0} j⁻² instead of π², Lemma 3.8 with K/(2√N) instead of K/(4√N),
-    and Proposition 3.9 with an error term E(q) → 0 instead of an explicit constant. Lean proves
-    Lemma 4.3 (2) and (3) directly, where the paper cites Bachoc–Pêcher–Thiéry. The cited bound
-    A₋(1) ≥ 1 is proved as A₋(1) = 1.
+    Lean states the conditions on its real part. The proofs write a function by its values at the
+    representatives −q, …, q and use the real cosine form of the transform; for even functions the
+    two transforms agree (udft_re_eq_dft), and Proposition 2.3 (feasible_iff_exists_eigenFeasible)
+    is stated on the definitions directly. The constants are infima, which are 0 for an empty set
+    where the paper has +∞; the theorems concern the cases where the sets are nonempty. The class
+    𝒜_s(1) consists of continuous representatives. Proposition 3.1 is stated as "eventually
+    A_s^disc(q)/√(2q+1) < b, for every b > A_s(1)". In Proposition 3.2 Lean assumes h real and even,
+    and states the decay as two separate bounds, which is equivalent. Lemma 3.3 is proved with the
+    constant 4∑_{j≠0} j⁻² instead of π², Lemma 3.8 with K/(2√N) instead of K/(4√N), and Proposition
+    3.9 with an error term E(q) → 0 instead of an explicit constant. Lemma 4.3 (2) and (3), which
+    the paper cites from Bachoc–Pêcher–Thiéry, are formalized following their proofs of (14) and
+    Lemma 3.7 (numbering of the published version). The cited bound A₋(1) ≥ 1 is proved as A₋(1) =
+    1.
 review:
   status: "agent-reviewed"
   notes: >-
@@ -148,7 +150,7 @@ alignment:
     - source: "Equation (1.4)"
       label: "eqn:dft"
       lean: ["SignUncertainty.udft", "SignUncertainty.dft"]
-      files: ["SignUncertainty/Defs.lean"]
+      files: ["SignUncertainty/Defs.lean", "SignUncertainty/Discrete/DFT.lean"]
       status: "formalized"
     - source: "Equation (1.5)"
       label: "eqn:defAdiscsp"
@@ -157,11 +159,8 @@ alignment:
       status: "formalized"
     - source: "Equation (1.6)"
       label: "eqn:def-disc-last-sign-change"
-      lean:
-        - "SignUncertainty.Feasible"
-        - "SignUncertainty.FeasibleVec"
-        - "SignUncertainty.feasible_iff_feasibleVec"
-      files: ["SignUncertainty/Defs.lean", "SignUncertainty/Discrete/DFT.lean"]
+      lean: ["SignUncertainty.Feasible"]
+      files: ["SignUncertainty/Defs.lean"]
       status: "formalized"
     - source: "Equation (1.7)"
       label: "eqn:def-disc-sup-const"
@@ -208,27 +207,27 @@ alignment:
     - source: "Proposition 2.4"
       label: "prop:strict-sup"
       lean:
-        - "SignUncertainty.preparedApprox"
-        - "SignUncertainty.exists_prepared_of_extremal"
+        - "SignUncertainty.strictApprox"
+        - "SignUncertainty.exists_strict_of_extremal"
         - "SignUncertainty.admissible_minusExtremal"
-        - "SignUncertainty.preparedApprox_minus"
+        - "SignUncertainty.strictApprox_minus"
         - "SignUncertainty.fourierC_tri"
         - "SignUncertainty.fourierC_sincSq"
-        - "SignUncertainty.Prepared"
-        - "SignUncertainty.preparedApprox_plus"
+        - "SignUncertainty.Strict"
+        - "SignUncertainty.strictApprox_plus"
       files:
         - "SignUncertainty/Main.lean"
-        - "SignUncertainty/NegativeSign/MinusPrepared.lean"
+        - "SignUncertainty/NegativeSign/MinusStrict.lean"
         - "SignUncertainty/NegativeSign/MinusValue.lean"
         - "SignUncertainty/NegativeSign/Triangle.lean"
-        - "SignUncertainty/UpperBound/Prepared.lean"
+        - "SignUncertainty/UpperBound/Strict.lean"
         - "SignUncertainty/UpperBound/Upper.lean"
       status: "proved"
     - source: "Proposition 3.1"
       label: "prop:lim-upperbound"
       lean:
         - "SignUncertainty.eventually_discConst_div_lt"
-        - "SignUncertainty.eventually_feasible_of_prepared"
+        - "SignUncertainty.eventually_feasible_of_strict"
       files: ["SignUncertainty/Main.lean", "SignUncertainty/UpperBound/Upper.lean"]
       status: "proved"
     - source: "Equation (3.2)"
@@ -253,10 +252,10 @@ alignment:
         - "SignUncertainty.LimitData.exists_admissible"
         - "SignUncertainty.signConst_le_of_eigenfunction"
         - "SignUncertainty.signConst_le_of_frequently"
-        - "SignUncertainty.exists_weak_limit"
+        - "InnerProductSpace.exists_tendsto_inner_subseq_of_norm_le"
       files:
         - "SignUncertainty/LowerBound/Compactness.lean"
-        - "SignUncertainty/LowerBound/WeakLimit.lean"
+        - "ForMathlib/Analysis/InnerProductSpace/WeakSeqCompact.lean"
       status: "proved"
     - source: "Equation (3.8)"
       label: "eqn:def-step-function"

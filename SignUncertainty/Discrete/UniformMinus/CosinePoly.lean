@@ -7,22 +7,23 @@ import ForMathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 (4.3) and Lemma 4.3 of the manuscript. On the quotient pair `(N₀, κ₀)` with
 `t κ₀ ≡ -1 (mod N₀)`, `L(x) = ∏_{j=1}^{κ₀-1} (x - cos(2πtj/N₀)) / (1 - cos(2πtj/N₀))`, as in
-(4.3). By the proof of Lemma 3.5 of Bachoc–Pêcher–Thiéry, the roots of `L` are the numbers
+(4.3). By the proof of Lemma 3.6 of Bachoc–Pêcher–Thiéry, the roots of `L` are the numbers
 `cos(2π⌊jN₀/κ₀⌋/N₀)`, `1 ≤ j < κ₀`, so `L` is the polynomial `L₀` of (9) of Bachoc–Pêcher–Thiéry
 for `(k, d) = (N₀, κ₀)`. The formalization does not need this identification: it follows their
-proofs of (14), below, and of Lemma 3.6, in `Coefficients.lean`, which apply to the roots in the
+proofs of (14), below, and of Lemma 3.7, in `Coefficients.lean`, which apply to the roots in the
 form `cos(2πts/N₀)` directly.
 
 * `cosPoly_cos_eq_zero` (Lemma 4.3(1)): `L(cos(2πtk/N₀)) = 0` for `1 ≤ |k| < κ₀`.
 * `cosPoly_nonneg` (Lemma 4.3(2), first part): `L ≥ 0` at every vertex cosine `cos(2πs/N₀)`,
-  which is (14) in the proof of Lemma 3.4 of Bachoc–Pêcher–Thiéry. The roots of `j` and `κ₀ - j`
+  which is (14) in the proof of Lemma 3.5 of Bachoc–Pêcher–Thiéry. The roots of `j` and `κ₀ - j`
   belong to the adjacent vertices `tj` and `tj + 1`, so no vertex cosine lies strictly between
   them; for even `κ₀` the unpaired root at `j = κ₀/2` is the least vertex cosine.
 * `cosPoly_cos_pos` (Lemma 4.3(2), second part): `L(cos(2πtk/N₀)) > 0` for `κ₀ ≤ k` and
   `2k < N₀`, since the vertex cosines `cos(2πtk/N₀)`, `0 ≤ k ≤ (N₀-1)/2`, are distinct.
 
 Reference: C. Bachoc, A. Pêcher, A. Thiéry, *On the theta number of powers of cycle graphs*,
-Combinatorica 33 (2013), arXiv:1103.0444v1.
+Combinatorica 33 (2013), 297–317. Statement numbers are those of the published version;
+arXiv:1103.0444v1 numbers the statements of §3 one lower from Definition 3.3 on.
 -/
 
 open Real Finset
@@ -58,7 +59,7 @@ lemma cosPoly_cos_eq_zero {k : ℤ} (hk : 1 ≤ |k|) (hk' : |k| < κ₀) :
   obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg k <;> simp only [abs_neg, Nat.abs_cast] at hk hk' <;>
     exact prod_eq_zero (i := n) (mem_Icc.2 ⟨by lia, by lia⟩) (by simp [neg_div])
 
-/-- Lemma 4.3(2), first part, which is (14) in the proof of Lemma 3.4 of Bachoc–Pêcher–Thiéry:
+/-- Lemma 4.3(2), first part, which is (14) in the proof of Lemma 3.5 of Bachoc–Pêcher–Thiéry:
 if `t κ₀ ≡ -1 (mod N₀)`, then `L(cos(2πs/N₀)) ≥ 0` for every integer `s`. -/
 lemma cosPoly_nonneg (hinv : (N₀ : ℤ) ∣ t * κ₀ + 1) (s : ℤ) :
     0 ≤ cosPoly N₀ κ₀ t (cos (2 * π * s / N₀)) := by

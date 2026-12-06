@@ -1,6 +1,6 @@
 import SignUncertainty.LowerBound.Compactness
 import SignUncertainty.NegativeSign.MinusLower
-import SignUncertainty.NegativeSign.MinusPrepared
+import SignUncertainty.NegativeSign.MinusStrict
 import SignUncertainty.NegativeSign.Triangle
 import SignUncertainty.NegativeSign.Uniqueness
 /-!
@@ -18,7 +18,7 @@ Analysis 2023, arXiv:2003.10771v4), and the manuscript cites the lower bound fro
 
 Neither half uses the discrete tent bound. With the value in hand, the extremal function also
 gives the functions of Proposition 2.4 of the manuscript for `s = -1` at every radius
-`R > A₋(1)` (`MinusPrepared.lean`).
+`R > A₋(1)` (`MinusStrict.lean`).
 -/
 
 open MeasureTheory Real Filter
@@ -133,14 +133,14 @@ set_option doc.verso true in
 $`R > 1`, and the averaging step applies to the function
 $`g = \operatorname{sinc}^2 - \max(1 - |x|, 0)`. -/
 @[blueprint "prop:strict-sup.minus" (autoDeps := true)]
-theorem preparedApprox_minus : PreparedApprox (-1) := fun _ hR ↦ by
+theorem strictApprox_minus : StrictApprox (-1) := fun _ hR ↦ by
   have hd : Decay minusExtremal 4 := fun x ↦
     (abs_sub _ _).trans <| (add_le_add (decay_sincSq x) (decay_tri x)).trans_eq <| by ring
   -- `g(x) = sinc²(x) - (1 - x) > 0` for `0 < x ≤ 1/10`
   have hnear (x : ℝ) (h0 : 0 < x) (h1 : x ≤ 1 / 10) : 0 < minusExtremal x := by
     rw [minusExtremal, tri_eq (abs_le.2 ⟨by linarith, by linarith⟩), abs_of_pos h0]
     nlinarith [sincSq_gt h0 h1, sq_nonneg x, pow_lt_pow_left₀ pi_lt_four pi_pos.le two_ne_zero]
-  exact exists_prepared_of_extremal continuous_minusExtremal minusExtremal_neg hd
+  exact exists_strict_of_extremal continuous_minusExtremal minusExtremal_neg hd
     cosTransform_minusExtremal minusExtremal_zero (fun _ ↦ minusExtremal_nonneg) hnear
     (one_le_signConst_neg.trans_lt hR)
 

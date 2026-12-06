@@ -1,7 +1,7 @@
-import SignUncertainty.UpperBound.Prepared
+import SignUncertainty.UpperBound.Strict
 import SignUncertainty.LowerBound.WeakFourier
 /-!
-# Prepared functions for the negative sign
+# Strict functions for the negative sign
 
 Let `g` be a real even `-1`-eigenfunction with `g(0) = 0`, `g ≥ 0` on `|x| ≥ 1`, and `g > 0` just
 to the right of `0` (on `(0, 1/10]`); the extremal function `sincSq - tri` of `A₋(1)` is one. For
@@ -17,7 +17,7 @@ principle*, J. Geom. Anal. 31 (2021), arXiv:2003.10765v2), applied with `s = -1`
 minimizer; no Schwartz regularization is needed for the `O((1+x²)⁻¹)` decay class.
 
 Strict positivity of the tail comes from the Gaussian `-1`-eigenfunction
-`ψ = e^{-πx²/4} - 2e^{-4πx²}`, which has `ψ(0) = -1` and `ψ > 0` on `|x| ≥ 1`. The prepared
+`ψ = e^{-πx²/4} - 2e^{-4πx²}`, which has `ψ(0) = -1` and `ψ > 0` on `|x| ≥ 1`. The strict
 function is `H + g(a) ψ`, with value `g(a) > 0` at the origin. This is the proof of
 Proposition 2.4 of the manuscript for `s = -1`; for `s = +1` it adds a Gaussian to a
 strict-origin function.
@@ -170,11 +170,11 @@ $`H(x) = g(x - a) + g(x + a) + (4 + 2\cos 2\pi ax)\,g(x)` and
 $`\psi(x) = e^{-\pi x^2/4} - 2e^{-4\pi x^2}`. Then $`H + g(a)\psi` has the properties of
 Proposition 2.4 at the radius $`R`. -/
 @[blueprint "prop:strict-sup.averaging" (autoDeps := true)]
-theorem exists_prepared_of_extremal {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
+theorem exists_strict_of_extremal {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
     {C : ℝ} (hd : Decay g C) (hF : ∀ ξ, cosTransform g ξ = -g ξ) (h0 : g 0 = 0)
     (htail : ∀ x, 1 ≤ |x| → 0 ≤ g x) (hnear : ∀ x, 0 < x → x ≤ 1 / 10 → 0 < g x)
     {R : ℝ} (hR : 1 < R) :
-    ∃ f : ℝ → ℝ, Prepared (-1) R f := by
+    ∃ h : ℝ → ℝ, Strict (-1) R h := by
   obtain ⟨a, ha0, ha1, haR⟩ : ∃ a : ℝ, 0 < a ∧ a ≤ 1 / 10 ∧ 1 + a ≤ R :=
     ⟨min (1 / 10) ((R - 1) / 2), lt_min (by norm_num) (by linarith), min_le_left _ _,
       by linarith [min_le_right (1 / 10) ((R - 1) / 2)]⟩

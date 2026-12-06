@@ -3,17 +3,18 @@ import SignUncertainty.LowerBound.WeakFourier
 # The smoothed Poisson argument: `r(f) r(-f̂) < 1` forces compact support
 
 Let `f ∈ 𝒜₋(1)` with `r(f) r(-f̂) < 1`, and choose `ρ₁ > r(f)`, `ρ₂ > r(-f̂)` with `ρ₁ρ₂ < 1`
-and `ρ₁ < λ < 1/ρ₂`. Every nonzero point of `λℤ` lies where `f ≥ 0`, and every nonzero point
-of `λ⁻¹ℤ` lies where `f̂ ≤ 0`.
+and `ρ₁ < λ < 1/ρ₂` (`lam` in Lean, where `λ` is a keyword). Every nonzero point of `λℤ` lies
+where `f ≥ 0`, and every nonzero point of `λ⁻¹ℤ` lies where `f̂ ≤ 0`.
 
 Let `K_ε(x) = K(x/ε)/ε` for a kernel `K ≥ 0` supported in `[-1, 1]` with `∫ K = 1` and
 `K̂ = κ ≥ 0`. Poisson summation for `K_ε` on `λℤ`, integrated against `f`, gives
 
-`∑_{|n| ≤ M} ∫ f(y) K_ε(y - λn) dy ≤ λ⁻¹ ∑_{|k| ≤ L} κ(εk/λ) f̂(k/λ)`
+`∑_{n ∈ s} ∫ f(y) K_ε(y + nλ) dy ≤ λ⁻¹ ∑_{k ∈ t} κ(εk/λ) f̂(k/λ)`
 
-for `ε < λ - ρ₁`: the dropped terms are `≥ 0` on the left and `≤ 0` on the right. As `ε → 0`,
-`0 ≤ f(0) + ∑_{0 < |n| ≤ M} f(λn) ≤ λ⁻¹ (f̂(0) + ∑_{0 < |k| ≤ L} f̂(k/λ)) ≤ 0`, so
-`f(λn) = 0` and `f̂(k/λ) = 0`. Letting `λ` range over `(ρ₁, 1/ρ₂)`, `f` and `f̂` vanish near
+for finite sets `s, t ⊆ ℤ` containing `0` and `ε < λ - ρ₁`: the dropped terms are `≥ 0` on the
+left and `≤ 0` on the right. As `ε → 0`,
+`0 ≤ f(0) + ∑_{n ∈ s, n ≠ 0} f(-nλ) ≤ λ⁻¹ (f̂(0) + ∑_{k ∈ t, k ≠ 0} f̂(k/λ)) ≤ 0`, so
+`f(nλ) = 0` and `f̂(k/λ) = 0`. Letting `λ` range over `(ρ₁, 1/ρ₂)`, `f` and `f̂` vanish near
 infinity. This is the first part of the proof of `A₋(1) ≥ 1`, which the manuscript cites from
 §1.1 of Gonçalves–Oliveira e Silva–Ramos 2023 (F. Gonçalves, D. Oliveira e Silva,
 J. P. G. Ramos, *New sign uncertainty principles*, Discrete Analysis 2023, arXiv:2003.10771v4).

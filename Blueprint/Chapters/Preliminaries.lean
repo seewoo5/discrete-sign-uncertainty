@@ -53,7 +53,7 @@ The case $`s = +1` is {uses "prop:strict-sup.plus"}[], and the case $`s = -1` is
 {uses "prop:strict-sup.minus"}[].
 :::
 
-{blueprint_node "prop:strict-sup.prepared"}
+{blueprint_node "prop:strict-sup.class"}
 
 {blueprint_node "prop:strict-sup.plus"}
 

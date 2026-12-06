@@ -348,8 +348,9 @@ lemma MinimizerSeq.integral_mul_cosTransform_of_weakTo (hu : MinimizerSeq A u)
     simp only [cosTransform, hge, mul_assoc (1 / 2 : ℝ), integral_const_mul, add_mul, h,
       integral_add (hi g hgi) (hi _ (hgn.continuous.integrable_of_hasCompactSupport hgnc))]
     ring
-  have hP := goodPair_of_smooth (g := ge) (contDiff_const.mul (hg.add hgn)) (hgc.add hgnc).mul_left
-    fun x ↦ by simp only [hge, neg_neg]; ring
+  have hP :=
+    goodPair_of_smooth (φ := ge) (contDiff_const.mul (hg.add hgn)) (hgc.add hgnc).mul_left
+      fun x ↦ by simp only [hge, neg_neg]; ring
   obtain ⟨C, hC⟩ := hP.decay_right
   refine tendsto_nhds_unique ((hw _ (hcos_eq ▸ memLp_two_of_decay hP.continuous_right hC)).congr
     fun l ↦ ?_) (hw _ (hg.continuous.memLp_of_hasCompactSupport hgc))
@@ -432,17 +433,17 @@ lemma MinimizerSeq.not_ae_eq_zero_of_weakTo (hu : MinimizerSeq A u) (hw : WeakTo
 
 end Limit
 
-/-- A weak limit `F₀` that satisfies `∫ F₀ ĝ = ∫ F₀ g` for all smooth compactly supported `g` equals
-its cosine transform almost everywhere. -/
-private lemma exists_minimizer_aux {F0 : ℝ → ℝ} (hFi : Integrable F0)
+/-- A weak limit `F₀` that satisfies `∫ F₀ ψ̂ = ∫ F₀ ψ` for all smooth compactly supported `ψ`
+equals its cosine transform almost everywhere. -/
+private lemma exists_minimizer_aux {F₀ : ℝ → ℝ} (hFi : Integrable F₀)
     (hw : ∀ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ →
-      ∫ y, F0 y * cosTransform ψ y = ∫ y, F0 y * ψ y) :
-    cosTransform F0 =ᵐ[volume] F0 := by
+      ∫ y, F₀ y * cosTransform ψ y = ∫ y, F₀ y * ψ y) :
+    cosTransform F₀ =ᵐ[volume] F₀ := by
   have hFcont := minimizer_continuous_cosTransform hFi
   filter_upwards [ae_eq_zero_of_integral_contDiff_smul_eq_zero
     (hFcont.locallyIntegrable.sub hFi.locallyIntegrable) fun ψ hψ hψc ↦ by
       simp only [smul_eq_mul, Pi.sub_apply, mul_sub]
-      rw [integral_sub (f := fun x ↦ ψ x * cosTransform F0 x) (g := fun x ↦ ψ x * F0 x)
+      rw [integral_sub (f := fun x ↦ ψ x * cosTransform F₀ x) (g := fun x ↦ ψ x * F₀ x)
         ((hψ.continuous.mul hFcont).integrable_of_hasCompactSupport hψc.mul_right)
         (hFi.mul_of_top_right (hψ.continuous.memLp_of_hasCompactSupport hψc)), sub_eq_zero]
       simp_rw [integral_mul_cosTransform_comm (hψ.continuous.integrable_of_hasCompactSupport hψc)
@@ -483,7 +484,8 @@ theorem exists_minimizer (hne : ∃ f : ℝ → ℝ, Admissible 1 f) :
   have hUnorm : ∀ l, ‖U l‖ ≤ 1 := fun l ↦ (sq_le_one_iff₀ (norm_nonneg _)).1 <| by
     rw [← real_inner_self_eq_norm_sq, hU, inner_toLp_toLp]
     exact (hg l).integral_mul_self_le
-  obtain ⟨F₀, φ, hφ, hlim⟩ := exists_weak_limit U hUnorm
+  obtain ⟨F₀, φ, hφ, hlim⟩ :=
+    InnerProductSpace.exists_tendsto_inner_subseq_of_norm_le (𝕜 := ℝ) hUnorm
   set F0 : ℝ → ℝ := ⇑F₀
   have hF0 : MemLp F0 2 := Lp.memLp F₀
   set u := g ∘ φ

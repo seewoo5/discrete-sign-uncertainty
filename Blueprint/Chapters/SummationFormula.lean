@@ -27,8 +27,8 @@ This is {uses "prop:neg-upper.tent"}[].
 
 :::proof "prop:neg-upper.tent"
 Since $`q \ge 3`, $`N \le q^2` and so $`\ell \le q`. The value $`f_0(n)` is the number of pairs
-$`(i, j) \in \{0, \ldots, \ell - 1\}^2` with $`i - j = n`, so
-$`\hat f_0(n) = N^{-1/2}\bigl|\sum_{j=0}^{\ell-1}e^{2\pi ijn/N}\bigr|^2 \ge 0`, a Fejér kernel.
+$`(a, b) \in \{0, \ldots, \ell - 1\}^2` with $`a - b = n`, so expanding the square gives
+$`\hat f_0(n) = N^{-1/2}\bigl|\sum_{j=0}^{\ell-1}e^{2\pi ijn/N}\bigr|^2 \ge 0`.
 By {uses "prop:dft-basic"}[], $`\hat f = f_0 - \hat f_0 = -f`. At the origin
 $`f(0) = \ell^2/\sqrt N - \ell \ge 0`, since $`\ell \ge \sqrt N`. For $`\ell \le |n| \le q`,
 $`f_0(n) = 0` and $`f(n) = \hat f_0(n) \ge 0`. Finally $`f(q) = \hat f_0(q) > 0`, since
@@ -54,9 +54,9 @@ $`t\kappa_0 \equiv -1 \pmod{N_0}`.
 :::
 
 The manuscript identifies $`L` with the polynomial $`L_0` of Bachoc, Pêcher and Thiéry, by the
-proof of their Lemma 3.5, and cites them for parts (2) and (3) of Lemma 4.3. The formalization
-follows their proofs of (14) and of Lemma 3.6, with $`(k, d) = (N_0, \kappa_0)`. Both apply to the
-product (4.3) as it stands: their proof of Lemma 3.6 writes the roots as
+proof of their Lemma 3.6, and cites them for parts (2) and (3) of Lemma 4.3. The formalization
+follows their proofs of (14) and of Lemma 3.7, with $`(k, d) = (N_0, \kappa_0)`. Both apply to the
+product (4.3) as it stands: their proof of Lemma 3.7 writes the roots as
 $`T_s(x) = \cos(s\theta)` with $`x = \cos\theta`, $`\theta = 2\pi t/N_0`, their (15), and the roots
 of $`j` and $`\kappa_0 - j` are adjacent vertex cosines in either form. So the formalization needs
 neither the floor indices $`\lfloor jN_0/\kappa_0\rfloor` nor the identification.
@@ -89,30 +89,32 @@ $`\cos(2\pi tk/N_0) = \cos(2\pi tj/N_0)`, then $`k \equiv \pm j \pmod{N_0}`, whi
 for $`\kappa_0 \le k < N_0/2` and $`1 \le j < \kappa_0`. So the value is nonzero, and it is
 nonnegative by the first assertion.
 
-(3) The manuscript cites equation (11) and Lemma 3.6 of Bachoc–Pêcher–Thiéry, with
+(3) The manuscript cites equation (11) and Lemma 3.7 of Bachoc–Pêcher–Thiéry, with
 $`\mu_0 = \lambda_0` and $`\mu_{\pm m} = \lambda_m/2` for the Chebyshev coefficients
-$`\lambda_m`. The formalization follows their proof of Lemma 3.6, with $`\theta = 2\pi t/N_0` and
+$`\lambda_m`. The formalization follows their proof of Lemma 3.7, with $`\theta = 2\pi t/N_0` and
 $`X = e^{i\theta}`, so that the roots of $`L` are $`\cos(s\theta) = \cos\theta_s`.
 With $`2y = Y + 1/Y`, their (17) reads
 $$`\prod_{s=1}^{\kappa_0 - 1}(Y - X^s)(Y - X^{-s})
-= Y^{\kappa_0 - 1}\sum_{|\ell| < \kappa_0}Q'_\ell Y^\ell,`
-and $`L(\cos\varphi) = \sum_m \mu_m e^{im\varphi}` with $`\mu_m = Q'_m/P(1)`, where
-$`P(1) = 2^{\kappa_0 - 1}\prod_{s=1}^{\kappa_0 - 1}(1 - \cos(s\theta)) > 0`. Multiplying (17) by
+= Y^{\kappa_0 - 1}\sum_{|\ell| < \kappa_0}Q'_\ell Y^\ell,\qquad Q'_{-\ell} = Q'_\ell,`
+and $`L(\cos\varphi) = \sum_m \mu_m e^{im\varphi}` with $`\mu_m = Q'_m/c`, where
+$`c = 2^{\kappa_0 - 1}\prod_{s=1}^{\kappa_0 - 1}(1 - \cos(s\theta)) > 0`. The symmetry holds
+because reversing the coefficients of $`\prod_s(1 - X^sY)` gives
+$`\prod_s(-X^s)\cdot\prod_s(1 - X^{-s}Y)`. Multiplying (17) by
 $`Y - 1` gives $`P(Y) = \prod_{|s| < \kappa_0}(Y - X^s) = \sum_j C_jY^j` with
 $`C_j = Q'_{j - \kappa_0} - Q'_{j - \kappa_0 + 1}`, their (19)–(20). Substituting $`XY` for $`Y`
 shifts the roots, and comparing coefficients gives their (21)–(22):
 $$`(X^j - 1)C_j = (X^{j - \kappa_0} - X^{\kappa_0})C_{j-1},\qquad
 C_j\sin(j\theta/2) = \sin((j/2 - \kappa_0)\theta)\,C_{j-1}.`
-For $`1 \le j < 2\kappa_0` with $`j \ne \kappa_0`, the two sines have the same sign, by their
-computation: with $`t\kappa_0 + 1 = N_0v` and $`jv = \kappa_0n + e`, $`0 < e < \kappa_0`,
+For $`1 \le j \le \kappa_0 - 1`, the two sines have the same sign, by their computation: with
+$`t\kappa_0 + 1 = N_0v` and $`jv = \kappa_0n + e`, $`0 < e < \kappa_0`,
 $`j\theta/2 = n\pi + \pi(eN_0 - j)/(\kappa_0N_0)` and
 $`(j/2 - \kappa_0)\theta = (n - 2v)\pi + \pi(eN_0 - j + 2\kappa_0)/(\kappa_0N_0)`, and both
-fractions lie in $`(0, 1)`. At $`j = \kappa_0` the ratio of the sines is $`-1`. Since
-$`C_0 = -1`, induction on $`j` gives $`C_j < 0` for $`j < \kappa_0` and $`C_j > 0` for
-$`\kappa_0 \le j < 2\kappa_0`. Hence
-$`Q'_0 \ge Q'_1 \ge \dots \ge Q'_{\kappa_0 - 1} \ge 0`, their (18), and
-$`Q'_0 \ge Q'_{-1} \ge \dots \ge Q'_{-(\kappa_0 - 1)} \ge 0`, which they get from the symmetry
-$`Q'_{-\ell} = Q'_\ell`. So $`\mu_m \ge 0`.
+fractions lie in $`(0, 1)`. Since $`C_0 = P(0) = -1`, induction on $`j` gives $`C_j < 0` for
+$`0 \le j \le \kappa_0 - 1`. By the symmetry,
+$`Q'_{\ell - 1} - Q'_\ell = Q'_{-\ell + 1} - Q'_{-\ell} = -C_{\kappa_0 - \ell} > 0` for
+$`1 \le \ell \le \kappa_0 - 1`, and $`Q'_{\kappa_0 - 1} = Q'_{-(\kappa_0 - 1)} = -C_0 = 1`. This is
+their (18), $`Q'_0 \ge Q'_1 \ge \dots \ge Q'_{\kappa_0 - 1} = 1`. So $`Q'_m \ge 1` for
+$`|m| < \kappa_0` and $`\mu_m \ge 0`.
 :::
 
 # The construction

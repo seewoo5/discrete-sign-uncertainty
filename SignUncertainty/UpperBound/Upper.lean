@@ -1,17 +1,17 @@
 import ForMathlib.Analysis.Fourier.FourierTransform
 import ForMathlib.MeasureTheory.Function.L1Space.Integrable
-import SignUncertainty.UpperBound.Prepared
+import SignUncertainty.UpperBound.Strict
 /-!
 # The discretization step of Proposition 3.1 and the case `s = +1` of Proposition 2.4
 
 This file proves two statements of the manuscript.
 
-* `eventually_feasible_of_prepared`, for either sign, is the main step of the proof of
+* `eventually_feasible_of_strict`, for either sign, is the main step of the proof of
   Proposition 3.1 of the manuscript, `limsup_q A_s^disc(q)/√(2q+1) ≤ A_s(1)`, which is completed
-  in `Main.lean` (`eventually_discConst_div_lt`). The discretization `D_N f` of (3.2) (`period`)
-  of a prepared function `f` (the properties of Proposition 2.4) is an `s`-eigenvector of the DFT
+  in `Main.lean` (`eventually_discConst_div_lt`). The discretization `D_N h` of (3.2) (`period`)
+  of a strict function `h` (the properties of Proposition 2.4) is an `s`-eigenfunction of the DFT
   by Proposition 3.2, has a strict origin sign for large `N` and is positive beyond `R√N`.
-* `preparedApprox_plus` is the case `s = +1` of Proposition 2.4 of the manuscript. As in the
+* `strictApprox_plus` is the case `s = +1` of Proposition 2.4 of the manuscript. As in the
   manuscript, it adds a small Gaussian to a function given by Gonçalves–Oliveira e Silva–Ramos
   2021.
 
@@ -19,7 +19,7 @@ The input from Gonçalves–Oliveira e Silva–Ramos 2021 is the hypothesis
 `StrictOriginApproximation`, which follows from §2.2 of that paper (Propositions 2–3, Lemma 4
 and (2.14)). It is a statement of that paper, not of the manuscript, and is proved as
 `strictOriginApproximation` in `PositiveSign/Regularity.lean`. The case `s = -1` of
-Proposition 2.4 of the manuscript is `preparedApprox_minus` (`NegativeSign/MinusValue.lean`).
+Proposition 2.4 of the manuscript is `strictApprox_minus` (`NegativeSign/MinusValue.lean`).
 
 Gonçalves–Oliveira e Silva–Ramos 2021: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos, *On
 regularity and mass concentration phenomena for the sign uncertainty principle*, J. Geom. Anal.
@@ -59,7 +59,7 @@ gives a real even Schwartz function $`h_0` with $`\hat h_0 = h_0`, $`h_0(0) < 0`
 $`r(h_0) < R`. Then $`h_0 + \varepsilon e^{-\pi x^2}` with $`\varepsilon = -h_0(0)/2` has the
 properties of Proposition 2.4. -/
 @[blueprint "prop:strict-sup.plus" (autoDeps := true)]
-theorem preparedApprox_plus (hreg : StrictOriginApproximation) : PreparedApprox 1 := by
+theorem strictApprox_plus (hreg : StrictOriginApproximation) : StrictApprox 1 := by
   intro R hR
   obtain ⟨h, hadm, hF, h0, hr⟩ := hreg R hR
   obtain ⟨r, hr'⟩ := hadm.eventuallyNonneg
@@ -95,20 +95,20 @@ of Proposition 2.4 of the manuscript for $`s` at the radius $`R > 0`, then for e
 with $`N = 2q + 1`, some $`f \in \mathscr A_s^{\mathrm{disc}}(q)` has
 $`k_s(f) \le \lceil R\sqrt N\rceil`. The witness is $`D_N h/(D_N h)(q)`. -/
 @[blueprint "prop:lim-upperbound.discretized" (autoDeps := true)]
-theorem eventually_feasible_of_prepared {s R : ℝ} (hs : s = 1 ∨ s = -1) (hR0 : 0 < R)
-    {f : ℝ → ℝ} (hf : Prepared s R f) :
-    ∀ᶠ q : ℕ in atTop, FeasibleVec s q ⌈R * √(2 * q + 1)⌉₊ := by
+theorem eventually_feasible_of_strict {s R : ℝ} (hs : s = 1 ∨ s = -1) (hR0 : 0 < R)
+    {h : ℝ → ℝ} (hh : Strict s R h) :
+    ∀ᶠ q : ℕ in atTop, Feasible s q ⌈R * √(2 * q + 1)⌉₊ := by
   have habs : |s| = 1 := (abs_eq zero_le_one).2 hs
-  obtain ⟨C, hC⟩ := hf.decay
-  have hP : PoissonPair f (s • f) :=
-    ⟨hf.even, hf.continuous, hf.continuous.const_smul s,
-      fun ξ ↦ (hf.eigen ξ).trans (Complex.ofReal_mul _ _).symm, ⟨C, hC⟩,
+  obtain ⟨C, hC⟩ := hh.decay
+  have hP : PoissonPair h (s • h) :=
+    ⟨hh.even, hh.continuous, hh.continuous.const_smul s,
+      fun ξ ↦ (hh.eigen ξ).trans (Complex.ofReal_mul _ _).symm, ⟨C, hC⟩,
       ⟨C, fun x ↦ by simpa [abs_mul, habs] using hC x⟩⟩
   have h1 : Tendsto (fun q : ℕ ↦ 2 * (q : ℝ) + 1) atTop atTop :=
     tendsto_atTop_add_const_right _ _ (tendsto_natCast_atTop_atTop.const_mul_atTop two_pos)
-  -- the aliases at the origin are eventually smaller than `-s f(0)`
-  have hev1 : ∀ᶠ q : ℕ in atTop, 4 * C * zetaZ / (2 * q + 1) < -(s * f 0) :=
-    (tendsto_const_nhds.div_atTop h1).eventually (gt_mem_nhds (neg_pos.2 hf.origin))
+  -- the aliases at the origin are eventually smaller than `-s h(0)`
+  have hev1 : ∀ᶠ q : ℕ in atTop, 4 * C * zetaZ / (2 * q + 1) < -(s * h 0) :=
+    (tendsto_const_nhds.div_atTop h1).eventually (gt_mem_nhds (neg_pos.2 hh.origin))
   have hev2 : ∀ᶠ q : ℕ in atTop, 2 * R + 3 ≤ √(2 * q + 1) :=
     (Real.tendsto_sqrt_atTop.comp h1).eventually_ge_atTop _
   filter_upwards [hev1, hev2] with q hq1 hq2
@@ -118,10 +118,10 @@ theorem eventually_feasible_of_prepared {s R : ℝ} (hs : s = 1 ∨ s = -1) (hR0
   have hcut (n : ℤ) (hn : ⌈R * √(2 * q + 1)⌉₊ ≤ |n|) : R ≤ |(n : ℝ)| * mesh q := by
     rw [mesh, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
     exact (Nat.le_ceil _).trans (by exact_mod_cast hn)
-  refine (feasible_iff_exists_eigenFeasible hs).2 ⟨period q f, period_neg hf.even,
+  refine (feasible_iff_exists_eigenFeasible hs).2 ⟨period q h, period_neg hh.even,
     fun n _ ↦ (dft_period hP q n).trans tsum_mul_left, ?_,
-    period_pos hC hf.tail (mem_residues.2 (by simp)) (hcut q (by simpa using hceil)),
-    fun n hn hnq ↦ (period_pos hC hf.tail (mem_residues.2 hnq) (hcut n hn)).le⟩
+    period_pos hC hh.tail (mem_residues.2 (by simp)) (hcut q (by simpa using hceil)),
+    fun n hn hnq ↦ (period_pos hC hh.tail (mem_residues.2 hnq) (hcut n hn)).le⟩
   have h0 := abs_period_sub_le hC (mem_residues.2 (by simp) : (0 : ℤ) ∈ residues q)
   simp only [Int.cast_zero, zero_mul] at h0
   rcases hs with rfl | rfl <;> linarith [abs_le.1 h0]

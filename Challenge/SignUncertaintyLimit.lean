@@ -37,9 +37,9 @@ namespace SignUncertainty
 
 /-! ### The continuous problem -/
 
-/-- The radius of the last sign change, `r(g) = inf {r > 0 : g(x) ≥ 0 whenever |x| ≥ r}`. -/
-noncomputable def signRadius (g : ℝ → ℝ) : ℝ :=
-  sInf {r | 0 < r ∧ ∀ x, r ≤ |x| → 0 ≤ g x}
+/-- The radius of the last sign change, `r(f) = inf {r > 0 : f(x) ≥ 0 whenever |x| ≥ r}`. -/
+noncomputable def signRadius (f : ℝ → ℝ) : ℝ :=
+  sInf {r | 0 < r ∧ ∀ x, r ≤ |x| → 0 ≤ f x}
 
 /-- `g` is eventually nonnegative: `g(x) ≥ 0` for all sufficiently large `|x|`. -/
 def EventuallyNonneg (g : ℝ → ℝ) : Prop :=

@@ -114,7 +114,11 @@ $`J_N(\hat\phi) = sJ_N(\phi)`. Apply the estimate to $`\phi` and to $`\hat\phi`.
 
 The rest of the proof of Proposition 3.4 is split into three steps.
 
-{blueprint_node "prop:lim-lowerbound.weak-compactness"}
+:::proposition "prop:lim-lowerbound.weak-compactness" (lean := "InnerProductSpace.exists_tendsto_inner_subseq_of_norm_le") (autoDeps := true)
+A step of the proof of Proposition 3.4 (Banach–Alaoglu): a bounded sequence in
+$`L^2(\mathbb R)` has a weakly convergent subsequence. Lean proves this for every separable
+Hilbert space.
+:::
 
 :::proof "prop:lim-lowerbound.weak-compactness"
 Map the sequence into the weak dual of the separable Hilbert space $`L^2(\mathbb R)` by the Riesz

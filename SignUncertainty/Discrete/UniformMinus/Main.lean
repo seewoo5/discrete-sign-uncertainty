@@ -6,7 +6,7 @@ import SignUncertainty.Discrete.UniformMinus.Fourier
 
 Theorems 1.2 and 1.3 of the manuscript, proved at the end of §4.
 With `N = 2q + 1` and `κ = ⌈√N⌉ - 1`, the seed `b` of `UniformMinus.Seed` gives the weight
-`a = b + D_N b` of the summation formula of Theorem 1.3 (`exists_summation_formula`). As in the
+`a = b + b̂` of the summation formula of Theorem 1.3 (`exists_summation_formula`). As in the
 manuscript's proof of Theorem 1.2, the summation formula shows that `(κ, q)` is not
 `-1`-feasible (`not_feasible_ceil_sub_one`), and the tent witness of Proposition 4.1
 (`discConst_neg_le_ceil`) gives the matching upper bound. `not_feasible_of_params` derives the
@@ -27,7 +27,7 @@ open UniformMinus
 
 /-- **The uniform lower bound for given data**: `(g κ₀, q)` is not `-1`-feasible. -/
 theorem not_feasible_of_params {q g N₀ κ₀ : ℕ} {t : ℤ} (hp : Params q g N₀ κ₀ t) :
-    ¬ FeasibleVec (-1) q (g * κ₀) :=
+    ¬ Feasible (-1) q (g * κ₀) :=
   not_feasible_of_seed _ seed_neg (fun n _ ↦ seed_nonneg hp n) (fun n _ ↦ dft_seed_nonneg hp n)
     (fun _ ↦ seed_eq_zero hp) (fun _ ↦ dft_seed_eq_zero hp) (seed_endpoint_pos hp)
 
@@ -64,7 +64,7 @@ set_option doc.verso true in
 $`f \in \mathscr A_-^{\mathrm{disc}}(q)` has $`k_-(f) \le \lceil\sqrt{2q+1}\rceil - 1`. -/
 @[blueprint "thm:negdiscexact.lower" (autoDeps := true)]
 theorem not_feasible_ceil_sub_one {q : ℕ} (hq : 3 ≤ q) :
-    ¬ FeasibleVec (-1) q (⌈√(2 * q + 1)⌉₊ - 1) :=
+    ¬ Feasible (-1) q (⌈√(2 * q + 1)⌉₊ - 1) :=
   let ⟨a, ha, hpos, hsum⟩ := exists_summation_formula_vec hq
   not_feasible_of_summation_formula a ha hpos hsum
 

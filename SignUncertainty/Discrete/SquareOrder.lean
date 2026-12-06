@@ -6,17 +6,17 @@ import SignUncertainty.Discrete.Tent
 This file proves Proposition A.1 of the manuscript and deduces from it Conjecture 3.7 of
 Gonçalves–Oliveira e Silva–Ramos 2023, `A₋^disc((ℓ² - 1)/2) = ℓ` for odd `ℓ ≥ 3`, which is also
 the case `N = ℓ²` of Theorem 1.2. Let `ℓ = 2r + 1 ≥ 3` and `2q + 1 = N = ℓ²`. The explicit even
-vector `W` (`sqWeight`, the function `a` of Proposition A.1) satisfies `Ŵ = W`, `W ≥ 0`,
-`W(n) = 0` for `1 ≤ |n| ≤ ℓ - 2` and `W(q) > 0`. For a `-1`-eigenvector `f` that is nonnegative
-on `ℓ - 1 ≤ |n| ≤ q`, symmetry of the DFT gives `∑ W f = -∑ W f`, while the signs give
-`∑ W f ≥ W(q) f(q) > 0`. So no vector is `-1`-feasible with cutoff `ℓ - 1`, and the upper bound
-of Proposition 4.1 gives equality.
+function `a` of Proposition A.1 (`sqWeight`) satisfies `â = a`, `a ≥ 0`, `a(n) = 0` for
+`1 ≤ |n| ≤ ℓ - 2` and `a(q) > 0`. For an even `f` with `f̂ = -f` that is nonnegative on
+`ℓ - 1 ≤ |n| ≤ q`, symmetry of the DFT gives `∑ a f = -∑ a f`, while the signs give
+`∑ a f ≥ a(q) f(q) > 0`. So `(ℓ - 1, q)` is not `-1`-feasible, and the upper bound of
+Proposition 4.1 gives equality.
 
-* `comb ℓ a n = 1_{n ≡ a (mod ℓ)}` is the indicator `v_a` of a coset of `ℓℤ/ℓ²ℤ`.
+* `comb ℓ c n = 1_{n ≡ c (mod ℓ)}` is the indicator `v_c` of a coset of `ℓℤ/ℓ²ℤ`.
 * `dft_comb_cos`: the DFT of a modulated comb.
 * `sqWeight`: the function `a` of Proposition A.1. It equals `X + X̂` for the explicit even
-  vector `X = sqX` (`sqWeight_eq`), so `Ŵ = W` follows since the DFT is an involution on even
-  vectors.
+  function `X = sqX` (`sqWeight_eq`), so `â = a` follows since the DFT is an involution on even
+  functions.
 
 Gonçalves–Oliveira e Silva–Ramos 2023: F. Gonçalves, D. Oliveira e Silva, J. P. G. Ramos,
 *New sign uncertainty principles*, Discrete Analysis 2023, arXiv:2003.10771v4.
@@ -30,19 +30,20 @@ namespace SignUncertainty
 /-! ### Combs and balanced digits -/
 
 set_option doc.verso true in
-/-- The coset indicator $`v_r(n) = \mathbf 1_{n \equiv r \pmod \ell}` of Proposition A.1. -/
+/-- The coset indicator $`v_c(n) = \mathbf 1_{n \equiv c \pmod \ell}`, written $`v_r` in
+Proposition A.1; here $`r` is reserved for $`(\ell - 1)/2`. -/
 @[blueprint "prop:square-certificate.comb" (autoDeps := true)]
-noncomputable def comb (ℓ : ℕ) (a n : ℤ) : ℝ :=
-  if (ℓ : ℤ) ∣ n - a then 1 else 0
+noncomputable def comb (ℓ : ℕ) (c n : ℤ) : ℝ :=
+  if (ℓ : ℤ) ∣ n - c then 1 else 0
 
-lemma comb_nonneg (ℓ : ℕ) (a n : ℤ) : 0 ≤ comb ℓ a n := ite_nonneg zero_le_one le_rfl
+lemma comb_nonneg (ℓ : ℕ) (c n : ℤ) : 0 ≤ comb ℓ c n := ite_nonneg zero_le_one le_rfl
 
-lemma comb_neg (ℓ : ℕ) (a n : ℤ) : comb ℓ a (-n) = comb ℓ (-a) n := by
+lemma comb_neg (ℓ : ℕ) (c n : ℤ) : comb ℓ c (-n) = comb ℓ (-c) n := by
   simp only [comb, ← neg_add', dvd_neg, sub_neg_eq_add]
 
-lemma comb_of_dvd {ℓ : ℕ} {a n : ℤ} (h : (ℓ : ℤ) ∣ n - a) : comb ℓ a n = 1 := ite_eq_left h
+lemma comb_of_dvd {ℓ : ℕ} {c n : ℤ} (h : (ℓ : ℤ) ∣ n - c) : comb ℓ c n = 1 := ite_eq_left h
 
-lemma comb_of_not_dvd {ℓ : ℕ} {a n : ℤ} (h : ¬ (ℓ : ℤ) ∣ n - a) : comb ℓ a n = 0 := ite_eq_right h
+lemma comb_of_not_dvd {ℓ : ℕ} {c n : ℤ} (h : ¬ (ℓ : ℤ) ∣ n - c) : comb ℓ c n = 0 := ite_eq_right h
 
 set_option doc.verso true in
 /-- Balanced base-$`\ell` digits: for $`\ell = 2r + 1` and $`q = r + \ell r`, the map
@@ -70,19 +71,19 @@ lemma sum_residues_eq_sum_digits {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 
       ⟨by ring, by lia, by lia⟩
     simp [h1, h2]
 
-/-- Summing against a comb of a digit `a` restricts the sum to the coset `a + ℓℤ`: at balanced
-digits the comb detects the low digit, `c_a(i + ℓ j) = [i = a]`. -/
-lemma sum_comb_mul_mul {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : q = r + ℓ * r) {a : ℤ}
-    (ha : a ∈ residues r) (G H : ℤ → ℝ) :
-    ∑ n ∈ residues q, comb ℓ a n * G n * H n =
-      ∑ j ∈ residues r, G (a + ℓ * j) * H (a + ℓ * j) := by
-  have hc {i : ℤ} (hi : i ∈ residues r) (j : ℤ) :
-      comb ℓ a (i + ℓ * j) = if i = a then 1 else 0 := by
-    rw [mem_residues, abs_le] at ha hi
+/-- Summing against the comb `v_c` of a digit `c` restricts the sum to the coset `c + ℓℤ`: at
+balanced digits the comb detects the low digit, `v_c(i + ℓ j) = [i = c]`. -/
+lemma sum_comb_mul_mul {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : q = r + ℓ * r) {c : ℤ}
+    (hc : c ∈ residues r) (G H : ℤ → ℝ) :
+    ∑ n ∈ residues q, comb ℓ c n * G n * H n =
+      ∑ j ∈ residues r, G (c + ℓ * j) * H (c + ℓ * j) := by
+  have hdig {i : ℤ} (hi : i ∈ residues r) (j : ℤ) :
+      comb ℓ c (i + ℓ * j) = if i = c then 1 else 0 := by
+    rw [mem_residues, abs_le] at hc hi
     simp only [comb, add_sub_right_comm, dvd_add_left (dvd_mul_right _ _)]
     refine if_congr ⟨fun hd ↦ ?_, by rintro rfl; simp⟩ rfl rfl
     exact sub_eq_zero.1 (Int.eq_zero_of_abs_lt_dvd hd (abs_lt.2 ⟨by lia, by lia⟩))
-  simp +contextual [sum_residues_eq_sum_digits hℓ hq, hc, mul_assoc, Finset.sum_ite_irrel, ha]
+  simp +contextual [sum_residues_eq_sum_digits hℓ hq, hdig, mul_assoc, Finset.sum_ite_irrel, hc]
 
 /-- Orthogonality with a phase on `ℤ/(2r+1)`: `∑_{j=-r}^{r} cos(2πcj/(2r+1) + γ)` is
 `(2r+1) cos γ` if `2r+1 ∣ c` and `0` otherwise. -/
@@ -104,43 +105,44 @@ lemma sum_residues_cos_add (r : ℕ) (c : ℤ) (γ : ℝ) :
 
 set_option doc.verso true in
 /-- The Fourier transform of a modulated coset indicator. For $`2q + 1 = \ell^2`, $`\ell = 2r + 1`,
-and a digit $`a`, the transform of $`v_a(n)\cos(2\pi bn/\ell^2 + \varphi)` is
-$$`\tfrac12\bigl(v_{-b}(m)\cos(2\pi am/\ell^2 + 2\pi ab/\ell^2 + \varphi) +
-v_b(m)\cos(2\pi am/\ell^2 - 2\pi ab/\ell^2 - \varphi)\bigr).` -/
+and a digit $`c`, the transform of $`v_c(n)\cos(2\pi bn/\ell^2 + \varphi)` is
+$$`\tfrac12\bigl(v_{-b}(m)\cos(2\pi cm/\ell^2 + 2\pi cb/\ell^2 + \varphi) +
+v_b(m)\cos(2\pi cm/\ell^2 - 2\pi cb/\ell^2 - \varphi)\bigr).` -/
 @[blueprint "prop:square-certificate.comb-fourier" (autoDeps := true)]
-lemma dft_comb_cos {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {a : ℤ}
-    (ha : a ∈ residues r) (b : ℤ) (φ : ℝ) (m : ℤ) :
-    dft q (fun n ↦ comb ℓ a n * Real.cos (2 * π * b * n / ℓ ^ 2 + φ)) m =
-      (comb ℓ (-b) m * Real.cos (2 * π * a * m / ℓ ^ 2 + 2 * π * a * b / ℓ ^ 2 + φ) +
-        comb ℓ b m * Real.cos (2 * π * a * m / ℓ ^ 2 - 2 * π * a * b / ℓ ^ 2 - φ)) / 2 := by
+lemma dft_comb_cos {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {c : ℤ}
+    (hc : c ∈ residues r) (b : ℤ) (φ : ℝ) (m : ℤ) :
+    dft q (fun n ↦ comb ℓ c n * Real.cos (2 * π * b * n / ℓ ^ 2 + φ)) m =
+      (comb ℓ (-b) m * Real.cos (2 * π * c * m / ℓ ^ 2 + 2 * π * c * b / ℓ ^ 2 + φ) +
+        comb ℓ b m * Real.cos (2 * π * c * m / ℓ ^ 2 - 2 * π * c * b / ℓ ^ 2 - φ)) / 2 := by
   have hq' : q = r + ℓ * r := by subst hℓ; lia
   have hN : 2 * (q : ℝ) + 1 = ℓ ^ 2 := by exact_mod_cast hq
   have hℓ' : (ℓ : ℝ) = 2 * r + 1 := by exact_mod_cast hℓ
   have hℓ0 : (0 : ℝ) < ℓ := by rw [hℓ']; positivity
-  have key (j : ℤ) : Real.cos (2 * π * b * ((a + ℓ * j : ℤ) : ℝ) / ℓ ^ 2 + φ) *
-      Real.cos (2 * π * ((a + ℓ * j : ℤ) : ℝ) * m / (2 * q + 1)) =
+  have key (j : ℤ) : Real.cos (2 * π * b * ((c + ℓ * j : ℤ) : ℝ) / ℓ ^ 2 + φ) *
+      Real.cos (2 * π * ((c + ℓ * j : ℤ) : ℝ) * m / (2 * q + 1)) =
       (Real.cos (2 * π * ((m - -b : ℤ) : ℝ) * j / (2 * r + 1) +
-          (2 * π * a * m / ℓ ^ 2 + 2 * π * a * b / ℓ ^ 2 + φ)) +
+          (2 * π * c * m / ℓ ^ 2 + 2 * π * c * b / ℓ ^ 2 + φ)) +
         Real.cos (2 * π * ((m - b : ℤ) : ℝ) * j / (2 * r + 1) +
-          (2 * π * a * m / ℓ ^ 2 - 2 * π * a * b / ℓ ^ 2 - φ))) / 2 := by
+          (2 * π * c * m / ℓ ^ 2 - 2 * π * c * b / ℓ ^ 2 - φ))) / 2 := by
     conv_rhs => rw [Real.cos_add_cos, mul_assoc, mul_div_cancel_left₀ _ two_ne_zero, mul_comm]
     congr 2 <;> (simp only [hN, ← hℓ']; push_cast; field_simp; ring)
   have hℓz : (ℓ : ℤ) = 2 * r + 1 := by exact_mod_cast hℓ
-  simp_rw [dft, sum_comb_mul_mul hℓ hq' ha, key, ← Finset.sum_div, Finset.sum_add_distrib,
+  simp_rw [dft, sum_comb_mul_mul hℓ hq' hc, key, ← Finset.sum_div, Finset.sum_add_distrib,
     sum_residues_cos_add, comb, hℓz, mesh, hN, Real.sqrt_sq hℓ0.le, ← hℓ']
   split_ifs <;> field_simp <;> ring
 
-/-- The DFT of a coset indicator: `(v_a)^ = e^{-2πi a m/N} v_0`, in cosine form. -/
-lemma dft_comb {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {a : ℤ}
-    (ha : a ∈ residues r) (m : ℤ) :
-    dft q (comb ℓ a) m = comb ℓ 0 m * Real.cos (2 * π * a * m / ℓ ^ 2) := by
-  simpa using dft_comb_cos hℓ hq ha 0 0 m
+/-- The DFT of a coset indicator of a digit `c`: `v̂_c(m) = cos(2πcm/ℓ²) v_0(m)`, the cosine form
+of `e^{-2πicm/ℓ²} v_0(m)`. -/
+lemma dft_comb {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {c : ℤ}
+    (hc : c ∈ residues r) (m : ℤ) :
+    dft q (comb ℓ c) m = comb ℓ 0 m * Real.cos (2 * π * c * m / ℓ ^ 2) := by
+  simpa using dft_comb_cos hℓ hq hc 0 0 m
 
-lemma dft_comb_add_comb_neg {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {a : ℤ}
-    (ha : a ∈ residues r) (m : ℤ) :
-    dft q (fun n ↦ comb ℓ a n + comb ℓ (-a) n) m =
-      2 * comb ℓ 0 m * Real.cos (2 * π * a * m / ℓ ^ 2) := by
-  simp [dft_add, dft_comb hℓ hq ha, dft_comb hℓ hq (neg_mem_residues ha), neg_div, ← two_mul,
+lemma dft_comb_add_comb_neg {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hq : 2 * q + 1 = ℓ ^ 2) {c : ℤ}
+    (hc : c ∈ residues r) (m : ℤ) :
+    dft q (fun n ↦ comb ℓ c n + comb ℓ (-c) n) m =
+      2 * comb ℓ 0 m * Real.cos (2 * π * c * m / ℓ ^ 2) := by
+  simp [dft_add, dft_comb hℓ hq hc, dft_comb hℓ hq (neg_mem_residues hc), neg_div, ← two_mul,
     mul_assoc]
 
 /-- The DFT of the modulated `±r` combs in the function `u` of Proposition A.1: the two `r`-cosets
@@ -197,11 +199,11 @@ $`\hat v_0 = v_0` and $`\widehat{v_1 + v_{-1}}(n) = 2\cos(2\pi n/\ell^2)v_0(n)`,
 $`a = X + \hat X` with $`X = (A + B)v_0 + B(v_1 + v_{-1}) + u`. -/
 @[blueprint "prop:square-certificate.decomposition" (autoDeps := true)]
 lemma sqWeight_eq {ℓ r q : ℕ} (hℓ : ℓ = 2 * r + 1) (hr : 1 ≤ r) (hq : 2 * q + 1 = ℓ ^ 2)
-    (m : ℤ) : sqWeight ℓ r m = sqX ℓ r m + dft q (sqX ℓ r) m := by
+    (n : ℤ) : sqWeight ℓ r n = sqX ℓ r n + dft q (sqX ℓ r) n := by
   have h0 : 0 ∈ residues r := by simp [mem_residues]
   have h1 : 1 ∈ residues r := by simp [mem_residues, hr]
   have hr' : (r : ℤ) ∈ residues r := by simp [mem_residues]
-  have hsub (v w : ℤ → ℝ) : dft q (fun n ↦ v n - w n) m = dft q v m - dft q w m := by
+  have hsub (v w : ℤ → ℝ) : dft q (fun m ↦ v m - w m) n = dft q v n - dft q w n := by
     simp [dft, sub_mul, sum_sub_distrib, mul_sub]
   unfold sqX
   rw [dft_add, dft_add, dft_smul, dft_smul, hsub, dft_smul, dft_comb hℓ hq h0,
@@ -243,17 +245,17 @@ lemma cos_odd_le {M : ℕ} (hM : 0 < M) {t : ℤ} (ht : Odd t) :
 
 /-- A comb times `cos(π/M) - cos θ` is nonnegative when `θ` is an odd multiple of `π/M` on the
 support of the comb. -/
-lemma comb_mul_sub_cos_nonneg {ℓ M : ℕ} (hM : 0 < M) {a n : ℤ} {θ : ℝ}
-    (h : (ℓ : ℤ) ∣ n - a → ∃ t : ℤ, Odd t ∧ θ = π * t / M) :
-    0 ≤ comb ℓ a n * (Real.cos (π / M) - Real.cos θ) := by
+lemma comb_mul_sub_cos_nonneg {ℓ M : ℕ} (hM : 0 < M) {c n : ℤ} {θ : ℝ}
+    (h : (ℓ : ℤ) ∣ n - c → ∃ t : ℤ, Odd t ∧ θ = π * t / M) :
+    0 ≤ comb ℓ c n * (Real.cos (π / M) - Real.cos θ) := by
   unfold comb
   split_ifs with hd
   · obtain ⟨t, ht, rfl⟩ := h hd
     simpa using cos_odd_le hM ht
   · simp
 
-lemma comb_mul_eq_zero {ℓ : ℕ} {a n : ℤ} {x : ℝ} (h : (ℓ : ℤ) ∣ n - a → x = 0) :
-    comb ℓ a n * x = 0 := by simpa [comb] using h
+lemma comb_mul_eq_zero {ℓ : ℕ} {c n : ℤ} {x : ℝ} (h : (ℓ : ℤ) ∣ n - c → x = 0) :
+    comb ℓ c n * x = 0 := by simpa [comb] using h
 
 lemma cos_pi_div_nonneg {x : ℝ} (hx : 2 ≤ x) : 0 ≤ Real.cos (π / x) :=
   Real.cos_nonneg_of_neg_pi_div_two_le_of_le
@@ -305,14 +307,14 @@ lemma sqWeight_nonneg {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) (hr : 1 ≤ r) (n :
 set_option doc.verso true in
 /-- $`a(n) = 0` for $`1 \le n \le \ell - 2`. Only $`n = r`, $`n = \ell - r` and $`n = 1` lie in a
 supporting coset, and there the cosine factor vanishes. -/
-lemma sqWeight_eq_zero {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) {n : ℤ} (h1 : 1 ≤ n)
-    (h2 : n ≤ 2 * r - 1) : sqWeight ℓ r n = 0 := by
+lemma sqWeight_eq_zero {ℓ r : ℕ} (hℓ : ℓ = 2 * r + 1) {n : ℤ} (h1 : 1 ≤ n) (h2 : n ≤ ℓ - 2) :
+    sqWeight ℓ r n = 0 := by
   have hℓ' : (ℓ : ℝ) = 2 * r + 1 := by exact_mod_cast hℓ
   have hℓ0 : (ℓ : ℝ) ≠ 0 := by rw [hℓ']; positivity
   have small (x : ℤ) (hx : (ℓ : ℤ) ∣ x) (h1 : -(ℓ : ℤ) < x) (h2 : x < ℓ) : x = 0 :=
     Int.eq_zero_of_abs_lt_dvd hx (abs_lt.2 ⟨h1, h2⟩)
-  rw [sqWeight, comb_of_not_dvd (a := -1) ?_, comb_mul_eq_zero (a := 1) ?_,
-    comb_mul_eq_zero (a := -r) ?_, comb_mul_eq_zero (a := r) ?_, comb_of_not_dvd (a := 0) ?_]
+  rw [sqWeight, comb_of_not_dvd (c := -1) ?_, comb_mul_eq_zero (c := 1) ?_,
+    comb_mul_eq_zero (c := -r) ?_, comb_mul_eq_zero (c := r) ?_, comb_of_not_dvd (c := 0) ?_]
   · ring
   · exact fun hd ↦ by linarith [small _ hd (by lia) (by lia)]
   · intro hd
@@ -348,7 +350,7 @@ $`k_-(f) \le \ell - 1`, by the {bpref "prop:square-certificate.criterion"}[pairi
 applied to $`a`. -/
 @[blueprint "prop:square-certificate.lower-bound" (autoDeps := true)]
 theorem not_feasible_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = ℓ ^ 2) :
-    ¬ FeasibleVec (-1) q (ℓ - 1) := by
+    ¬ Feasible (-1) q (ℓ - 1) := by
   obtain ⟨r, hr⟩ : Odd ℓ := (Nat.odd_pow_iff two_ne_zero).1 ⟨q, by lia⟩
   have hr1 : 1 ≤ r := by lia
   have hneg (n : ℤ) : sqWeight ℓ r (-n) = sqWeight ℓ r n := by
@@ -367,7 +369,7 @@ bound. -/
 @[blueprint "prop:square-certificate.value" (autoDeps := true)]
 theorem discConst_neg_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = ℓ ^ 2) :
     discConst (-1) q = ℓ := by
-  have hfeas : FeasibleVec (-1) q ℓ := by
+  have hfeas : Feasible (-1) q ℓ := by
     simpa [show 2 * (q : ℝ) + 1 = ℓ ^ 2 by exact_mod_cast hq] using
       feasible_tent (show 3 ≤ q by nlinarith)
   exact le_antisymm (discConst_le hfeas) (le_discConst hfeas fun k hk ↦
