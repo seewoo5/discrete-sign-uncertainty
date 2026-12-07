@@ -363,26 +363,20 @@ theorem not_feasible_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = �
   · exact (hneg n).symm.trans <| sqWeight_eq_zero hr (by lia) (by lia)
 
 set_option doc.verso true in
-/-- $`\mathrm A_-^{\mathrm{disc}}(q) = \ell` when $`2q + 1 = \ell^2` with $`\ell \ge 3`, the case
-$`N = \ell^2` of Theorem 1.2: the function $`a` gives the lower bound and Proposition 4.1 the upper
-bound. -/
-@[blueprint "prop:square-certificate.value" (autoDeps := true)]
-theorem discConst_neg_square {ℓ q : ℕ} (hℓ : 3 ≤ ℓ) (hq : 2 * q + 1 = ℓ ^ 2) :
-    discConst (-1) q = ℓ := by
+/-- Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos 2023, proved here from Proposition A.1 of
+the manuscript: $`\mathrm A_-^{\mathrm{disc}}((\ell^2 - 1)/2) = \ell` for every odd $`\ell \ge 3`.
+This is the case $`N = \ell^2` of Theorem 1.2: the function $`a` gives the lower bound and
+Proposition 4.1 the upper bound. The conjecture is stated for integers $`\ell \ge 3`;
+$`(\ell^2 - 1)/2` is an integer exactly when $`\ell` is odd. -/
+@[blueprint "prop:square-certificate.conjecture-3-7" (autoDeps := true)]
+theorem discConst_neg_sq_sub_one_div_two {ℓ : ℕ} (hℓ : 3 ≤ ℓ) (hodd : Odd ℓ) :
+    discConst (-1) ((ℓ ^ 2 - 1) / 2) = ℓ := by
+  have hq : 2 * ((ℓ ^ 2 - 1) / 2) + 1 = ℓ ^ 2 := by obtain ⟨r, rfl⟩ := hodd; ring_nf; lia
+  generalize (ℓ ^ 2 - 1) / 2 = q at hq ⊢
   have hfeas : Feasible (-1) q ℓ := by
     simpa [show 2 * (q : ℝ) + 1 = ℓ ^ 2 by exact_mod_cast hq] using
       feasible_tent (show 3 ≤ q by nlinarith)
   exact le_antisymm (discConst_le hfeas) (le_discConst hfeas fun k hk ↦
     not_lt.1 fun hlt ↦ not_feasible_square hℓ hq (hk.mono (by lia)))
-
-set_option doc.verso true in
-/-- Conjecture 3.7 of Gonçalves–Oliveira e Silva–Ramos 2023, proved here from Proposition A.1 of
-the manuscript: $`\mathrm A_-^{\mathrm{disc}}((\ell^2 - 1)/2) = \ell` for every odd $`\ell \ge 3`.
-The conjecture is stated for integers $`\ell \ge 3`; $`(\ell^2 - 1)/2` is an integer exactly when
-$`\ell` is odd. -/
-@[blueprint "prop:square-certificate.conjecture-3-7" (autoDeps := true)]
-theorem discConst_neg_sq_sub_one_div_two {ℓ : ℕ} (hℓ : 3 ≤ ℓ) (hodd : Odd ℓ) :
-    discConst (-1) ((ℓ ^ 2 - 1) / 2) = ℓ :=
-  discConst_neg_square hℓ <| by obtain ⟨r, rfl⟩ := hodd; ring_nf; lia
 
 end SignUncertainty

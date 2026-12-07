@@ -359,7 +359,6 @@ alignment:
         - "SignUncertainty.cos_odd_le"
         - "SignUncertainty.sqWeight_lines_nonneg"
         - "SignUncertainty.not_feasible_square"
-        - "SignUncertainty.discConst_neg_square"
         - "SignUncertainty.discConst_neg_sq_sub_one_div_two"
         - "SignUncertainty.dft_sqWeight"
         - "SignUncertainty.sqWeight_nonneg"

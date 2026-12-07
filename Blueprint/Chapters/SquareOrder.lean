@@ -115,17 +115,11 @@ Apply {uses "prop:square-certificate.criterion"}[] with $`k = \ell - 1` to the f
 {uses "prop:square-certificate"}[].
 :::
 
-{blueprint_node "prop:square-certificate.value"}
-
-:::proof "prop:square-certificate.value" (parent := "grp:appendix")
-{uses "prop:neg-upper"}[] gives the upper bound $`\lceil\sqrt{2q + 1}\rceil = \ell`, and
-{uses "prop:square-certificate.lower-bound"}[] gives $`k_-(f) \ge \ell` for every
-$`f \in \mathscr A_-^{\mathrm{disc}}(q)`.
-:::
-
 {blueprint_node "prop:square-certificate.conjecture-3-7"}
 
 :::proof "prop:square-certificate.conjecture-3-7" (parent := "grp:appendix")
-For odd $`\ell = 2r + 1`, the integer $`q = (\ell^2 - 1)/2` satisfies $`2q + 1 = \ell^2`, so
-{uses "prop:square-certificate.value"}[] applies.
+For odd $`\ell`, the integer $`q = (\ell^2 - 1)/2` satisfies $`2q + 1 = \ell^2`.
+{uses "prop:neg-upper"}[] gives the upper bound $`\lceil\sqrt{2q + 1}\rceil = \ell`, and
+{uses "prop:square-certificate.lower-bound"}[] gives $`k_-(f) \ge \ell` for every
+$`f \in \mathscr A_-^{\mathrm{disc}}(q)`.
 :::
