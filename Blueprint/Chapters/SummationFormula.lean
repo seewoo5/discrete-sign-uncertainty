@@ -17,15 +17,19 @@ counterpart.
 
 # The upper bound
 
+:::group "grp:summation"
+4 Summation formula and the exact constant
+:::
+
 {blueprint_node "prop:neg-upper"}
 
-:::proof "prop:neg-upper"
+:::proof "prop:neg-upper" (parent := "grp:summation")
 This is {uses "prop:neg-upper.tent"}[].
 :::
 
 {blueprint_node "prop:neg-upper.tent"}
 
-:::proof "prop:neg-upper.tent"
+:::proof "prop:neg-upper.tent" (parent := "grp:summation")
 Since $`q \ge 3`, $`N \le q^2` and so $`\ell \le q`. The value $`f_0(n)` is the number of pairs
 $`(a, b) \in \{0, \ldots, \ell - 1\}^2` with $`a - b = n`, so expanding the square gives
 $`\hat f_0(n) = N^{-1/2}\bigl|\sum_{j=0}^{\ell-1}e^{2\pi ijn/N}\bigr|^2 \ge 0`.
@@ -47,7 +51,7 @@ $`g = \gcd(N, \kappa)` itself.
 
 {blueprint_node "eqn:t-mod-inv.exists"}
 
-:::proof "eqn:t-mod-inv.exists"
+:::proof "eqn:t-mod-inv.exists" (parent := "grp:summation")
 Since $`\kappa < \sqrt N`, $`\kappa^2 < N`, and $`N \ge 7` gives $`\kappa \ge 2`. The quotients
 $`N_0 = N/g` and $`\kappa_0 = \kappa/g` are coprime, so Bézout's identity gives $`t` with
 $`t\kappa_0 \equiv -1 \pmod{N_0}`.
@@ -72,7 +76,7 @@ $`\mu_m \ge 0`.
 In the formalization the sum in (3) runs over $`|m| \le \kappa_0`, with $`\mu_{\pm\kappa_0} = 0`.
 :::
 
-:::proof "lem:bpt-polynomial"
+:::proof "lem:bpt-polynomial" (parent := "grp:summation")
 (1) The factor with $`j = |k|` vanishes, since cosine is even.
 
 (2) The first assertion is equation (14) of Bachoc–Pêcher–Thiéry, proved by their argument. The
@@ -127,7 +131,7 @@ $`0` and $`\pm r` modulo $`g`, and the endpoint $`q = r + g(N_0 - 1)/2` lies in 
 
 {blueprint_node "lem:class-lift"}
 
-:::proof "lem:class-lift"
+:::proof "lem:class-lift" (parent := "grp:summation")
 By linearity it suffices to treat one mode $`e^{im\theta}`. Only the points $`u + gk` with
 $`0 \le k < N_0` contribute, so the transform at $`n` is
 $`N^{-1/2}e^{-2\pi iun/N}\sum_{k=0}^{N_0 - 1}e^{-2\pi i(mt + n)k/N_0}`, a geometric sum over
@@ -136,7 +140,7 @@ the $`N_0`-th roots of unity: it is $`N_0` if $`N_0 \mid mt + n` and $`0` otherw
 
 {blueprint_node "prop:a-general-valid.fourier"}
 
-:::proof "prop:a-general-valid.fourier"
+:::proof "prop:a-general-valid.fourier" (parent := "grp:summation")
 By {uses "lem:bpt-polynomial"}[] (3), $`U(\theta) = \sum_m U_m e^{im\theta}` and
 $`R(\theta) = \sum_m R_m e^{im\theta}` with
 $$`U_m = 2\mu_m + B(\mu_{m-1} + \mu_{m+1}),\qquad
@@ -149,7 +153,7 @@ $`\operatorname{Re}(e^{-i\phi_n}R_m)`, and the reflected class has the same cosi
 
 {blueprint_node "prop:a-general-valid.mode-gap"}
 
-:::proof "prop:a-general-valid.mode-gap"
+:::proof "prop:a-general-valid.mode-gap" (parent := "grp:summation")
 From $`\kappa^2 < N`, $`\kappa = g\kappa_0` and $`N = gN_0`, $`\kappa\kappa_0 < N_0`. After
 reflecting $`n` and $`m`, let $`2 \le n < \kappa`. Then
 $`\kappa_0 < \kappa_0 n \le \kappa_0(\kappa - 1) < N_0 - \kappa_0`, so $`m - \kappa_0 n` lies
@@ -158,7 +162,7 @@ strictly between $`-N_0` and $`0` whenever $`|m| \le \kappa_0`.
 
 {blueprint_node "prop:a-general-valid.cancellation"}
 
-:::proof "prop:a-general-valid.cancellation"
+:::proof "prop:a-general-valid.cancellation" (parent := "grp:summation")
 Since $`\mu_{\kappa_0} = \mu_{\kappa_0 + 1} = 0`, only
 $`(B - \cos(\phi_1 - \delta))\mu_{\kappa_0 - 1}` remains, and
 $`\phi_1 - \delta = \pi(2r - g)/N = -\pi/N` because $`\delta = \pi/N_0 = \pi g/N` and
@@ -172,7 +176,7 @@ $`a \ge 0`, $`a(m) = 0` for $`1 \le |m| \le \kappa - 1`, and $`a(\pm q) > 0`. Th
 derives the properties of $`a` in the proof of Theorem 1.3.
 :::
 
-:::proof "prop:a-general-valid"
+:::proof "prop:a-general-valid" (parent := "grp:summation")
 Spatial side. On every class the cosines of the angles are vertex cosines of the $`N_0`-gon, so
 $`L(\cos\theta_k) \ge 0` by {uses "lem:bpt-polynomial"}[] (2). The central multiplier
 $`2(1 + B\cos\theta_k)` is positive. On the class $`n = r + gk`, $`\theta_k + \pi/N_0` is an odd
@@ -194,7 +198,7 @@ only the general statement, which covers $`g = 1`.
 
 # Proofs of Theorems 1.3 and 1.2
 
-:::proof "thm:summation-neg-one-general"
+:::proof "thm:summation-neg-one-general" (parent := "grp:main")
 Take the data of {uses "eqn:t-mod-inv.exists"}[] and $`a = b + \hat b`. By
 {uses "prop:a-general-valid"}[] and {uses "prop:dft-basic"}[], $`a` satisfies the hypotheses of
 {uses "thm:summation-neg-one-general.certificate"}[] with $`k = \kappa`.
@@ -202,21 +206,21 @@ Take the data of {uses "eqn:t-mod-inv.exists"}[] and $`a = b + \hat b`. By
 
 {blueprint_node "thm:summation-neg-one-general.certificate"}
 
-:::proof "thm:summation-neg-one-general.certificate"
+:::proof "thm:summation-neg-one-general.certificate" (parent := "grp:main")
 By {uses "prop:dft-basic"}[] and $`\hat w = w`,
 $`\sum_m w(m)\hat f(m) = \sum_m \hat w(m)f(m) = \sum_m w(m)f(m)`. Combine the terms at $`\pm m`,
 using that $`w` and $`f` are even; the terms with $`1 \le m < k` vanish. Evaluating $`\hat w = w`
 at $`0` gives $`w(0) = N^{-1/2}\sum_m w(m) \ge N^{-1/2}w(q) > 0`, so one may divide by $`w(0)`.
 :::
 
-:::proof "thm:negdiscexact"
+:::proof "thm:negdiscexact" (parent := "grp:main")
 The lower bound is {uses "thm:negdiscexact.lower"}[], and {uses "prop:neg-upper"}[] gives the
 upper bound.
 :::
 
 {blueprint_node "thm:negdiscexact.summation"}
 
-:::proof "thm:negdiscexact.summation"
+:::proof "thm:negdiscexact.summation" (parent := "grp:main")
 By {uses "prop:eigen-reduction"}[] a function in $`\mathscr A_-^{\mathrm{disc}}(q)` with
 $`k_-(\cdot) \le k` gives an even $`f` with $`\hat f = -f`,
 $`f(0) \ge 0`, $`f(q) > 0`, and $`f(n) \ge 0` for $`k \le |n| \le q`. Substituting $`\hat f = -f`
@@ -226,6 +230,6 @@ nonnegative, and the term $`2a(q)f(q)` is positive, a contradiction.
 
 {blueprint_node "thm:negdiscexact.lower"}
 
-:::proof "thm:negdiscexact.lower"
+:::proof "thm:negdiscexact.lower" (parent := "grp:main")
 Apply {uses "thm:negdiscexact.summation"}[] to {uses "thm:summation-neg-one-general"}[].
 :::

@@ -12,9 +12,13 @@ This chapter is §3 of the manuscript, the proof of {bpref "thm:limit"}[Theorem 
 
 # Upper bound and discretization
 
+:::group "grp:upper"
+3.1 Upper bound and discretization
+:::
+
 {blueprint_node "prop:lim-upperbound"}
 
-:::proof "prop:lim-upperbound"
+:::proof "prop:lim-upperbound" (parent := "grp:upper")
 Fix $`R` with $`\mathrm A_s(1) < R < b` and take $`h` from {uses "prop:strict-sup"}[]. By
 {uses "prop:lim-upperbound.discretized"}[], for every large $`q` some
 $`f \in \mathscr A_s^{\mathrm{disc}}(q)` has $`k_s(f) \le \lceil R\sqrt N\rceil`, so
@@ -25,7 +29,7 @@ $`\mathrm A_s^{\mathrm{disc}}(q)/\sqrt N \le R + 1/\sqrt N`, which is below $`b`
 
 {blueprint_node "prop:discretize-fourier-equiv"}
 
-:::proof "prop:discretize-fourier-equiv"
+:::proof "prop:discretize-fourier-equiv" (parent := "grp:upper")
 Apply the Poisson summation formula (Mathlib's `Real.tsum_eq_tsum_fourier_of_rpow_decay`) to
 $`g_n(x) = N^{-1/2}h(x/\sqrt N)e^{-2\pi inx/N}`. Splitting $`k = r + jN` turns
 $`\sum_k g_n(k)` into $`\widehat{D_N h}(n)`, and $`\hat g_n(y) = \hat h((n + yN)/\sqrt N)`, so
@@ -35,14 +39,14 @@ form.
 
 {blueprint_node "lem:discretize-error-decay"}
 
-:::proof "lem:discretize-error-decay"
+:::proof "lem:discretize-error-decay" (parent := "grp:upper")
 For $`|n| \le q < N/2` and $`j \ne 0`, $`|n + jN| \ge (|j| - \tfrac12)N`. Hence the term
 $`\phi((n + jN)/\sqrt N)` is at most $`C/((|j| - \tfrac12)^2 N)`; sum over $`j \ne 0`.
 :::
 
 {blueprint_node "prop:lim-upperbound.discretized"}
 
-:::proof "prop:lim-upperbound.discretized"
+:::proof "prop:lim-upperbound.discretized" (parent := "grp:upper")
 Put $`u_N = D_N h`. By {uses "prop:discretize-fourier-equiv"}[], $`\hat u_N = su_N`. By
 {uses "lem:discretize-error-decay"}[] at $`n = 0`, $`u_N(0) = h(0) + O(N^{-1})`, so
 $`su_N(0) < 0` for large $`N`. For $`|n| \le q` the centered representative minimizes
@@ -52,9 +56,13 @@ this includes $`n = q` for large $`N`. Conclude with {uses "prop:eigen-reduction
 
 # Lower bound and continuous approximation
 
+:::group "grp:lower"
+3.2 Lower bound and continuous approximation
+:::
+
 {blueprint_node "prop:lim-lowerbound"}
 
-:::proof "prop:lim-lowerbound"
+:::proof "prop:lim-lowerbound" (parent := "grp:lower")
 Choose $`q_j \to \infty` and functions $`f_j` as in the hypothesis. By
 {uses "prop:eigen-reduction"}[] they can be taken to be $`s`-eigenfunctions, rescaled so that
 $`F_j = S_{N_j}f_j` has $`\|F_j\|_1 = 1`; then $`F_j \ge 0` on $`|x| \ge R`. By
@@ -77,7 +85,7 @@ even; the value at $`n/\sqrt N` is its special case and is not stated separately
 (7) are not formalized. Neither (6) nor (7) is used in the manuscript.
 :::
 
-:::proof "lem:step-function-properties"
+:::proof "lem:step-function-properties" (parent := "grp:lower")
 The intervals $`I_{N,m}` are disjoint, of length $`N^{-1/2}`, contained in
 $`[-\sqrt N/2, \sqrt N/2]`, and $`I_{N,-m}` is the reflection of $`I_{N,m}`; this gives the
 first four statements. For the transform, integrate $`\cos(2\pi xy)` over each $`I_{N,m}`. At
@@ -89,7 +97,7 @@ $`|n|/N < 1/2`.
 
 {blueprint_node "lem:schwartz-good"}
 
-:::proof "lem:schwartz-good"
+:::proof "lem:schwartz-good" (parent := "grp:lower")
 As complex functions, $`\phi` and $`\hat\phi` are Schwartz functions. Schwartz functions are
 integrable and $`O((1+x^2)^{-1})`, and they are Lipschitz because their derivatives are bounded.
 For even $`\phi` the Fourier transform is the cosine transform.
@@ -97,14 +105,15 @@ For even $`\phi` the Fourier transform is the cosine transform.
 
 {blueprint_node "lem:step-lipschitz-error"}
 
-:::proof "lem:step-lipschitz-error"
-On $`I_{N,m}`, $`|\phi(x) - \phi(m/\sqrt N)| \le K|x - m/\sqrt N| \le K/(2\sqrt N)`.
-Integrate over $`I_{N,m}` and sum with the weights $`|f(m)|`.
+:::proof "lem:step-lipschitz-error" (parent := "grp:lower")
+On $`I_{N,m}`, $`|\phi(x) - \phi(m/\sqrt N)| \le K|x - m/\sqrt N|`. The manuscript
+integrates this over $`I_{N,m}`, which gives $`K/(4N)`; Lean bounds it by its maximum
+$`K/(2\sqrt N)`, which gives $`K/(2N)`. Sum with the weights $`|f(m)|`.
 :::
 
 {blueprint_node "prop:step-weak-approx-eigenvector"}
 
-:::proof "prop:step-weak-approx-eigenvector"
+:::proof "prop:step-weak-approx-eigenvector" (parent := "grp:lower")
 For a good $`\psi` put $`J_N(\psi) = N^{-1/2}\sum_m f(m)D_N\psi(m)`. By
 {uses "lem:step-lipschitz-error"}[] and {uses "lem:discretize-error-decay"}[],
 $`|\int (S_N f)\psi - J_N(\psi)| \le (K_\psi/(2\sqrt N) + AC_\psi/N)\|S_N f\|_1`. By
@@ -112,7 +121,7 @@ $`|\int (S_N f)\psi - J_N(\psi)| \le (K_\psi/(2\sqrt N) + AC_\psi/N)\|S_N f\|_1`
 $`J_N(\hat\phi) = sJ_N(\phi)`. Apply the estimate to $`\phi` and to $`\hat\phi`.
 :::
 
-The rest of the proof of Proposition 3.4 is split into three steps.
+Lean splits the rest of the proof of Proposition 3.4 into four steps.
 
 :::proposition "prop:lim-lowerbound.weak-compactness" (lean := "InnerProductSpace.exists_tendsto_inner_subseq_of_norm_le") (autoDeps := true)
 A step of the proof of Proposition 3.4 (Banach–Alaoglu): a bounded sequence in
@@ -120,7 +129,7 @@ $`L^2(\mathbb R)` has a weakly convergent subsequence. Lean proves this for ever
 Hilbert space.
 :::
 
-:::proof "prop:lim-lowerbound.weak-compactness"
+:::proof "prop:lim-lowerbound.weak-compactness" (parent := "grp:lower")
 Map the sequence into the weak dual of the separable Hilbert space $`L^2(\mathbb R)` by the Riesz
 isomorphism, apply the sequential Banach–Alaoglu theorem `WeakDual.isSeqCompact_closedBall`, and
 pull the limit back.
@@ -128,7 +137,7 @@ pull the limit back.
 
 {blueprint_node "prop:lim-lowerbound.nonzero"}
 
-:::proof "prop:lim-lowerbound.nonzero"
+:::proof "prop:lim-lowerbound.nonzero" (parent := "grp:lower")
 Suppose $`F_0 = 0` and fix $`I = [-T, T]` with $`T > R + 1`. Since $`F_j \ge 0` off $`I` and
 $`\int F_j \le 0`, $`0 \le \int_{I^c}|F_j| \le -\int_I F_j \to 0`, so $`\int_I |F_j| \to 1`. Let
 $`x \in I` lie in the interval $`I_{N_j,n}`, and let $`[y]_j` be the center of the interval
@@ -144,7 +153,7 @@ a contradiction.
 
 {blueprint_node "prop:lim-lowerbound.limit"}
 
-:::proof "prop:lim-lowerbound.limit"
+:::proof "prop:lim-lowerbound.limit" (parent := "grp:lower")
 Since $`\hat f_j = sf_j`, $`|f_j(n)| \le N_j^{-1/2}\sum_m|f_j(m)| = 1`, so
 $`\|F_j\|_2^2 \le \|F_j\|_\infty\|F_j\|_1 \le 1`. By
 {uses "prop:lim-lowerbound.weak-compactness"}[] a subsequence converges weakly to some
@@ -161,14 +170,14 @@ $`\{|x| > R\}` gives $`F \ge 0` there, and on $`|x| = R` by continuity. Finally 
 
 {blueprint_node "prop:lim-lowerbound.eigenfunction-radius"}
 
-:::proof "prop:lim-lowerbound.eigenfunction-radius"
+:::proof "prop:lim-lowerbound.eigenfunction-radius" (parent := "grp:lower")
 Since $`s\hat F = s^2F = F`, both radii equal $`r(F)`, and $`r(F) \le R` because $`F \ge 0` on
 $`|x| \ge R`.
 :::
 
 # Proof of Theorem 1.1
 
-:::proof "thm:limit"
+:::proof "thm:limit" (parent := "grp:main")
 Combine {uses "prop:lim-upperbound"}[] and {uses "prop:lim-lowerbound"}[]. In Lean,
 $`\mathrm A_s^{\mathrm{disc}}(q)` is $`0` when the class is empty; the construction in the proof
 of Proposition 3.1 shows that the class is nonempty for large $`q`, and the lower bound uses this.

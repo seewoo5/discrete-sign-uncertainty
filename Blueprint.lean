@@ -14,12 +14,11 @@ open Verso.Genre
 open Verso.Genre.Manual
 open Informal
 
-#doc (Manual) "Discrete sign uncertainty constants" =>
+#doc (Manual) "Discrete sign uncertainty constants and their limits" =>
 
-This blueprint connects the paper _Discrete sign uncertainty constants_ to its Lean
-formalization. Each labeled statement links to the Lean declarations that formalize it, and the
-dependency graph and progress summary below are computed from those links. The chapters follow
-the paper, and the nodes carry its LaTeX labels.
+This blueprint links the paper _Discrete sign uncertainty constants and their limits_ to its
+Lean formalization. Its chapters follow the paper. The dependency graph at the end groups the
+results by section; its view menu shows one section at a time.
 
 {include 0 Blueprint.Chapters.Introduction}
 

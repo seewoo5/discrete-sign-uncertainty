@@ -3,22 +3,22 @@ import SignUncertainty.LowerBound.WeakFourier
 /-!
 # Strict functions for the negative sign
 
-Let `g` be a real even `-1`-eigenfunction with `g(0) = 0`, `g ≥ 0` on `|x| ≥ 1`, and `g > 0` just
-to the right of `0` (on `(0, 1/10]`); the extremal function `sincSq - tri` of `A₋(1)` is one. For
-`0 < a ≤ 1/10`, since `ĝ = -g`, the function `G = g(· - a) + g(· + a) + 2g` has Fourier
-transform `-(2 + 2 cos(2πa·)) g`, and `(2 + 2 cos(2πa·)) g` has Fourier transform `-G`. So
+Let `g` be a real even `-1`-eigenfunction with `g(0) = 0`, `g ≥ 0` on `|x| ≥ 1`, and `g > 0` on
+`(0, 1/10]`; the extremal function `Ĝ - G` of `A₋(1)`, with `G(x) = max{1 - |x|, 0}`, is one. For
+`0 < a ≤ 1/10`, since `ĝ = -g`, the Fourier transform exchanges `g(· - a) + g(· + a)` and
+`2 cos(2πa·) g` up to sign, so
 
-`H = G + (2 + 2 cos(2πa·)) g`
+`h₁ = g(· - a) + g(· + a) + (4 + 2 cos(2πa·)) g`
 
-satisfies `Ĥ = -H`, `H(0) = 2g(a) > 0`, and `H ≥ 0` on `|x| ≥ 1 + a`. This is the averaging of
-Proposition 3 of Gonçalves–Oliveira e Silva–Ramos 2021 (F. Gonçalves, D. Oliveira e Silva,
+satisfies `ĥ₁ = -h₁`, `h₁(0) = 2g(a) > 0`, and `h₁ ≥ 0` on `|x| ≥ 1 + a`. This is the averaging
+of Proposition 3 of Gonçalves–Oliveira e Silva–Ramos 2021 (F. Gonçalves, D. Oliveira e Silva,
 J. P. G. Ramos, *On regularity and mass concentration phenomena for the sign uncertainty
 principle*, J. Geom. Anal. 31 (2021), arXiv:2003.10765v2), applied with `s = -1` to an explicit
 minimizer; no Schwartz regularization is needed for the `O((1+x²)⁻¹)` decay class.
 
 Strict positivity of the tail comes from the Gaussian `-1`-eigenfunction
-`ψ = e^{-πx²/4} - 2e^{-4πx²}`, which has `ψ(0) = -1` and `ψ > 0` on `|x| ≥ 1`. The strict
-function is `H + g(a) ψ`, with value `g(a) > 0` at the origin. This is the proof of
+`h₂ = e^{-πx²/4} - 2e^{-4πx²}`, which has `h₂(0) = -1` and `h₂ > 0` on `|x| ≥ 1`. The strict
+function is `h = h₁ + g(a) h₂`, with value `g(a) > 0` at the origin. This is the proof of
 Proposition 2.4 of the manuscript for `s = -1`; for `s = +1` it adds a Gaussian to a
 strict-origin function.
 -/
@@ -66,10 +66,10 @@ private lemma cosTransform_gaussian {b : ℝ} (hb : 0 < b) (ξ : ℝ) :
     Complex.ofReal_cpow hb.le]
   rw [fourier_gaussian_pi (by simpa using hb)]
 
-/-- The Gaussian `-1`-eigenfunction `ψ = e^{-πx²/4} - 2e^{-4πx²}`: `ψ(0) = -1` and `ψ > 0` on
+/-- The Gaussian `-1`-eigenfunction `h₂ = e^{-πx²/4} - 2e^{-4πx²}`: `h₂(0) = -1` and `h₂ > 0` on
 `|x| ≥ 1`. -/
-private lemma exists_gauss_minus : ∃ ψ : ℝ → ℝ, Continuous ψ ∧ (∀ x, ψ (-x) = ψ x) ∧
-    Decay ψ 4 ∧ (∀ ξ, cosTransform ψ ξ = -ψ ξ) ∧ ψ 0 = -1 ∧ ∀ x, 1 ≤ |x| → 0 < ψ x := by
+private lemma exists_gauss_minus : ∃ h₂ : ℝ → ℝ, Continuous h₂ ∧ (∀ x, h₂ (-x) = h₂ x) ∧
+    Decay h₂ 4 ∧ (∀ ξ, cosTransform h₂ ξ = -h₂ ξ) ∧ h₂ 0 = -1 ∧ ∀ x, 1 ≤ |x| → 0 < h₂ x := by
   have hpi := Real.pi_gt_three
   have hi1 : Integrable fun x ↦ Real.exp (-π * (1 / 4) * x ^ 2) := by
     simpa [neg_mul] using integrable_exp_neg_mul_sq (show 0 < π * (1 / 4) by positivity)
@@ -97,24 +97,24 @@ private lemma exists_gauss_minus : ∃ ψ : ℝ → ℝ, Continuous ψ ∧ (∀ 
     rw [show -π * (1 / 4) * x ^ 2 = -π * 4 * x ^ 2 + 15 * π / 4 * x ^ 2 by ring, Real.exp_add]
     linarith [mul_lt_mul_of_pos_left hbig (Real.exp_pos (-π * 4 * x ^ 2))]
 
-private lemma exists_averaged_aux {g f : ℝ → ℝ} (hgi : Integrable g)
+private lemma exists_averaged_aux {g h₁ : ℝ → ℝ} (hgi : Integrable g)
     (hF : ∀ ξ, cosTransform g ξ = -g ξ) {a : ℝ}
-    (hf : ∀ x, f x = g (x - a) + g (x + a) + (4 + 2 * Real.cos (2 * π * x * a)) * g x) (ξ : ℝ) :
-    cosTransform f ξ = -f ξ := by
-  have h₀ (φ : ℝ → ℝ) (hφ : Continuous φ) := integrable_mul_cos hgi hφ
-  have h₁ (φ : ℝ → ℝ) (hφ : Continuous φ) : Integrable fun x ↦ g (x - a) * Real.cos (φ x) :=
+    (hh₁ : ∀ x, h₁ x = g (x - a) + g (x + a) + (4 + 2 * Real.cos (2 * π * x * a)) * g x) (ξ : ℝ) :
+    cosTransform h₁ ξ = -h₁ ξ := by
+  have i₀ (φ : ℝ → ℝ) (hφ : Continuous φ) := integrable_mul_cos hgi hφ
+  have i₁ (φ : ℝ → ℝ) (hφ : Continuous φ) : Integrable fun x ↦ g (x - a) * Real.cos (φ x) :=
     integrable_mul_cos (hgi.comp_sub_right a) hφ
-  have h₂ (φ : ℝ → ℝ) (hφ : Continuous φ) : Integrable fun x ↦ g (x + a) * Real.cos (φ x) :=
+  have i₂ (φ : ℝ → ℝ) (hφ : Continuous φ) : Integrable fun x ↦ g (x + a) * Real.cos (φ x) :=
     integrable_mul_cos (hgi.comp_add_right a) hφ
   have e₁ := integral_sub_right_eq_self (μ := volume)
     (fun y ↦ g y * Real.cos (2 * π * (y + a) * ξ)) a
   have e₂ := integral_add_right_eq_self (μ := volume)
     (fun y ↦ g y * Real.cos (2 * π * (y - a) * ξ)) a
   simp only [sub_add_cancel, add_sub_cancel_right] at e₁ e₂
-  have key (x : ℝ) : f x * Real.cos (2 * π * x * ξ) = g (x - a) * Real.cos (2 * π * x * ξ) +
+  have key (x : ℝ) : h₁ x * Real.cos (2 * π * x * ξ) = g (x - a) * Real.cos (2 * π * x * ξ) +
       g (x + a) * Real.cos (2 * π * x * ξ) + (4 * (g x * Real.cos (2 * π * x * ξ)) +
       g x * Real.cos (2 * π * x * (ξ - a)) + g x * Real.cos (2 * π * x * (ξ + a))) := by
-    rw [hf, mul_sub, mul_add, Real.cos_sub, Real.cos_add]
+    rw [hh₁, mul_sub, mul_add, Real.cos_sub, Real.cos_add]
     ring
   have h12 (y : ℝ) : g y * Real.cos (2 * π * (y + a) * ξ) + g y * Real.cos (2 * π * (y - a) * ξ) =
       2 * Real.cos (2 * π * ξ * a) * (g y * Real.cos (2 * π * y * ξ)) := by
@@ -122,30 +122,30 @@ private lemma exists_averaged_aux {g f : ℝ → ℝ} (hgi : Integrable g)
     ring_nf
   simp only [cosTransform] at hF ⊢
   simp (disch := fun_prop) only [key, integral_add, integral_const_mul]
-  rw [e₁, e₂, ← integral_add (h₀ _ (by fun_prop)) (h₀ _ (by fun_prop))]
-  simp only [h12, integral_const_mul, hF, hf]
+  rw [e₁, e₂, ← integral_add (i₀ _ (by fun_prop)) (i₀ _ (by fun_prop))]
+  simp only [h12, integral_const_mul, hF, hh₁]
   ring
 
 /-- The averaging of Proposition 3 of Gonçalves–Oliveira e Silva–Ramos 2021 for `s = -1`: from a
 `-1`-eigenfunction `g` with `g(0) = 0` and `g ≥ 0` on `|x| ≥ 1`, the function
-`H = g(· - a) + g(· + a) + 4g + 2 cos(2πa·) g` is a `-1`-eigenfunction with `H(0) = 2g(a)` and
-`H ≥ 0` on `|x| ≥ 1 + a`. -/
+`h₁ = g(· - a) + g(· + a) + 4g + 2 cos(2πa·) g` is a `-1`-eigenfunction with `h₁(0) = 2g(a)` and
+`h₁ ≥ 0` on `|x| ≥ 1 + a`. -/
 private lemma exists_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
     {C : ℝ} (hd : Decay g C) (hF : ∀ ξ, cosTransform g ξ = -g ξ) (h0 : g 0 = 0)
     (htail : ∀ x, 1 ≤ |x| → 0 ≤ g x) {a : ℝ} (ha0 : 0 < a) :
-    ∃ H : ℝ → ℝ, Continuous H ∧ (∀ x, H (-x) = H x) ∧ (∃ C', Decay H C') ∧
-      (∀ ξ, cosTransform H ξ = -H ξ) ∧ H 0 = 2 * g a ∧ ∀ x, 1 + a ≤ |x| → 0 ≤ H x := by
+    ∃ h₁ : ℝ → ℝ, Continuous h₁ ∧ (∀ x, h₁ (-x) = h₁ x) ∧ (∃ C', Decay h₁ C') ∧
+      (∀ ξ, cosTransform h₁ ξ = -h₁ ξ) ∧ h₁ 0 = 2 * g a ∧ ∀ x, 1 + a ≤ |x| → 0 ≤ h₁ x := by
   have hgi : Integrable g := integrable_of_decay' hc hd
-  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ, ∀ x,
-      f x = g (x - a) + g (x + a) + (4 + 2 * Real.cos (2 * π * x * a)) * g x := ⟨_, fun _ ↦ rfl⟩
-  have hfe : ∀ x, f (-x) = f x := fun x ↦ by
-    rw [hf, hf, show -x - a = -(x + a) by ring, show -x + a = -(x - a) by ring, he, he, he,
+  obtain ⟨h₁, hh₁⟩ : ∃ h₁ : ℝ → ℝ, ∀ x,
+      h₁ x = g (x - a) + g (x + a) + (4 + 2 * Real.cos (2 * π * x * a)) * g x := ⟨_, fun _ ↦ rfl⟩
+  have hh₁e : ∀ x, h₁ (-x) = h₁ x := fun x ↦ by
+    rw [hh₁, hh₁, show -x - a = -(x + a) by ring, show -x + a = -(x - a) by ring, he, he, he,
       mul_neg, neg_mul, Real.cos_neg, add_comm (g (x + a))]
-  have hfd : Decay f (4 * (1 + a ^ 2) * C + 6 * C) := fun x ↦ by
+  have hh₁d : Decay h₁ (4 * (1 + a ^ 2) * C + 6 * C) := fun x ↦ by
     have := Real.neg_one_le_cos (2 * π * x * a)
     have := Real.cos_le_one (2 * π * x * a)
-    calc |f x| ≤ |g (x - a)| + |g (x + a)| + |4 + 2 * Real.cos (2 * π * x * a)| * |g x| := by
-          rw [hf, ← abs_mul]
+    calc |h₁ x| ≤ |g (x - a)| + |g (x + a)| + |4 + 2 * Real.cos (2 * π * x * a)| * |g x| := by
+          rw [hh₁, ← abs_mul]
           exact abs_add_three _ _ _
       _ ≤ 2 * (1 + (-a) ^ 2) * C / (1 + x ^ 2) + 2 * (1 + a ^ 2) * C / (1 + x ^ 2) +
             6 * (C / (1 + x ^ 2)) := by
@@ -153,10 +153,10 @@ private lemma exists_averaged {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x,
           exacts [abs_comp_add_le_of_decay hd _ x, abs_comp_add_le_of_decay hd _ x,
             abs_le.2 ⟨by linarith, by linarith⟩, hd x]
       _ = _ := by ring
-  refine ⟨f, by rw [funext hf]; fun_prop, hfe, ⟨_, hfd⟩, exists_averaged_aux hgi hF hf,
-    by simp [hf, he, h0, two_mul], fun x hx ↦ ?_⟩
+  refine ⟨h₁, by rw [funext hh₁]; fun_prop, hh₁e, ⟨_, hh₁d⟩, exists_averaged_aux hgi hF hh₁,
+    by simp [hh₁, he, h0, two_mul], fun x hx ↦ ?_⟩
   have := Real.neg_one_le_cos (2 * π * x * a)
-  rw [hf]
+  rw [hh₁]
   exact add_nonneg (add_nonneg (htail _ (by linarith [abs_sub_abs_le_abs_sub x a, abs_of_pos ha0]))
     (htail _ (by linarith [abs_sub_abs_le_abs_add x a, abs_of_pos ha0])))
     (mul_nonneg (by linarith) (htail _ (by linarith)))
@@ -165,9 +165,8 @@ set_option doc.verso true in
 /-- The averaging step of the proof of Proposition 2.4 of the manuscript for $`s = -1`. Let $`g` be
 continuous, even and $`O((1+x^2)^{-1})`, with $`\hat g = -g`, $`g(0) = 0`, $`g \ge 0` on
 $`|x| \ge 1`, and $`g > 0` on $`(0, 1/10]`. For $`R > 1` and $`0 < a \le \min\{R - 1, 1/10\}`,
-put
-$`H(x) = g(x - a) + g(x + a) + (4 + 2\cos 2\pi ax)\,g(x)` and
-$`\psi(x) = e^{-\pi x^2/4} - 2e^{-4\pi x^2}`. Then $`H + g(a)\psi` has the properties of
+put $`h_1(x) = g(x - a) + g(x + a) + (4 + 2\cos 2\pi ax)\,g(x)` and
+$`h_2(x) = e^{-\pi x^2/4} - 2e^{-4\pi x^2}`. Then $`h = h_1 + g(a)h_2` has the properties of
 Proposition 2.4 at the radius $`R`. -/
 @[blueprint "prop:strict-sup.averaging" (autoDeps := true)]
 theorem exists_strict_of_extremal {g : ℝ → ℝ} (hc : Continuous g) (he : ∀ x, g (-x) = g x)
@@ -179,23 +178,24 @@ theorem exists_strict_of_extremal {g : ℝ → ℝ} (hc : Continuous g) (he : �
     ⟨min (1 / 10) ((R - 1) / 2), lt_min (by norm_num) (by linarith), min_le_left _ _,
       by linarith [min_le_right (1 / 10) ((R - 1) / 2)]⟩
   have hga : 0 < g a := hnear a ha0 ha1
-  obtain ⟨H, hHc, hHe, ⟨CH, hHd⟩, hHF, hH0, hHt⟩ := exists_averaged hc he hd hF h0 htail ha0
-  obtain ⟨ψ, hψc, hψe, hψd, hψF, hψ0, hψt⟩ := exists_gauss_minus
-  have hfc : Continuous (H + g a • ψ) := by fun_prop
-  have hfe : ∀ x, (H + g a • ψ) (-x) = (H + g a • ψ) x := fun x ↦ by simp [hHe, hψe]
-  have hfd : Decay (H + g a • ψ) (CH + g a * 4) := fun x ↦
-    calc |H x + g a * ψ x| ≤ |H x| + g a * |ψ x| :=
+  obtain ⟨h₁, hh₁c, hh₁e, ⟨C₁, hh₁d⟩, hh₁F, hh₁0, hh₁t⟩ := exists_averaged hc he hd hF h0 htail ha0
+  obtain ⟨h₂, hh₂c, hh₂e, hh₂d, hh₂F, hh₂0, hh₂t⟩ := exists_gauss_minus
+  have hfc : Continuous (h₁ + g a • h₂) := by fun_prop
+  have hfe : ∀ x, (h₁ + g a • h₂) (-x) = (h₁ + g a • h₂) x := fun x ↦ by simp [hh₁e, hh₂e]
+  have hfd : Decay (h₁ + g a • h₂) (C₁ + g a * 4) := fun x ↦
+    calc |h₁ x + g a * h₂ x| ≤ |h₁ x| + g a * |h₂ x| :=
           (abs_add_le _ _).trans_eq (by rw [abs_mul, abs_of_pos hga])
-      _ ≤ CH / (1 + x ^ 2) + g a * (4 / (1 + x ^ 2)) :=
-          add_le_add (hHd x) (mul_le_mul_of_nonneg_left (hψd x) hga.le)
-      _ = (CH + g a * 4) / (1 + x ^ 2) := by ring
-  refine ⟨H + g a • ψ, ⟨hfe, hfc, ⟨_, hfd⟩, fun ξ ↦ ?_, ?_, fun x hx ↦ ?_⟩⟩
+      _ ≤ C₁ / (1 + x ^ 2) + g a * (4 / (1 + x ^ 2)) :=
+          add_le_add (hh₁d x) (mul_le_mul_of_nonneg_left (hh₂d x) hga.le)
+      _ = (C₁ + g a * 4) / (1 + x ^ 2) := by ring
+  refine ⟨h₁ + g a • h₂, ⟨hfe, hfc, ⟨_, hfd⟩, fun ξ ↦ ?_, ?_, fun x hx ↦ ?_⟩⟩
   · rw [fourierC_eq_cosTransform hfe (integrable_of_decay' hfc hfd),
-      cosTransform_add_mul (integrable_of_decay' hHc hHd) (integrable_of_decay' hψc hψd), hHF, hψF]
+      cosTransform_add_mul (integrable_of_decay' hh₁c hh₁d) (integrable_of_decay' hh₂c hh₂d),
+      hh₁F, hh₂F]
     push_cast [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hH0, hψ0]
+  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hh₁0, hh₂0]
     linarith
-  · exact add_pos_of_nonneg_of_pos (hHt x (haR.trans hx)) (mul_pos hga (hψt x (by linarith)))
+  · exact add_pos_of_nonneg_of_pos (hh₁t x (haR.trans hx)) (mul_pos hga (hh₂t x (by linarith)))
 
 end SignUncertainty

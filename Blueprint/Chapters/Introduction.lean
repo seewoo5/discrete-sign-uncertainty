@@ -9,15 +9,14 @@ open Informal
 
 #doc (Manual) "Introduction" =>
 
-This blueprint follows the manuscript _Discrete sign uncertainty constants_ section by
-section: this chapter is its §1, and the next three are §§2–4. Every node is labeled by the
-manuscript's LaTeX label of the statement it formalizes. A label with a suffix after a dot, such
-as `prop:strict-sup.plus`, is a step in the proof of that statement which the formalization
-states separately. A label starting with `cite:` is a result that the manuscript cites and the
-formalization proves; these are collected in a separate chapter. Statement and equation numbers
-without a paper name, such as "Proposition 3.2", refer to the draft of the manuscript as of
-2026-12-01; a number from another paper always names that paper. The blueprint numbers its nodes
-differently.
+This blueprint follows the manuscript _Discrete sign uncertainty constants and their limits_: this
+chapter is its §1, the next three are §§2–4, and the last two hold the cited results it proves
+and Appendix A. Nodes carry the manuscript's labels; `prop:strict-sup.plus` is a step of a
+proof, and `cite:` marks a cited result. Bare numbers refer to the draft of 2026-12-06.
+
+:::group "grp:main"
+1 Main results
+:::
 
 # Definitions
 
@@ -41,16 +40,14 @@ $`-q, \ldots, q`.
 
 {blueprint_node "eqn:def-disc-sup-const"}
 
-The definitions above use functions on $`\mathbb Z/N\mathbb Z` and Mathlib's discrete Fourier
-transform, which is complex-valued. The proofs write a function by its values
-$`v : \mathbb Z \to \mathbb R` at the representatives $`-q, \ldots, q` and use the cosine form
-of the transform, which is real; for even functions the two agree.
+The proofs write a function by its values $`v` at $`-q, \ldots, q` and use the real cosine
+form of the transform, which agrees with (1.4) for even functions.
 
 {blueprint_node "eqn:dft.cosine"}
 
 # Main results
 
-The proofs of these theorems are at the end of the chapters on §3 and §4.
+Their proofs end the chapters on §3 and §4.
 
 {blueprint_node "thm:limit"}
 

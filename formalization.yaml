@@ -4,28 +4,28 @@
 
 version: "v0.4"
 project:
-  name: "Discrete sign uncertainty constants"
+  name: "Discrete sign uncertainty constants and their limits"
   description: >-
-    Lean 4 and Mathlib formalization of the paper Discrete sign uncertainty constants by Seewoo Lee:
-    the discrete sign uncertainty constants satisfy A_s^disc(q)/√(2q+1) → A_s(1) for s = ±1 (Theorem
-    1.1, the limit in Conjecture 3.4 of Gonçalves, Oliveira e Silva and Ramos), A₋^disc(q) =
-    ⌈√(2q+1)⌉ for every q ≥ 3 (Theorem 1.2, which contains their Conjecture 3.7), and a summation
-    formula with nonnegative coefficients gives the lower bound (Theorem 1.3). A Verso blueprint
-    follows the paper statement by statement, and Comparator challenges restate the three main
-    theorems.
+    Lean 4 and Mathlib formalization of the paper Discrete sign uncertainty constants and their
+    limits by Seewoo Lee: the discrete sign uncertainty constants satisfy A_s^disc(q)/√(2q+1) →
+    A_s(1) for s = ±1 (Theorem 1.1, the limit in Conjecture 3.4 of Gonçalves, Oliveira e Silva and
+    Ramos), A₋^disc(q) = ⌈√(2q+1)⌉ for every q ≥ 3 (Theorem 1.2, which contains their Conjecture
+    3.7), and a summation formula with nonnegative coefficients gives the lower bound (Theorem 1.3).
+    A Verso blueprint follows the paper statement by statement, and Comparator challenges restate
+    the three main theorems.
   authors: ["Seewoo Lee"]
   responsible_maintainers: ["Seewoo Lee"]
   license: "NOASSERTION"
   repository: "https://github.com/seewoo5/discrete-sign-uncertainty"
 sources:
-  - title: "Discrete sign uncertainty constants"
+  - title: "Discrete sign uncertainty constants and their limits"
     authors: ["Seewoo Lee"]
     type: "manuscript"
     location: "Theorems 1.1–1.3, Sections 2–4 and Proposition A.1"
     relationship: "formalizes"
     note: >-
       Manuscript in preparation. The blueprint follows it statement by statement and carries its
-      LaTeX labels; statement numbers refer to the version of 2026-12-02.
+      LaTeX labels; statement numbers refer to the version of 2026-12-06.
     author_endorsement: "participated"
   - title: "New sign uncertainty principles"
     authors: ["Felipe Gonçalves", "Diogo Oliveira e Silva", "João Pedro Ramos"]
@@ -53,12 +53,13 @@ sources:
     authors: ["Christine Bachoc", "Arnaud Pêcher", "Alain Thiéry"]
     id: "Combinatorica 33 (2013), no. 3, 297–317"
     type: "article"
-    location: "Lemmas 3.4–3.6 and equations (9), (11) and (14)"
-    relationship: "independently-proves"
+    location: >-
+      Lemmas 3.5–3.7 and equations (9), (11), (14) and (17)–(22), in the numbering of the published
+      version
+    relationship: "formalizes"
     note: >-
       The polynomial L of (4.3) of the paper above is their L₀. The paper cites them for Lemma 4.3
-      (2) and (3); the formalization proves both directly, the nonnegativity of the coefficients
-      through a factorization of L instead of the Chebyshev expansion.
+      (2) and (3); the formalization follows their proofs of (14) and of Lemma 3.7.
     author_endorsement: "not-contacted"
   - title: "Principe d'Heisenberg et fonctions positives"
     authors: ["Jean Bourgain", "Laurent Clozel", "Jean-Pierre Kahane"]
@@ -87,8 +88,9 @@ status:
   scope: >-
     Theorems 1.1–1.3 with every statement of the paper that their proofs use; the two results that
     the paper cites in the proof of Proposition 2.4 (the strict-origin approximation for s = +1, and
-    A₋(1) = 1); and Proposition A.1 (the square-order certificate). Items of Proposition 2.1 and
-    Lemma 3.5 that the proofs do not use, and the remarks, are not formalized.
+    A₋(1) = 1); and Proposition A.1. Proposition 2.1 (1) is formalized for real functions in the
+    form ∑ f̂ g = ∑ f ĝ. Proposition 2.2 (a cited result that the proofs do not use), items (5) and
+    (7) of Lemma 3.5, and the remarks are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -132,7 +134,7 @@ review:
   status: "agent-reviewed"
   notes: >-
     Comparator checks the three main theorems against their challenge files, and the blueprint
-    follows the paper statement by statement. Appendix A of the paper describes the author's review
+    follows the paper statement by statement. Appendix B of the paper describes the author's review
     of the formal proofs.
 alignment:
   namespace: "SignUncertainty"

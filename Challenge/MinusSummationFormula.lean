@@ -12,7 +12,7 @@ The theorem below records the statement that `SignUncertainty.exists_summation_f
 
 for every even `f : ℤ/Nℤ → ℝ`, where `f̂` is the unitary DFT. This is Theorem 1.3 (label
 `thm:summation-neg-one-general`) of the paper
-*Discrete sign uncertainty constants*. Equation numbers below refer to the
+*Discrete sign uncertainty constants and their limits*. Equation numbers below refer to the
 manuscript.
 
 The definitions are copied from `SignUncertainty/Defs.lean`, and Comparator

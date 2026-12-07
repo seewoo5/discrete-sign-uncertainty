@@ -9,7 +9,7 @@ The theorem below records the statement that `SignUncertainty.tendsto_discConst_
 `lim_{q → ∞} A_s^disc(q) / √(2q+1) = A_s(1)`.
 
 This is Theorem 1.1 (label `thm:limit`) of the paper
-*Discrete sign uncertainty constants*: the limit conjectured by Gonçalves, Oliveira
+*Discrete sign uncertainty constants and their limits*: the limit conjectured by Gonçalves, Oliveira
 e Silva and Ramos, *New sign uncertainty principles*, Discrete Analysis 2023
 (arXiv:2003.10771v4), in their Conjecture 3.4. Equation numbers below refer to the manuscript.
 

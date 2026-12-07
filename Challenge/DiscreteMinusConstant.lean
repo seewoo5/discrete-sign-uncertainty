@@ -9,7 +9,7 @@ The theorem below records the statement that `SignUncertainty.discConst_neg_eq_c
 `A₋^disc(q) = ⌈√(2q+1)⌉` for every `q ≥ 3`.
 
 This is Theorem 1.2 (label `thm:negdiscexact`) of the paper
-*Discrete sign uncertainty constants*. For `2q + 1 = ℓ²` it was conjectured by
+*Discrete sign uncertainty constants and their limits*. For `2q + 1 = ℓ²` it was conjectured by
 Gonçalves, Oliveira e Silva and Ramos, *New sign uncertainty principles*, Discrete Analysis 2023
 (arXiv:2003.10771v4), as their Conjecture 3.7. Equation numbers below refer to the manuscript.
 

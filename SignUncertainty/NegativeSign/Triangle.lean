@@ -92,16 +92,16 @@ lemma sincSq_gt {x : ℝ} (h0 : 0 < x) (h1 : x ≤ 1 / 10) : 1 - π ^ 2 * x ^ 2 
   nlinarith [mul_pos (sub_pos.2 hsinc) (add_pos hpos (hpos.trans hsinc))]
 
 set_option doc.verso true in
-/-- A step of the proof of Proposition 2.4 of the manuscript:
-$`\widehat{\mathrm{tri}} = \operatorname{sinc}^2`, that is,
-$`\int (1 - |x|)_+ e^{-2\pi i x\xi}\,dx = (\sin \pi\xi/\pi\xi)^2`. -/
+/-- A step of the proof of Proposition 2.4 of the manuscript: the function
+$`G(x) = \max\{1 - |x|, 0\}` ({lit}`tri`) has $`\hat G(\xi) = (\sin \pi\xi/\pi\xi)^2`
+({lit}`sincSq`). -/
 @[blueprint "prop:strict-sup.triangle-fourier" (autoDeps := true)]
 theorem fourierC_tri (ξ : ℝ) : 𝓕 (fun x ↦ (tri x : ℂ)) ξ = sincSq ξ :=
   Real.fourier_triangle ξ
 
 set_option doc.verso true in
-/-- A step of the proof of Proposition 2.4 of the manuscript:
-$`\widehat{\operatorname{sinc}^2} = \mathrm{tri}`, by Fourier inversion. -/
+/-- A step of the proof of Proposition 2.4 of the manuscript: the Fourier transform of
+$`\hat G(x) = (\sin \pi x/\pi x)^2` is $`G`, by Fourier inversion. -/
 @[blueprint "prop:strict-sup.sinc-fourier" (autoDeps := true)]
 theorem fourierC_sincSq (ξ : ℝ) : 𝓕 (fun x ↦ (sincSq x : ℂ)) ξ = tri ξ := by
   have h : 𝓕 (fun x ↦ (tri x : ℂ)) = fun ξ ↦ (sincSq ξ : ℂ) := funext fourierC_tri

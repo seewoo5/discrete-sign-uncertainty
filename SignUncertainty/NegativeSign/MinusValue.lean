@@ -27,8 +27,8 @@ open scoped FourierTransform
 
 namespace SignUncertainty
 
-/-- The extremal function `sinc²(x) - (1 - |x|)₊` of `A₋(1)` (§1.1 of
-Gonçalves–Oliveira e Silva–Ramos 2023). -/
+/-- The extremal function `g = Ĝ - G` of `A₋(1)`, with `G(x) = max{1 - |x|, 0}` and
+`Ĝ(x) = (sin πx/πx)²` (§1.1 of Gonçalves–Oliveira e Silva–Ramos 2023). -/
 noncomputable def minusExtremal (x : ℝ) : ℝ := sincSq x - tri x
 
 lemma continuous_minusExtremal : Continuous minusExtremal :=
@@ -92,7 +92,7 @@ theorem admissible_minusExtremal : Admissible (-1) minusExtremal where
 set_option doc.verso true in
 /-- The upper bound in the value $`\mathrm A_-(1) = 1` of §1.1 of
 Gonçalves–Oliveira e Silva–Ramos 2023: $`\mathrm A_-(1) \le 1`, from the function
-$`g = \operatorname{sinc}^2 - \max(1 - |x|, 0)`. -/
+$`g = \hat G - G`, $`G(x) = \max\{1 - |x|, 0\}`. -/
 @[blueprint "cite:GoncalvesOliveiraRamos2023.minus-value.upper" (autoDeps := true)]
 theorem signConst_neg_le_one : signConst (-1) ≤ 1 :=
   signConst_le_of_eigenfunction (Or.inr rfl) admissible_minusExtremal fourierC_minusExtremal
@@ -131,7 +131,7 @@ theorem signConst_neg_one : signConst (-1) = 1 :=
 set_option doc.verso true in
 /-- The case $`s = -1` of Proposition 2.4 of the manuscript: every $`R > \mathrm A_-(1)` satisfies
 $`R > 1`, and the averaging step applies to the function
-$`g = \operatorname{sinc}^2 - \max(1 - |x|, 0)`. -/
+$`g = \hat G - G`, $`G(x) = \max\{1 - |x|, 0\}`. -/
 @[blueprint "prop:strict-sup.minus" (autoDeps := true)]
 theorem strictApprox_minus : StrictApprox (-1) := fun _ hR ↦ by
   have hd : Decay minusExtremal 4 := fun x ↦

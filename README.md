@@ -1,7 +1,7 @@
-# Discrete sign uncertainty constants
+# Discrete sign uncertainty constants and their limits
 
 This repository contains the Lean 4 formalization of the paper *Discrete sign uncertainty
-constants* by Seewoo Lee, with a [Verso blueprint](https://github.com/leanprover/verso-blueprint)
+constants and their limits* by Seewoo Lee, with a [Verso blueprint](https://github.com/leanprover/verso-blueprint)
 that follows the paper statement by statement, and
 [Comparator](https://github.com/leanprover/comparator) challenges for its three main theorems.
 
